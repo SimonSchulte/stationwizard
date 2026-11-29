@@ -36,6 +36,7 @@ import {
   AblageAufTermin,
   Monatsansicht,
 } from '../../components/monatsansicht/monatsansicht';
+import { JahresplanDruckDienst } from '../../services/jahresplan-druck.service';
 import { Jahresraster } from '../../components/jahresraster/jahresraster';
 import { Jahresueberblick } from '../../components/jahresueberblick/jahresueberblick';
 import {
@@ -129,6 +130,7 @@ export class Jahresplan {
   private readonly dialogDienst = inject(DialogDienst);
   private readonly meldungen = inject(MeldungsDienst);
   private readonly terminLoeschen = inject(TerminLoeschenDienst);
+  private readonly jahresplanDruck = inject(JahresplanDruckDienst);
   private readonly rueckgaengig = inject(RueckgaengigDienst);
   readonly store = inject(PlanStore);
   readonly kalender = inject(KalenderDatenService);
@@ -612,6 +614,23 @@ export class Jahresplan {
         ergaenzt === 1
           ? `1 fehlender ${diensttagName(wochentag)} als Zeile ergänzt.`
           : `${ergaenzt} fehlende ${diensttagName(wochentag)}e als Zeilen ergänzt.`,
+      );
+    }
+  }
+
+  /** Druckt den Jahresplan (A4 quer, ein Monat je Seite) beziehungsweise lädt das PDF herunter. */
+  async jahresplanAusgeben(weg: 'drucken' | 'herunterladen'): Promise<void> {
+    try {
+      await this.jahresplanDruck.ausgeben(
+        this.store.jahr(),
+        this.wochen(),
+        this.hiorgAbgleich(),
+        weg,
+      );
+    } catch (ursache) {
+      this.melde(
+        `Der Jahresplan konnte nicht als PDF erzeugt werden: ${fehlertext(ursache)}`,
+        'fehler',
       );
     }
   }

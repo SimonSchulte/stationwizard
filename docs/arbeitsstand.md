@@ -3912,5 +3912,23 @@ Fenster ab (bis Dezember und bis Januar), für künftige beziehungsweise vergang
 
 Geprüft: neue Specs (Berechnung, Komponente, Jahresabruf), 314 Angular-Tests im Bereich Ausbildung grün, `ng build`, Prettier; Sichtprüfung in
 Headless-Chromium auf Desktop und Mobil mit gestubbten API-Antworten (Testdaten aus `public/testdaten/`). **Nicht geprüft:** echter HiOrg-Feed,
-Verhalten mit sehr vielen Einträgen je Tag. **Noch offen:** Druckfassung (PDF) – Vorschlag liegt als Mockup vor, Umsetzung nach Freigabe.
-Eine Markierung „Überschneidung mit Dienstabend“ aus dem Mockup ist bewusst nicht umgesetzt.
+Verhalten mit sehr vielen Einträgen je Tag. Eine Markierung „Überschneidung mit Dienstabend“ aus dem Mockup ist bewusst nicht umgesetzt.
+
+### Jahresplan-Druck (PDF)
+
+Im Jahresraster „Alle Termine“ gibt es einen Druckknopf (Menü: Drucken, Als PDF herunterladen). Das PDF folgt der Word-Vorlage
+„Interne Information, Blattvorlage quer, einspaltig“: A4 quer, Ränder 15 / 14,5 / 22 / 32,5 mm, Johanniter-Logo fest oben rechts auf jeder Seite,
+Headline in Dunkelblau, Subheadline in Rot, Fußzeile „Seite / Aus Liebe zum Leben“. Ein Monat je Seite, die Tage in zwei Hälften; ein Tag mit Eintrag
+bekommt zwei Zeilen je Eintrag (längere Titel werden mit „…“ gekürzt), ein leerer Tag eine; passt ein Monat nicht, sinkt die Schrift stufenweise
+(bis 6,5 pt) statt eine zweite Seite zu beginnen. Gedruckt wird immer alles, unabhängig vom Filter am Bildschirm; keine Quellenangabe, keine
+Farbpunkte. Code: `services/jahresplan-druck-modell.ts`, `jahresplan-pdf-definition.ts`, `jahresplan-druck.service.ts`;
+Schrift und Logo in `kern/pdf/pdf-ci-assets.ts`.
+
+Schrift: **Maven Pro** (Regular, Medium, Bold) aus `@expo-google-fonts/maven-pro` 0.4.1 (SIL Open Font License, Lizenz neben den Dateien in
+`public/schriften/maven-pro/`), geladen erst beim ersten Export. Die in der Vorlage genannte „Maven Johanniter“ liegt nicht vor; Maven Pro hat
+keine Kursivschnitte (Feiertage deshalb grau statt kursiv). Das Logo (`public/pdf/johanniter-logo.svg`) ist aus der EMF-Grafik der Vorlage
+abgeleitet und bereinigt (ohne Klippfade, sonst zeichnet pdfmake nichts).
+
+Geprüft: Specs (Seitenmodell, Kürzung, Schriftanpassung, Definition), Build; PDF mit erfundenen Daten in Node gerendert und angesehen (12 Seiten,
+Logo und Schrift eingebettet). **Nicht geprüft:** der Druckdialog im Browser, Ausdruck auf Papier, Darstellung mit echten HiOrg-Daten,
+Textumbruch bei sehr langen Titeln (Zeilenbreite ist geschätzt, nicht gemessen).

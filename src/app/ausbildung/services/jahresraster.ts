@@ -47,6 +47,8 @@ export interface RasterZelle {
   /** 0 = Sonntag bis 6 = Samstag. */
   readonly wochentag: number;
   readonly wochenende: boolean;
+  /** Der Diensttag der Einheit (Standard Montag); hebt die Druckzeile hervor. */
+  readonly diensttag: boolean;
   readonly feiertag: string | null;
   readonly eintraege: readonly RasterEintrag[];
 }
@@ -193,6 +195,7 @@ export function baueJahresraster(
       tag,
       wochentag: new Date(`${slot.datum}T00:00:00Z`).getUTCDay(),
       wochenende: slot.tag === 'Sa' || slot.tag === 'So',
+      diensttag: slot.istDiensttag,
       feiertag: slot.feiertag,
       eintraege,
     };
