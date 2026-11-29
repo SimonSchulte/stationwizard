@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatButtonModule } from '@angular/material/button';
 import { MONATSNAMEN } from '../../../kern/kalender/datum';
 import { abstandZuHeute } from '../../services/datum-anzeige';
@@ -8,16 +9,19 @@ import { KATEGORIE_FARBEN } from '../../data/kategorien';
 import { HiorgAbgleich } from '../../services/hiorg-abgleich';
 import { UeberblickZelle, baueJahresueberblick } from '../../services/jahresueberblick';
 import { WochenZeile } from '../../services/plan-raster';
+import { AblageAufTag, AblageAufTermin } from '../monatsansicht/monatsansicht';
 
 /**
  * Ansicht B: Jahresüberblick. Nur die Diensttage des Jahres, zwölf Zeilen; die
  * Frage „Wo fehlt noch Ausbildung?“ beantwortet ein Blick. Rein darstellend:
- * ein Klick meldet das Datum, der Jahresplan öffnet dann den Monat.
+ * ein Klick meldet das Datum, der Jahresplan öffnet dann den Monat. Jeder Tag ist eine
+ * Ablagefläche für Ideen aus der Ideensammlung: ein belegter Tag tauscht mit der Idee,
+ * ein freier wird belegt (gleiche Ausgänge wie die Monatsansicht).
  */
 @Component({
   selector: 'app-jahresueberblick',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule],
+  imports: [CdkDropList, MatButtonModule, MatIconModule, MatTooltipModule],
   templateUrl: './jahresueberblick.html',
   styleUrl: './jahresueberblick.less',
 })
@@ -31,6 +35,8 @@ export class Jahresueberblick {
   readonly tagGewaehlt = output<string>();
   /** Neuer Termin an einem freien Diensttag. */
   readonly anlegen = output<string>();
+  readonly aufTerminAbgelegt = output<AblageAufTermin>();
+  readonly aufLeeremTagAbgelegt = output<AblageAufTag>();
 
   readonly daten = computed(() =>
     baueJahresueberblick(this.wochen(), this.abgleich().tageMitAbweichung),
@@ -62,5 +68,14 @@ export class Jahresueberblick {
 
   farbe(zelle: UeberblickZelle): string {
     return KATEGORIE_FARBEN[zelle.kategorie];
+  }
+
+  /** Ablage auf einem Tag: Termin vorhanden → Platz übernehmen, sonst Datum belegen. */
+  abgelegt(event: CdkDragDrop<unknown>, zelle: UeberblickZelle): void {
+    if (zelle.termin) {
+      this.aufTerminAbgelegt.emit({ event, ziel: zelle.termin });
+    } else {
+      this.aufLeeremTagAbgelegt.emit({ event, datum: zelle.datum });
+    }
   }
 }

@@ -126,8 +126,17 @@
   display: flex;
   min-width: 0;
 
+  border-radius: var(--radius-md);
+
   > .zelle {
     flex: 1 1 auto;
+  }
+
+  /* Ablageziel, solange eine Idee darüber gezogen wird. */
+  &.cdk-drop-list-receiving {
+    outline: 2px dashed var(--drop-target-border);
+    outline-offset: var(--space-unit);
+    background: var(--drop-target-bg);
   }
 }
 
