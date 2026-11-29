@@ -123,6 +123,29 @@
   }
 }
 
+// ------------------------------------------------------------------ Seitenleiste
+
+.seitenleiste {
+  position: relative;
+  display: flex;
+  flex: 0 0 clamp(340px, 32vw, 480px);
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--border-light);
+  background: var(--surface-primary);
+  transition: flex-basis 160ms ease;
+
+  /* Eingeklappt bleibt nur ein schmaler Rand mit dem Ausklapp-Knopf übrig – gibt dem
+     Wochenraster bei schmalerer Fensterbreite Platz, ohne die Ideensammlung zu verlieren. */
+  &.eingeklappt {
+    flex-basis: 40px;
+
+    .reiter {
+      display: none;
+    }
+  }
+}
+
 /* Sitzt auf der Trennlinie zur Planfläche – wie ein Splitter-Griff statt über der
    Reiterleiste, damit er nie ein Tab-Label überlagert. */
 .seitenleiste-umschalter {
