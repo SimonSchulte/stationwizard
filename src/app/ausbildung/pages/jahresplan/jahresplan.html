@@ -363,6 +363,8 @@
           [diensttagLabel]="diensttagLabel()"
           (tagGewaehlt)="ueberblickTagGewaehlt($event)"
           (anlegen)="terminAnlegen($event)"
+          (aufTerminAbgelegt)="terminAbgelegt($event)"
+          (aufLeeremTagAbgelegt)="tagAbgelegt($event)"
         />
       }
       @case ('kats') {

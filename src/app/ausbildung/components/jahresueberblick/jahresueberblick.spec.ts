@@ -80,4 +80,30 @@ describe('Jahresueberblick', () => {
     knoepfe[0]!.click();
     expect(angelegt).toEqual(['2026-01-05']);
   });
+
+  it('meldet eine Ablage auf einem belegten Tag als Ablage auf den Termin', () => {
+    const abgelegt: string[] = [];
+    fixture.componentInstance.aufTerminAbgelegt.subscribe((a) => abgelegt.push(a.ziel.datum!));
+    const zelle = fixture.componentInstance
+      .monate()
+      .flatMap((m) => m.zellen)
+      .find((z) => z.datum === '2026-03-02')!;
+
+    fixture.componentInstance.abgelegt({} as never, zelle);
+
+    expect(abgelegt).toEqual(['2026-03-02']);
+  });
+
+  it('meldet eine Ablage auf einer Lücke als Ablage auf den Tag', () => {
+    const tage: string[] = [];
+    fixture.componentInstance.aufLeeremTagAbgelegt.subscribe((a) => tage.push(a.datum));
+    const luecke = fixture.componentInstance
+      .monate()
+      .flatMap((m) => m.zellen)
+      .find((z) => z.luecke && !z.feiertag)!;
+
+    fixture.componentInstance.abgelegt({} as never, luecke);
+
+    expect(tage).toEqual([luecke.datum]);
+  });
 });

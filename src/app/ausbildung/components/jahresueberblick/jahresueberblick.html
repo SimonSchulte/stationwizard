@@ -21,8 +21,8 @@
   </section>
 
   <p class="hinweis">
-    Ein Klick auf einen Tag öffnet den Monat. Rot gestrichelt: Lücke ohne Ausbildung, grau:
-    Feiertag,
+    Ein Klick auf einen Tag öffnet den Monat, eine Idee aus der Ideensammlung lässt sich auf einen
+    Tag ziehen. Rot gestrichelt: Lücke ohne Ausbildung, grau: Feiertag,
     <mat-icon inline>warning</mat-icon> HiOrg-Name weicht ab. Eine Uhrzeit steht nur, wenn sie vom
     Dienstabend (19:00 bis 22:30) abweicht. Die Zahl am Monat zählt belegte Diensttage ohne
     Feiertag.
@@ -47,7 +47,12 @@
           </div>
           <div class="zellen">
             @for (zelle of monat.zellen; track zelle.datum) {
-              <div class="zelle-huelle">
+              <div
+                class="zelle-huelle"
+                cdkDropList
+                cdkDropListSortingDisabled
+                (cdkDropListDropped)="abgelegt($event, zelle)"
+              >
                 <button
                   type="button"
                   class="zelle"

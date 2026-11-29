@@ -1,5 +1,5 @@
 import { monatIndex } from '../../kern/kalender/datum';
-import { Kategorie } from '../models/plan.model';
+import { Kategorie, Termin } from '../models/plan.model';
 import { hatBesondereZeit, zeitBereichText } from './datum-anzeige';
 import { WochenZeile } from './plan-raster';
 
@@ -16,6 +16,8 @@ export interface UeberblickZelle {
   abweichung: boolean;
   /** Uhrzeit, wenn sie vom Dienstabend (19:00 bis 22:30) abweicht, sonst leer. */
   zeit: string;
+  /** Der Plantermin des Tages (mit Thema); `null` bei Lücke oder Feiertag ohne Termin. */
+  termin: Termin | null;
 }
 
 export interface UeberblickMonat {
@@ -78,6 +80,7 @@ export function baueJahresueberblick(
       feiertag: slot.feiertag,
       abweichung,
       zeit: zeitTermin && hatBesondereZeit(zeitTermin) ? zeitBereichText(zeitTermin) : '',
+      termin,
     });
     if (!slot.feiertag) {
       monatZeile.diensttage++;
