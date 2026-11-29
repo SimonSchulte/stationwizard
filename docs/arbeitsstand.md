@@ -3932,3 +3932,13 @@ abgeleitet und bereinigt (ohne Klippfade, sonst zeichnet pdfmake nichts).
 Geprüft: Specs (Seitenmodell, Kürzung, Schriftanpassung, Definition), Build; PDF mit erfundenen Daten in Node gerendert und angesehen (12 Seiten,
 Logo und Schrift eingebettet). **Nicht geprüft:** der Druckdialog im Browser, Ausdruck auf Papier, Darstellung mit echten HiOrg-Daten,
 Textumbruch bei sehr langen Titeln (Zeilenbreite ist geschätzt, nicht gemessen).
+
+### Typographie: Maven Pro für die ganze App
+
+Die Anwendung setzt Maven Pro (400, 500, 600, 700) statt Roboto: `@fontsource/maven-pro` 5.3.0 (SIL Open Font License, selbst ausgeliefert, kein
+Fremdabruf) in `styles.less`, Familie als Token `--font-familie` in `tokens.less`, Material-Typografie über die Familien- und Gewichtsangaben in
+`theme.scss`. `@fontsource/roboto` ist entfernt. Dieselbe Familie nutzt der Jahresplan-PDF-Export (TTF unter `public/schriften/maven-pro/`).
+Ausgenommen: die öffentlichen Erfassungsseiten (`oeffentlich/`) behalten die Systemschrift, weil ihre Dateiliste am Zugangsschutz fest
+vorgegeben ist; die älteren PDFs (Aufbau, Fahrzeugbogen) nutzen weiter die pdfmake-Standardschrift; die Unterschriftsschriften bleiben.
+Geprüft: Build, Specs, Chromium (Schrift geladen, Kalender-Jahresraster auf Desktop und Mobil). **Nicht geprüft:** alle übrigen Seiten einzeln
+auf Umbrüche (Maven Pro ist etwas breiter als Roboto).
