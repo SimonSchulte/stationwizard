@@ -3897,3 +3897,20 @@ Sammelpostfach. Systemkonfiguration → Vorgänge lädt alle Adressen (mit Samme
 
 Geprüft: Worker-Tests, Frontend-Tests (1912), `tsc`, Prettier. **Nicht geprüft:** der Kontaktimport in echtem Outlook, eine Testmail an die
 neuen Adressen, Sichtprüfung im Browser.
+
+## Kalender: Jahresansicht „Alle Termine“
+
+Die Jahresansicht hat einen Umschalter „Montage | Alle Termine“ (`jahresUmfang`, Standard „Alle Termine“, nur Sitzung). „Montage“ ist der bisherige
+Jahresüberblick der Diensttage unverändert (inklusive Ideen per Drag & Drop). „Alle Termine“ ist das neue Jahresraster
+(`components/jahresraster/`, `services/jahresraster.ts`): zwölf Monate nebeneinander, 31 Tage untereinander, je Tag bis zu zwei Einträge, der
+Rest im Tooltip. Gezeigt werden Plantermine mit Kategoriepunkt, Lücken, HiOrg-Dienste, HiOrg-Veranstaltungen und Feiertage; ein HiOrg-Eintrag mit
+exakt gleichem Namen wie ein Plantermin erscheint nicht doppelt, eine Namensabweichung bleibt markiert. Mehrtägige Einträge stehen an jedem Tag
+(Folgetage „↳“). Filterchips blenden Arten ein und aus (Sitzungszustand). Neu: `--hiorg-veranstaltung-*` in `tokens.less`.
+
+Der HiOrg-Feed schaut je Abruf nur von heute aus in eine Richtung. `HiorgKalenderService.ladeJahr()` ruft deshalb für das laufende Jahr zwei
+Fenster ab (bis Dezember und bis Januar), für künftige beziehungsweise vergangene Jahre eines, und führt sie über den Schlüssel zusammen.
+
+Geprüft: neue Specs (Berechnung, Komponente, Jahresabruf), 314 Angular-Tests im Bereich Ausbildung grün, `ng build`, Prettier; Sichtprüfung in
+Headless-Chromium auf Desktop und Mobil mit gestubbten API-Antworten (Testdaten aus `public/testdaten/`). **Nicht geprüft:** echter HiOrg-Feed,
+Verhalten mit sehr vielen Einträgen je Tag. **Noch offen:** Druckfassung (PDF) – Vorschlag liegt als Mockup vor, Umsetzung nach Freigabe.
+Eine Markierung „Überschneidung mit Dienstabend“ aus dem Mockup ist bewusst nicht umgesetzt.

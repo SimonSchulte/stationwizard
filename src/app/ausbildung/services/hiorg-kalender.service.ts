@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { heuteIso, jahrVon } from '../../kern/kalender/datum';
 import { WorkerClient, WorkerFehler } from '../../kern/worker-client';
 import type { HiorgEintrag } from '../models/hiorg-kalender.model';
 import { leseHiorgAntwort } from './hiorg-kalender-parser';
@@ -82,17 +83,65 @@ export class HiorgKalenderService {
     }
   }
 
-  private async abrufen(monat: string | undefined): Promise<void> {
+  /**
+   * Lädt alle Einträge eines Kalenderjahres für die Jahresansicht „Alle Termine“. Der Feed schaut
+   * pro Abruf nur von heute aus in eine Richtung: ein Abruf bis Dezember deckt Gegenwart und
+   * Zukunft ab, einer bis Januar die Vergangenheit. Je nach Jahr genügt einer, im laufenden
+   * Jahr sind es zwei. Die Ergebnisse werden über den Schlüssel zusammengeführt.
+   */
+  async ladeJahr(jahr: number, optionen: { erzwingen?: boolean } = {}): Promise<void> {
+    const schluessel = `jahr:${jahr}`;
+    if (this.laufend) {
+      await this.laufend;
+    }
+    if (!optionen.erzwingen && this.zustand() === 'geladen' && this.geladenerMonat === schluessel) {
+      return;
+    }
+    const laufendesJahr = jahrVon(heuteIso());
+    const monate: string[] = [];
+    if (jahr >= laufendesJahr) {
+      monate.push(`${jahr}-12`);
+    }
+    if (jahr <= laufendesJahr) {
+      monate.push(`${jahr}-01`);
+    }
+    this.laufend ??= this.ausfuehren(schluessel, async () => {
+      const fenster = await Promise.all(monate.map((monat) => this.holeFenster(monat)));
+      const nachSchluessel = new Map<string, HiorgEintrag>();
+      for (const eintrag of fenster.flatMap((f) => f.eintraege)) {
+        nachSchluessel.set(eintrag.schluessel, eintrag);
+      }
+      return {
+        eintraege: [...nachSchluessel.values()],
+        verworfen: fenster.reduce((summe, f) => summe + f.verworfen, 0),
+      };
+    }).finally(() => {
+      this.laufend = null;
+    });
+    return this.laufend;
+  }
+
+  private abrufen(monat: string | undefined): Promise<void> {
+    return this.ausfuehren(monat ?? null, () => this.holeFenster(monat));
+  }
+
+  private async holeFenster(monat: string | undefined) {
+    const pfad = monat
+      ? `/api/hiorg/kalender?monat=${encodeURIComponent(monat)}`
+      : '/api/hiorg/kalender';
+    return leseHiorgAntwort(await this.worker.json<unknown>(pfad));
+  }
+
+  private async ausfuehren(
+    schluessel: string | null,
+    hole: () => Promise<{ eintraege: readonly HiorgEintrag[]; verworfen: number }>,
+  ): Promise<void> {
     this.laedt.set(true);
     try {
-      const pfad = monat
-        ? `/api/hiorg/kalender?monat=${encodeURIComponent(monat)}`
-        : '/api/hiorg/kalender';
-      const rohdaten = await this.worker.json<unknown>(pfad);
-      const { eintraege, verworfen } = leseHiorgAntwort(rohdaten);
+      const { eintraege, verworfen } = await hole();
       this.eintraege.set(eintraege);
       this.verworfen.set(verworfen);
-      this.geladenerMonat = monat ?? null;
+      this.geladenerMonat = schluessel;
       this.zustand.set('geladen');
       this.fehler.set('');
     } catch (ursache) {

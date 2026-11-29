@@ -1,0 +1,247 @@
+// Jahresansicht „Alle Termine“: 12 Monate × 31 Tage. Farben und Abstände aus `src/tokens.less`.
+
+:host {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+.raster-seite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-md) var(--space-lg) var(--space-xl);
+}
+
+.kennzahlen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  padding: var(--space-base);
+  background: var(--surface-primary);
+  border: 1px solid var(--surface-hover);
+  border-radius: var(--radius-md);
+}
+
+.kennzahl {
+  display: flex;
+  flex-direction: column;
+
+  b {
+    font-size: 20px;
+  }
+
+  span {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  &.warn b {
+    color: var(--luecke-text);
+  }
+
+  &.dienst b {
+    color: var(--hiorg-text);
+  }
+
+  &.veranstaltung b {
+    color: var(--hiorg-veranstaltung-text);
+  }
+
+  &.abw b {
+    color: var(--hiorg-abweichung-text);
+  }
+}
+
+.filterzeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-base);
+}
+
+.rahmen {
+  overflow-x: auto;
+  background: var(--surface-primary);
+  border: 1px solid var(--surface-hover);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm);
+}
+
+.tabelle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 1320px;
+}
+
+.zeile {
+  display: grid;
+  grid-template-columns: 28px repeat(12, minmax(0, 1fr));
+  gap: var(--space-2xs);
+}
+
+.tagnummer {
+  padding-right: var(--space-compact);
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 26px;
+  text-align: right;
+}
+
+.monatskopf {
+  padding: var(--space-compact) 0;
+  border-radius: var(--radius-compact);
+  background: var(--surface-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+
+  &.ungerade {
+    background: var(--monat-ungerade-bg);
+  }
+
+  &.laufend {
+    outline: 2px solid var(--ci-blue);
+  }
+}
+
+.leer {
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--surface-secondary),
+    var(--surface-secondary) 4px,
+    var(--surface-primary) 4px,
+    var(--surface-primary) 8px
+  );
+}
+
+.zelle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+  height: 26px;
+  padding: 0 var(--space-2xs);
+  overflow: hidden;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: var(--surface-tertiary);
+  border: 0;
+  border-radius: var(--radius-sm);
+
+  &.ungerade {
+    background: var(--monat-ungerade-bg);
+  }
+
+  &.wochenende {
+    background: var(--wochenende-bg);
+  }
+
+  &.heute {
+    outline: 2px solid var(--ci-blue);
+    outline-offset: calc(-1 * var(--space-unit));
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  .wochentag {
+    flex: 0 0 8px;
+    color: var(--text-secondary);
+    font-size: 0.5625rem;
+  }
+
+  &.wochenende .wochentag {
+    color: var(--wochenende-text);
+  }
+
+  .rest {
+    flex: none;
+    color: var(--text-secondary);
+    font-size: 0.625rem;
+  }
+}
+
+.marke {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+  padding: 0 var(--space-xs);
+  overflow: hidden;
+  font-size: 0.6875rem;
+  line-height: 18px;
+  white-space: nowrap;
+  background: var(--surface-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+
+  .text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &.art-plan::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--k, var(--kat-ereignis));
+  }
+
+  &.art-luecke {
+    border: 1px dashed var(--luecke-rand);
+    background: var(--luecke-bg);
+    color: var(--luecke-text);
+  }
+
+  &.art-dienst {
+    border-color: var(--hiorg-rand);
+    background: var(--hiorg-bg);
+    color: var(--hiorg-text);
+  }
+
+  &.art-veranstaltung {
+    border-color: var(--hiorg-veranstaltung-rand);
+    background: var(--hiorg-veranstaltung-bg);
+    color: var(--hiorg-veranstaltung-text);
+  }
+
+  &.art-feiertag {
+    border-color: transparent;
+    background: var(--feiertag-bg);
+    color: var(--feiertag-text);
+  }
+
+  &.abweichung {
+    border: 2px solid var(--hiorg-abweichung-rand);
+  }
+
+  &.fortsetzung {
+    opacity: 0.75;
+  }
+}
+
+.hinweis {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 780px) {
+  .raster-seite {
+    padding-inline: var(--space-sm);
+  }
+}

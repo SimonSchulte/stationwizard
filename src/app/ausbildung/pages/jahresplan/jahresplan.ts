@@ -36,6 +36,7 @@ import {
   AblageAufTermin,
   Monatsansicht,
 } from '../../components/monatsansicht/monatsansicht';
+import { Jahresraster } from '../../components/jahresraster/jahresraster';
 import { Jahresueberblick } from '../../components/jahresueberblick/jahresueberblick';
 import {
   TerminDialogDaten,
@@ -112,6 +113,7 @@ import { MeldungsDienst, type MeldungArt } from '../../../kern/zustand/zustand';
     MatTooltipModule,
     Monatsansicht,
     Jahresueberblick,
+    Jahresraster,
     KatsAusbildungsplan,
     RouterLink,
   ],
@@ -171,6 +173,15 @@ export class Jahresplan {
   /** Monat und Liste teilen Filter, Monatsnavigation und Suche; Jahr und KatS zeigen immer alles. */
   readonly istTerminAnsicht = computed(
     () => this.ansicht() === 'monat' || this.ansicht() === 'liste',
+  );
+  /**
+   * Umfang der Jahresansicht: nur die Diensttage (Jahresüberblick) oder alle Termine samt
+   * HiOrg-Einträgen und Feiertagen (Jahresraster). Nur für diese Sitzung.
+   */
+  readonly jahresUmfang = signal<'dienstabende' | 'alle'>('alle');
+  /** Die Jahresansicht „Alle Termine“ braucht die HiOrg-Einträge des ganzen Jahres. */
+  readonly zeigtJahresraster = computed(
+    () => this.ansicht() === 'jahr' && this.jahresUmfang() === 'alle',
   );
   /** Filter der Agendaliste; leer bedeutet alle Kategorien. Nur für diese Sitzung. */
   readonly agendaKategorien = signal<ReadonlySet<Kategorie>>(new Set());
@@ -426,6 +437,10 @@ export class Jahresplan {
     effect(() => {
       const jahr = this.store.jahr();
       const monat = this.monat();
+      if (this.zeigtJahresraster()) {
+        void this.hiorg.ladeJahr(jahr);
+        return;
+      }
       void this.hiorg.lade({ monat: this.angeschauterMonatIso(jahr, monat) });
     });
 

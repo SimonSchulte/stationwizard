@@ -323,6 +323,26 @@
           />
         }
 
+        @if (ansicht() === 'jahr') {
+          <mat-button-toggle-group
+            class="ansicht-umschalter"
+            hideSingleSelectionIndicator
+            aria-label="Umfang der Jahresansicht"
+            [value]="jahresUmfang()"
+            (change)="jahresUmfang.set($event.value)"
+          >
+            <mat-button-toggle value="dienstabende" matTooltip="Nur die Diensttage des Jahres">
+              {{ diensttagLabel() }}e
+            </mat-button-toggle>
+            <mat-button-toggle
+              value="alle"
+              matTooltip="Alle Termine samt HiOrg-Einträgen und Feiertagen"
+            >
+              Alle Termine
+            </mat-button-toggle>
+          </mat-button-toggle-group>
+        }
+
         <span class="fueller"></span>
         @if (istTerminAnsicht()) {
           <app-suchfeld class="plan-suche" beschriftung="Im Plan suchen" [(wert)]="suche" />
@@ -356,16 +376,26 @@
         />
       }
       @case ('jahr') {
-        <app-jahresueberblick
-          [wochen]="wochen()"
-          [abgleich]="hiorgAbgleich()"
-          [heute]="heute"
-          [diensttagLabel]="diensttagLabel()"
-          (tagGewaehlt)="ueberblickTagGewaehlt($event)"
-          (anlegen)="terminAnlegen($event)"
-          (aufTerminAbgelegt)="terminAbgelegt($event)"
-          (aufLeeremTagAbgelegt)="tagAbgelegt($event)"
-        />
+        @if (jahresUmfang() === 'alle') {
+          <app-jahresraster
+            [wochen]="wochen()"
+            [abgleich]="hiorgAbgleich()"
+            [heute]="heute"
+            [hiorgFehlt]="hiorg.zustand() === 'fehler'"
+            (tagGewaehlt)="ueberblickTagGewaehlt($event)"
+          />
+        } @else {
+          <app-jahresueberblick
+            [wochen]="wochen()"
+            [abgleich]="hiorgAbgleich()"
+            [heute]="heute"
+            [diensttagLabel]="diensttagLabel()"
+            (tagGewaehlt)="ueberblickTagGewaehlt($event)"
+            (anlegen)="terminAnlegen($event)"
+            (aufTerminAbgelegt)="terminAbgelegt($event)"
+            (aufLeeremTagAbgelegt)="tagAbgelegt($event)"
+          />
+        }
       }
       @case ('kats') {
         <app-kats-ausbildungsplan
