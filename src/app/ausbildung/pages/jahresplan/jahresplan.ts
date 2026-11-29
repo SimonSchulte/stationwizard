@@ -36,6 +36,8 @@ import {
   AblageAufTermin,
   Monatsansicht,
 } from '../../components/monatsansicht/monatsansicht';
+import { JahresplanDruckDienst } from '../../services/jahresplan-druck.service';
+import { Jahresraster } from '../../components/jahresraster/jahresraster';
 import { Jahresueberblick } from '../../components/jahresueberblick/jahresueberblick';
 import {
   TerminDialogDaten,
@@ -112,6 +114,7 @@ import { MeldungsDienst, type MeldungArt } from '../../../kern/zustand/zustand';
     MatTooltipModule,
     Monatsansicht,
     Jahresueberblick,
+    Jahresraster,
     KatsAusbildungsplan,
     RouterLink,
   ],
@@ -127,6 +130,7 @@ export class Jahresplan {
   private readonly dialogDienst = inject(DialogDienst);
   private readonly meldungen = inject(MeldungsDienst);
   private readonly terminLoeschen = inject(TerminLoeschenDienst);
+  private readonly jahresplanDruck = inject(JahresplanDruckDienst);
   private readonly rueckgaengig = inject(RueckgaengigDienst);
   readonly store = inject(PlanStore);
   readonly kalender = inject(KalenderDatenService);
@@ -171,6 +175,15 @@ export class Jahresplan {
   /** Monat und Liste teilen Filter, Monatsnavigation und Suche; Jahr und KatS zeigen immer alles. */
   readonly istTerminAnsicht = computed(
     () => this.ansicht() === 'monat' || this.ansicht() === 'liste',
+  );
+  /**
+   * Umfang der Jahresansicht: nur die Diensttage (Jahresüberblick) oder alle Termine samt
+   * HiOrg-Einträgen und Feiertagen (Jahresraster). Nur für diese Sitzung.
+   */
+  readonly jahresUmfang = signal<'dienstabende' | 'alle'>('alle');
+  /** Die Jahresansicht „Alle Termine“ braucht die HiOrg-Einträge des ganzen Jahres. */
+  readonly zeigtJahresraster = computed(
+    () => this.ansicht() === 'jahr' && this.jahresUmfang() === 'alle',
   );
   /** Filter der Agendaliste; leer bedeutet alle Kategorien. Nur für diese Sitzung. */
   readonly agendaKategorien = signal<ReadonlySet<Kategorie>>(new Set());
@@ -426,6 +439,10 @@ export class Jahresplan {
     effect(() => {
       const jahr = this.store.jahr();
       const monat = this.monat();
+      if (this.zeigtJahresraster()) {
+        void this.hiorg.ladeJahr(jahr);
+        return;
+      }
       void this.hiorg.lade({ monat: this.angeschauterMonatIso(jahr, monat) });
     });
 
@@ -597,6 +614,23 @@ export class Jahresplan {
         ergaenzt === 1
           ? `1 fehlender ${diensttagName(wochentag)} als Zeile ergänzt.`
           : `${ergaenzt} fehlende ${diensttagName(wochentag)}e als Zeilen ergänzt.`,
+      );
+    }
+  }
+
+  /** Druckt den Jahresplan (A4 quer, ein Monat je Seite) beziehungsweise lädt das PDF herunter. */
+  async jahresplanAusgeben(weg: 'drucken' | 'herunterladen'): Promise<void> {
+    try {
+      await this.jahresplanDruck.ausgeben(
+        this.store.jahr(),
+        this.wochen(),
+        this.hiorgAbgleich(),
+        weg,
+      );
+    } catch (ursache) {
+      this.melde(
+        `Der Jahresplan konnte nicht als PDF erzeugt werden: ${fehlertext(ursache)}`,
+        'fehler',
       );
     }
   }

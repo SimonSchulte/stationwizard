@@ -1,0 +1,108 @@
+<div class="raster-seite">
+  <section class="kennzahlen" aria-label="Kennzahlen des Jahres">
+    <div class="kennzahl">
+      <b>{{ raster().kennzahlen.eintraege }}</b>
+      <span>Einträge</span>
+    </div>
+    <div class="kennzahl warn">
+      <b>{{ raster().kennzahlen.luecken }}</b>
+      <span>Lücken</span>
+    </div>
+    <div class="kennzahl dienst">
+      <b>{{ raster().kennzahlen.dienste }}</b>
+      <span>HiOrg-Dienste</span>
+    </div>
+    <div class="kennzahl veranstaltung">
+      <b>{{ raster().kennzahlen.veranstaltungen }}</b>
+      <span>HiOrg-Veranstaltungen</span>
+    </div>
+    <div class="kennzahl abw">
+      <b>{{ raster().kennzahlen.abweichungen }}</b>
+      <span>Namensabweichungen</span>
+    </div>
+  </section>
+
+  <div class="filterzeile">
+    <mat-chip-listbox multiple aria-label="Arten von Einträgen einblenden">
+      @for (option of filterOptionen; track option.art) {
+        <mat-chip-option
+          [selected]="istAktiv(option.art)"
+          (selectionChange)="$event.isUserInput && filterGeaendert(option.art, $event.selected)"
+        >
+          {{ option.text }}
+        </mat-chip-option>
+      }
+    </mat-chip-listbox>
+    @if (hiorgFehlt()) {
+      <span class="hinweis">
+        <mat-icon inline>info</mat-icon>
+        Ohne HiOrg-Termine: Der Feed ist nicht abrufbar, gezeigt wird nur der Plan.
+      </span>
+    }
+  </div>
+
+  <div class="rahmen">
+    <div class="tabelle" role="grid" aria-label="Alle Termine des Jahres, Tage nach Monaten">
+      <div class="zeile kopfzeile" role="row">
+        <span class="tagnummer"></span>
+        @for (monat of kopf(); track monat.index) {
+          <span
+            class="monatskopf"
+            role="columnheader"
+            [class.ungerade]="monat.ungerade"
+            [class.laufend]="monat.laufend"
+          >
+            {{ monat.kurz }}
+          </span>
+        }
+      </div>
+      @for (zeile of zeilen(); track zeile.tag) {
+        <div class="zeile" role="row">
+          <span class="tagnummer">{{ zeile.tag }}</span>
+          @for (zelle of zeile.zellen; track $index) {
+            @if (zelle; as z) {
+              <button
+                type="button"
+                class="zelle"
+                role="gridcell"
+                [class.wochenende]="z.wochenende"
+                [class.ungerade]="z.ungerade"
+                [class.heute]="z.heute"
+                [attr.title]="z.titel"
+                [attr.aria-label]="z.titel"
+                (click)="tagGewaehlt.emit(z.datum)"
+              >
+                <span class="wochentag" aria-hidden="true">{{ z.buchstabe }}</span>
+                @for (eintrag of z.sichtbar; track eintrag.schluessel) {
+                  <span
+                    class="marke"
+                    [class]="'marke art-' + eintrag.art"
+                    [class.fortsetzung]="eintrag.fortsetzung"
+                    [class.abweichung]="eintrag.abweichung"
+                    [style.--k]="kategorieFarbe(eintrag)"
+                  >
+                    <span class="text">{{
+                      eintrag.fortsetzung ? '↳' : beschriftung(eintrag)
+                    }}</span>
+                  </span>
+                }
+                @if (z.rest > 0) {
+                  <span class="rest">+{{ z.rest }}</span>
+                }
+              </button>
+            } @else {
+              <span class="leer" aria-hidden="true"></span>
+            }
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <p class="hinweis">
+    Ein Klick auf einen Tag öffnet den Monat. Plantermine mit Kategoriepunkt, rot gestrichelt: Lücke
+    ohne Ausbildung, blau: HiOrg-Dienst, grün: HiOrg-Veranstaltung, grau: Feiertag.
+    <mat-icon inline>warning</mat-icon> HiOrg-Name weicht ab. Mehrtägige Einträge stehen an jedem
+    Tag, die Folgetage mit ↳. Vollständige Titel zeigt der Tooltip, die Druckfassung hat mehr Platz.
+  </p>
+</div>

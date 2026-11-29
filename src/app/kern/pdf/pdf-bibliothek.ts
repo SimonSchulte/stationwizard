@@ -26,6 +26,9 @@ export const PDF_FARBEN = {
   gruen: '#2F8F68',
   /** `--ci-yellow` */
   gelb: '#DEE100',
+  /** Zeile des Diensttags im Jahresplan-Druck; Wochenende daneben (gemeinsam mit `--monat-ungerade-bg`-Anmutung ändern). */
+  diensttagZeile: '#E9EDF6',
+  wochenendeZeile: '#F0F0F0',
   neutral: '#E8E8E8',
   neutralText: '#424242',
   /** `--kat-san`, `--kat-btvp`, `--kat-tesi`, `--kat-fuehrung` (Fachgruppen); gemeinsam ändern. */

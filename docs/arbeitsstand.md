@@ -3897,3 +3897,48 @@ Sammelpostfach. Systemkonfiguration → Vorgänge lädt alle Adressen (mit Samme
 
 Geprüft: Worker-Tests, Frontend-Tests (1912), `tsc`, Prettier. **Nicht geprüft:** der Kontaktimport in echtem Outlook, eine Testmail an die
 neuen Adressen, Sichtprüfung im Browser.
+
+## Kalender: Jahresansicht „Alle Termine“
+
+Die Jahresansicht hat einen Umschalter „Montage | Alle Termine“ (`jahresUmfang`, Standard „Alle Termine“, nur Sitzung). „Montage“ ist der bisherige
+Jahresüberblick der Diensttage unverändert (inklusive Ideen per Drag & Drop). „Alle Termine“ ist das neue Jahresraster
+(`components/jahresraster/`, `services/jahresraster.ts`): zwölf Monate nebeneinander, 31 Tage untereinander, je Tag bis zu zwei Einträge, der
+Rest im Tooltip. Gezeigt werden Plantermine mit Kategoriepunkt, Lücken, HiOrg-Dienste, HiOrg-Veranstaltungen und Feiertage; ein HiOrg-Eintrag mit
+exakt gleichem Namen wie ein Plantermin erscheint nicht doppelt, eine Namensabweichung bleibt markiert. Mehrtägige Einträge stehen an jedem Tag
+(Folgetage „↳“). Filterchips blenden Arten ein und aus (Sitzungszustand). Neu: `--hiorg-veranstaltung-*` in `tokens.less`.
+
+Der HiOrg-Feed schaut je Abruf nur von heute aus in eine Richtung. `HiorgKalenderService.ladeJahr()` ruft deshalb für das laufende Jahr zwei
+Fenster ab (bis Dezember und bis Januar), für künftige beziehungsweise vergangene Jahre eines, und führt sie über den Schlüssel zusammen.
+
+Geprüft: neue Specs (Berechnung, Komponente, Jahresabruf), 314 Angular-Tests im Bereich Ausbildung grün, `ng build`, Prettier; Sichtprüfung in
+Headless-Chromium auf Desktop und Mobil mit gestubbten API-Antworten (Testdaten aus `public/testdaten/`). **Nicht geprüft:** echter HiOrg-Feed,
+Verhalten mit sehr vielen Einträgen je Tag. Eine Markierung „Überschneidung mit Dienstabend“ aus dem Mockup ist bewusst nicht umgesetzt.
+
+### Jahresplan-Druck (PDF)
+
+Im Jahresraster „Alle Termine“ gibt es einen Druckknopf (Menü: Drucken, Als PDF herunterladen). Das PDF folgt der Word-Vorlage
+„Interne Information, Blattvorlage quer, einspaltig“: A4 quer, Ränder 15 / 14,5 / 22 / 32,5 mm, Johanniter-Logo fest oben rechts auf jeder Seite,
+Headline in Dunkelblau, Subheadline in Rot, Fußzeile „Seite / Aus Liebe zum Leben“. Ein Monat je Seite, die Tage in zwei Hälften; ein Tag mit Eintrag
+bekommt zwei Zeilen je Eintrag (längere Titel werden mit „…“ gekürzt), ein leerer Tag eine; passt ein Monat nicht, sinkt die Schrift stufenweise
+(bis 6,5 pt) statt eine zweite Seite zu beginnen. Gedruckt wird immer alles, unabhängig vom Filter am Bildschirm; keine Quellenangabe, keine
+Farbpunkte. Code: `services/jahresplan-druck-modell.ts`, `jahresplan-pdf-definition.ts`, `jahresplan-druck.service.ts`;
+Schrift und Logo in `kern/pdf/pdf-ci-assets.ts`.
+
+Schrift: **Maven Pro** (Regular, Medium, Bold) aus `@expo-google-fonts/maven-pro` 0.4.1 (SIL Open Font License, Lizenz neben den Dateien in
+`public/schriften/maven-pro/`), geladen erst beim ersten Export. Die in der Vorlage genannte „Maven Johanniter“ liegt nicht vor; Maven Pro hat
+keine Kursivschnitte (Feiertage deshalb grau statt kursiv). Das Logo (`public/pdf/johanniter-logo.svg`) ist aus der EMF-Grafik der Vorlage
+abgeleitet und bereinigt (ohne Klippfade, sonst zeichnet pdfmake nichts).
+
+Geprüft: Specs (Seitenmodell, Kürzung, Schriftanpassung, Definition), Build; PDF mit erfundenen Daten in Node gerendert und angesehen (12 Seiten,
+Logo und Schrift eingebettet). **Nicht geprüft:** der Druckdialog im Browser, Ausdruck auf Papier, Darstellung mit echten HiOrg-Daten,
+Textumbruch bei sehr langen Titeln (Zeilenbreite ist geschätzt, nicht gemessen).
+
+### Typographie: Maven Pro für die ganze App
+
+Die Anwendung setzt Maven Pro (400, 500, 600, 700) statt Roboto: `@fontsource/maven-pro` 5.3.0 (SIL Open Font License, selbst ausgeliefert, kein
+Fremdabruf) in `styles.less`, Familie als Token `--font-familie` in `tokens.less`, Material-Typografie über die Familien- und Gewichtsangaben in
+`theme.scss`. `@fontsource/roboto` ist entfernt. Dieselbe Familie nutzt der Jahresplan-PDF-Export (TTF unter `public/schriften/maven-pro/`).
+Ausgenommen: die öffentlichen Erfassungsseiten (`oeffentlich/`) behalten die Systemschrift, weil ihre Dateiliste am Zugangsschutz fest
+vorgegeben ist; die älteren PDFs (Aufbau, Fahrzeugbogen) nutzen weiter die pdfmake-Standardschrift; die Unterschriftsschriften bleiben.
+Geprüft: Build, Specs, Chromium (Schrift geladen, Kalender-Jahresraster auf Desktop und Mobil). **Nicht geprüft:** alle übrigen Seiten einzeln
+auf Umbrüche (Maven Pro ist etwas breiter als Roboto).

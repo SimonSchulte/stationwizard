@@ -104,3 +104,49 @@ describe('HiOrg-Kalenderdienst', () => {
     expect(schreiben).not.toHaveBeenCalled();
   });
 });
+
+describe('HiOrg-Kalenderdienst: Jahresabruf', () => {
+  it('ruft für ein künftiges Jahr nur das Fenster bis Dezember ab', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-15T12:00:00Z'));
+    try {
+      await dienst.ladeJahr(2027);
+
+      expect(json).toHaveBeenCalledTimes(1);
+      expect(json).toHaveBeenCalledWith('/api/hiorg/kalender?monat=2027-12');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ruft im laufenden Jahr beide Richtungen ab und führt gleiche Einträge zusammen', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-15T12:00:00Z'));
+    try {
+      await dienst.ladeJahr(2026);
+
+      expect(json).toHaveBeenCalledTimes(2);
+      expect(json).toHaveBeenCalledWith('/api/hiorg/kalender?monat=2026-12');
+      expect(json).toHaveBeenCalledWith('/api/hiorg/kalender?monat=2026-01');
+      expect(dienst.eintraege()).toHaveLength(1);
+      expect(dienst.zustand()).toBe('geladen');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('lädt dasselbe Jahr nicht erneut, ein anderes aber schon', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-15T12:00:00Z'));
+    try {
+      await dienst.ladeJahr(2027);
+      await dienst.ladeJahr(2027);
+      expect(json).toHaveBeenCalledTimes(1);
+
+      await dienst.ladeJahr(2028);
+      expect(json).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
