@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Beladung – Zettel A5 quer</title>
+<style>
+  /* Entwurf Runde 2. Maß wie SCHILD in zettel-pdf-definition.ts (A5 quer 210 × 148 mm), Schrift Roboto
+     (pdfmake vfs_fonts), Farben aus PDF_FARBEN: Dunkelblau trägt alles, Rot nur für das Stand-Datum.
+     Keine Farbkodierung; die Ebene erkennt man am Randstreifen. Alle Inhalte sind erfunden. */
+  :root {
+    --dunkel: #000548; --rot: #eb003c; --blau: #4a6fb8; --grau: #c7ccd9; --zeile: #f5f6fa;
+    --text: #333; --text-2: #666; --bg: #e9ebf1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); font: 14px/1.5 Roboto, system-ui, sans-serif; color: #1c1d21; }
+  main { max-width: 960px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 20px; margin: 0 0 4px; color: var(--dunkel); }
+  h2 { font-size: 16px; margin: 44px 0 4px; color: var(--dunkel); }
+  p.s { margin: 0 0 12px; color: var(--text-2); max-width: 72ch; }
+  .reihe { overflow-x: auto; padding-bottom: 8px; }
+
+  /* Baumstreifen: zeigt die Regel „jede Ebene nennt nur die nächste“ */
+  .baum { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 0; }
+  .baum div { background: #fff; border: 1px solid var(--grau); border-radius: 8px; padding: 10px 14px; min-width: 190px; flex: 1; }
+  .baum b { display: block; color: var(--dunkel); }
+  .baum span { color: var(--text-2); font-size: 13px; }
+
+  /* ---------- Zettel ---------- */
+  .blatt { width: 210mm; height: 148mm; background: #fff; position: relative; box-shadow: 0 2px 14px rgba(0,0,0,.2);
+    color: var(--text); font-size: 11pt; flex: none; margin-bottom: 18px; }
+  .rahmen { position: absolute; inset: 5mm; border: 2.4mm solid var(--dunkel); border-radius: 3mm; display: grid;
+    grid-template-columns: 13mm 1fr; overflow: hidden; }
+  .streifen { background: var(--dunkel); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .streifen span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 500; font-size: 13pt; letter-spacing: .02em; white-space: nowrap; }
+  .innen { padding: 5mm 7mm 4mm 7mm; display: flex; flex-direction: column; min-width: 0; }
+  .kopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
+  .pfad { font-size: 9pt; color: var(--text-2); line-height: 1.2; }
+  .pfad i { font-style: normal; color: var(--blau); padding: 0 1mm; }
+  .titel { font-size: 31pt; font-weight: 700; color: var(--dunkel); line-height: 1; margin: 1.5mm 0 0; letter-spacing: -.01em; }
+  .unter { font-size: 11pt; color: var(--text-2); margin-top: 1.2mm; }
+  .stand { text-align: right; flex: none; line-height: 1.1; }
+  .stand small { display: block; font-size: 8pt; color: var(--text-2); }
+  .stand b { font-size: 16pt; color: var(--rot); font-variant-numeric: tabular-nums; }
+  .linie { height: .5mm; background: var(--dunkel); margin: 3.5mm 0 3mm; }
+  .koerper { flex: 1; min-height: 0; display: flex; gap: 8mm; }
+  .fuss { margin-top: auto; padding-top: 2mm; border-top: .25mm solid var(--grau); display: flex; justify-content: space-between;
+    font-size: 8pt; color: var(--text-2); }
+
+  /* Listen: ohne Kästchen, ruhige Zeilen, Menge rechtsbündig in fester Spalte */
+  ul.pos { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; }
+  ul.pos li { display: grid; grid-template-columns: 15mm 1fr auto; align-items: baseline; gap: 2mm; padding: 1.3mm 0;
+    border-bottom: .2mm solid var(--grau); font-size: 12pt; }
+  ul.pos li:nth-child(odd) { background: var(--zeile); }
+  ul.pos li .m { text-align: right; font-weight: 700; color: var(--dunkel); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  ul.pos li .n { padding-left: 1mm; }
+  ul.pos li .z { color: var(--text-2); font-size: 9.5pt; padding-right: 1mm; }
+  ul.gross li { font-size: 15pt; padding: 3.2mm 0; }
+  ul.gross li .z { font-size: 11pt; }
+  .plan:not(.klein) .lkw { height: 62mm; }
+  .plan.klein .lkw { height: 40mm; }
+  ul.eng li { font-size: 10.5pt; padding: .9mm 0; }
+
+  /* Grundriss der Ladefläche von oben, vorn links (Fahrerhaus), Heck rechts */
+  .plan { flex: none; width: 82mm; display: flex; flex-direction: column; gap: 1.5mm; }
+  .plan.klein { width: 52mm; }
+  .lkw { display: grid; grid-template-columns: 13mm 1fr; border: .5mm solid var(--dunkel); border-radius: 2mm; height: 46mm; overflow: hidden; }
+  .klein .lkw { height: 30mm; grid-template-columns: 9mm 1fr; }
+  .fahrerhaus { background: var(--grau); display: flex; align-items: center; justify-content: center; font-size: 7.5pt; color: var(--dunkel);
+    writing-mode: vertical-rl; transform: rotate(180deg); }
+  .flaeche { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 1.2mm; padding: 1.2mm; }
+  .platz { border: .3mm dashed #9aa0b4; border-radius: 1mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.1; }
+  .platz.belegt { border: .4mm solid var(--dunkel); background: #fff; color: var(--dunkel); }
+  .platz.hier { background: var(--dunkel); color: #fff; border-color: var(--dunkel); }
+  .platz b { font-size: 15pt; } .klein .platz b { font-size: 11pt; }
+  .platz span { font-size: 7pt; padding: 0 1mm; } .klein .platz span { display: none; }
+  .achse { display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--text-2); }
+
+  .hinweis { margin-top: 2mm; font-size: 8.5pt; color: var(--text-2); }
+  .anmerk { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .anmerk div { flex: 1; min-width: 250px; background: #fff; border-radius: 8px; padding: 10px 14px; border: 1px solid var(--grau); }
+  .anmerk b { color: var(--dunkel); }
+  @media print { @page { size: A5 landscape; margin: 0; } body { background: #fff; } main { padding: 0; max-width: none; } h1, h2, p.s, .baum, .anmerk { display: none; }
+    .blatt { box-shadow: none; margin: 0; page-break-after: always; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Beladung: drei Zettel, A5 quer</h1>
+  <p class="s">Jede Ebene nennt nur die darunter liegende. Ohne Farbkodierung, ohne Kästchen, ohne Ist-Feld: es sind Schilder zum Lesen. Der Stand ist ein beim Erstellen gewähltes Datum, gespeichert wird nur die Liste. Kisten und Inhalt kommen aus den Kisten-Stammdaten.</p>
+
+  <div class="baum">
+    <div><b>LKW</b><span>listet nur Wagen: Name, Platz im LKW, Kistenzahl</span></div>
+    <div><b>Wagen</b><span>listet nur Kisten: Menge × Kistenname</span></div>
+    <div><b>Kiste</b><span>listet nur den Inhalt: Menge, Einheit, Artikel</span></div>
+  </div>
+
+  <h2>LKW-Zettel</h2>
+  <p class="s">Links der Grundriss mit nummerierten Wagenplätzen, rechts die Wagenliste. Die Nummer im Grundriss ist dieselbe wie in der Liste; so findet man den Wagen ohne Farbe.</p>
+  <div class="reihe">
+  <div class="blatt"><div class="rahmen">
+    <div class="streifen"><span>Wagenliste</span></div>
+    <div class="innen">
+      <div class="kopf">
+        <div><div class="pfad">72 GW BT02</div><div class="titel">GW BT02</div><div class="unter">Funkrufname 72 GW BT02, Kennzeichen BI-JU 7202</div></div>
+        <div class="stand"><small>Stand</small><b>01.12.2026</b></div>
+      </div>
+      <div class="linie"></div>
+      <div class="koerper">
+        <div class="plan">
+          <div class="lkw"><div class="fahrerhaus">Fahrerhaus</div>
+            <div class="flaeche">
+              <div class="platz belegt"><b>1</b><span>Zelt und Licht</span></div>
+              <div class="platz belegt"><b>3</b><span>Sanitätsmaterial</span></div>
+              <div class="platz belegt"><b>5</b><span>Betreuung</span></div>
+              <div class="platz belegt"><b>2</b><span>Küche</span></div>
+              <div class="platz belegt"><b>4</b><span>Strom und Kabel</span></div>
+              <div class="platz"></div>
+            </div></div>
+          <div class="achse"><span>vorn</span><span>Ladefläche von oben</span><span>Heck</span></div>
+        </div>
+        <ul class="pos gross">
+          <li><span class="m">1</span><span class="n">Zelt und Licht</span><span class="z">3 Kisten</span></li>
+          <li><span class="m">2</span><span class="n">Küche</span><span class="z">5 Kisten</span></li>
+          <li><span class="m">3</span><span class="n">Sanitätsmaterial</span><span class="z">4 Kisten</span></li>
+          <li><span class="m">4</span><span class="n">Strom und Kabel</span><span class="z">3 Kisten</span></li>
+          <li><span class="m">5</span><span class="n">Betreuung</span><span class="z">2 Kisten</span></li>
+        </ul>
+      </div>
+      <div class="fuss"><span>Beladung GW BT02</span><span>5 Wagen, 17 Kisten</span></div>
+    </div>
+  </div></div>
+  </div>
+
+  <h2>Wagen-Zettel</h2>
+  <p class="s">Der Wagen sagt, wo er im LKW steht (kleiner Grundriss, eigener Platz dunkel gefüllt) und welche Kisten auf ihm stehen. Mehrere gleiche Kisten stehen als „3×“ in einer Zeile; gedruckt wird je Kiste ein eigener Kistenzettel.</p>
+  <div class="reihe">
+  <div class="blatt"><div class="rahmen">
+    <div class="streifen"><span>Kistenliste</span></div>
+    <div class="innen">
+      <div class="kopf">
+        <div><div class="pfad">GW BT02<i>›</i>Wagen 2</div><div class="titel">Küche</div><div class="unter">Wagen 2 von 5, Platz hinten links</div></div>
+        <div class="stand"><small>Stand</small><b>01.12.2026</b></div>
+      </div>
+      <div class="linie"></div>
+      <div class="koerper">
+        <ul class="pos gross">
+          <li><span class="m">3×</span><span class="n">Geschirrkiste</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Topfkiste</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Gewürzkiste</span><span class="z"></span></li>
+        </ul>
+        <div class="plan klein">
+          <div class="lkw"><div class="fahrerhaus">Fahrerhaus</div>
+            <div class="flaeche">
+              <div class="platz belegt"><b>1</b></div><div class="platz belegt"><b>3</b></div><div class="platz belegt"><b>5</b></div>
+              <div class="platz hier"><b>2</b></div><div class="platz belegt"><b>4</b></div><div class="platz"></div>
+            </div></div>
+          <div class="achse"><span>vorn</span><span>Heck</span></div>
+        </div>
+      </div>
+      <div class="fuss"><span>Beladung GW BT02</span><span>5 Kisten</span></div>
+    </div>
+  </div></div>
+  </div>
+
+  <h2>Kisten-Zettel</h2>
+  <p class="s">Wie das bestehende Kistenschild: Titel, Inhaltsliste, unten das Heimatlager. Neu ist der Pfad oben (in welchem Wagen die Kiste fährt). Ab etwa zwölf Zeilen zwei Spalten, wie in <code>kistenschildSpalten()</code>.</p>
+  <div class="reihe">
+  <div class="blatt"><div class="rahmen">
+    <div class="streifen"><span>Inhalt</span></div>
+    <div class="innen">
+      <div class="kopf">
+        <div><div class="pfad">GW BT02<i>›</i>Wagen 2, Küche<i>›</i>Kiste</div><div class="titel">Gewürzkiste</div></div>
+        <div class="stand"><small>Stand</small><b>01.12.2026</b></div>
+      </div>
+      <div class="linie"></div>
+      <div class="koerper">
+        <ul class="pos eng">
+          <li><span class="m">3×</span><span class="n">Pfeffer, Dose</span><span class="z"></span></li>
+          <li><span class="m">2 Pck.</span><span class="n">Salz</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Paprika edelsüß</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Curry</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Zimt</span><span class="z"></span></li>
+          <li><span class="m">2×</span><span class="n">Zucker, 1 kg</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Speiseöl</span><span class="z"></span></li>
+        </ul>
+        <ul class="pos eng">
+          <li><span class="m">1×</span><span class="n">Essig</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Senf, Tube</span><span class="z"></span></li>
+          <li><span class="m">2×</span><span class="n">Ketchup, Flasche</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Brühe, Dose</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Mühle, Salz</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Mühle, Pfeffer</span><span class="z"></span></li>
+          <li><span class="m">1×</span><span class="n">Streuer, Zucker</span><span class="z"></span></li>
+        </ul>
+      </div>
+      <div class="fuss"><span>Heimatlager: Küchenlager</span><span>14 Positionen</span></div>
+    </div>
+  </div></div>
+  </div>
+
+  <h2>Was ich bewusst so entschieden habe</h2>
+  <div class="anmerk">
+    <div><b>Ebene am Randstreifen.</b> Ohne Farbe trägt der Dunkelblau-Streifen links das Stichwort (Wagenliste, Kistenliste, Inhalt). Er ist beim Blättern im Stapel von der Seite lesbar.</div>
+    <div><b>Pfad statt Farbe.</b> Die Zeile über dem Titel sagt, wo man ist (LKW, Wagen, Kiste). Sie ersetzt die Zuordnung, die im Aufbau die Farbe übernimmt.</div>
+    <div><b>Rot nur für den Stand.</b> Das Datum ist das Einzige, was sich beim Neudruck ändert; es soll auffallen, wenn ein Zettel alt ist.</div>
+  </div>
+</main>
+</body>
+</html>
