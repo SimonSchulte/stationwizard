@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import {
+  eintragAendern,
   freienArtikelHinzufuegen,
   freieKisteHinzufuegen,
   kistenZiele,
@@ -55,5 +56,71 @@ describe('EinheitDetail', () => {
     fixture.componentRef.setInput('aufbauKisten', []);
     fixture.detectChanges();
     expect(element.querySelector('button[aria-label="In eine Kiste legen"]')).toBeNull();
+  });
+
+  describe('Herkunft aus einer Beladung', () => {
+    const herkunft = {
+      beladungId: '00000000-0000-4000-8000-000000000401',
+      wagenId: '00000000-0000-4000-8000-000000000301',
+      kisteId: null,
+    };
+    const ziel = {
+      schluessel: `${herkunft.beladungId}/${herkunft.wagenId}/-`,
+      herkunft,
+      text: '72 GW BT02 › Wagen 1, Küche',
+    };
+    const lagerWahl = (fixture: { componentInstance: unknown }) =>
+      fixture.componentInstance as unknown as {
+        lagerOderHerkunftGewaehlt(eintragId: string, wert: string | null): void;
+      };
+
+    it('meldet die gewählte Herkunft, ein Lager und „Kein Lager“ getrennt', () => {
+      const { fixture, geaendert, inhalt } = erzeuge();
+      fixture.componentRef.setInput('herkunftsziele', [ziel]);
+      fixture.detectChanges();
+      const eintragId = inhalt.einheiten[0]!.inhalt[1]!.id;
+      lagerWahl(fixture).lagerOderHerkunftGewaehlt(eintragId, `h:${ziel.schluessel}`);
+      lagerWahl(fixture).lagerOderHerkunftGewaehlt(
+        eintragId,
+        '00000000-0000-4000-8000-000000000001',
+      );
+      lagerWahl(fixture).lagerOderHerkunftGewaehlt(eintragId, null);
+      expect(geaendert).toEqual([
+        { eintragId, herkunft },
+        { eintragId, lagerId: '00000000-0000-4000-8000-000000000001' },
+        { eintragId, lagerId: null },
+      ]);
+    });
+
+    it('ignoriert die Auswahl einer nicht mehr vorhandenen Herkunft', () => {
+      const { fixture, geaendert, inhalt } = erzeuge();
+      lagerWahl(fixture).lagerOderHerkunftGewaehlt(
+        inhalt.einheiten[0]!.inhalt[1]!.id,
+        'h:weg/weg/-',
+      );
+      expect(geaendert).toEqual([]);
+    });
+
+    it('zeigt bei einem Artikel mit Herkunft kein „kein Lager“ und keine Platzwahl', () => {
+      const einheit = testEinheit({ name: 'Wagen' });
+      const inhalt = eintragAendern(
+        freienArtikelHinzufuegen(testAufbauInhalt([einheit]), einheit.id, 'Tape', 'Rolle', 1),
+        einheit.id,
+        '',
+        {},
+      );
+      const eintragId = inhalt.einheiten[0]!.inhalt[0]!.id;
+      const mit = eintragAendern(inhalt, einheit.id, eintragId, { herkunft });
+      const fixture = TestBed.createComponent(EinheitDetail);
+      fixture.componentRef.setInput('einheit', mit.einheiten[0]);
+      fixture.componentRef.setInput('lager', []);
+      fixture.componentRef.setInput('artikel', []);
+      fixture.componentRef.setInput('kisten', []);
+      fixture.componentRef.setInput('herkunftsziele', [ziel]);
+      fixture.detectChanges();
+      const element = fixture.nativeElement as HTMLElement;
+      expect(element.textContent).not.toContain('kein Lager');
+      expect(element.querySelector('mat-select[aria-label="Platz"]')).toBeNull();
+    });
   });
 });

@@ -591,3 +591,65 @@ describe('verschiebeImBaum', () => {
     expect(istAufbauInhalt(heraus)).toBe(true);
   });
 });
+
+describe('Herkunft aus einer Beladung', () => {
+  const herkunft = {
+    beladungId: testId(401),
+    wagenId: testId(301),
+    kisteId: testId(101),
+  };
+  const mitFreiem = () => {
+    const einheit = testEinheit({ id: testId(50) });
+    const inhalt = freienArtikelHinzufuegen(
+      testAufbauInhalt([einheit]),
+      einheit.id,
+      'Tape',
+      'Rolle',
+      2,
+      lager.id,
+    );
+    const eintrag = inhalt.einheiten[0].inhalt[0];
+    return { inhalt, einheitId: einheit.id, eintragId: eintrag.id };
+  };
+
+  it('setzt die Herkunft und ersetzt dabei Lager und Platz', () => {
+    const { inhalt, einheitId, eintragId } = mitFreiem();
+    const neu = eintragAendern(inhalt, einheitId, eintragId, { herkunft });
+    const eintrag = neu.einheiten[0].inhalt[0];
+    expect(eintrag).toMatchObject({ lagerId: null, herkunft });
+    expect('platzId' in eintrag).toBe(false);
+  });
+
+  it('wählt die Person danach wieder ein Lager, fällt die Herkunft weg', () => {
+    const { inhalt, einheitId, eintragId } = mitFreiem();
+    const mit = eintragAendern(inhalt, einheitId, eintragId, { herkunft });
+    const zurueck = eintragAendern(mit, einheitId, eintragId, { lagerId: lager.id });
+    const eintrag = zurueck.einheiten[0].inhalt[0];
+    expect(eintrag).toMatchObject({ lagerId: lager.id });
+    expect('herkunft' in eintrag).toBe(false);
+    // „Kein Lager“ entfernt die Herkunft ebenfalls, `null` für die Herkunft auch.
+    expect(
+      'herkunft' in
+        eintragAendern(mit, einheitId, eintragId, { lagerId: null }).einheiten[0].inhalt[0],
+    ).toBe(false);
+    expect(
+      'herkunft' in
+        eintragAendern(mit, einheitId, eintragId, { herkunft: null }).einheiten[0].inhalt[0],
+    ).toBe(false);
+  });
+
+  it('Menge und Bemerkung ändern die Herkunft nicht', () => {
+    const { inhalt, einheitId, eintragId } = mitFreiem();
+    const mit = eintragAendern(inhalt, einheitId, eintragId, { herkunft });
+    const neu = eintragAendern(mit, einheitId, eintragId, { menge: 5, bemerkung: 'x' });
+    expect(neu.einheiten[0].inhalt[0]).toMatchObject({ menge: 5, bemerkung: 'x', herkunft });
+  });
+
+  it('gilt auch für einen Katalogartikel', () => {
+    const einheit = testEinheit({ id: testId(51) });
+    const inhalt = artikelHinzufuegen(testAufbauInhalt([einheit]), einheit.id, wasser, 2);
+    const eintragId = inhalt.einheiten[0].inhalt[0].id;
+    const neu = eintragAendern(inhalt, einheit.id, eintragId, { herkunft });
+    expect(neu.einheiten[0].inhalt[0]).toMatchObject({ lagerId: null, herkunft });
+  });
+});

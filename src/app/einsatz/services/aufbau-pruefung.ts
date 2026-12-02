@@ -55,6 +55,20 @@ function istKistenPosition(wert: unknown): wert is AufbauKistenPosition {
   return nurFelder(wert, ['artikelId', 'menge', 'bemerkung']) && istUuid(wert['artikelId']);
 }
 
+/** Herkunft eines Eintrags: fehlt oder genau Beladung, Wagen und Kiste (oder `null`), nie zusammen mit Lager oder Platz. */
+function istHerkunftFeld(wert: Record<string, unknown>): boolean {
+  const herkunft = wert['herkunft'];
+  if (herkunft === undefined) return true;
+  if (wert['lagerId'] !== null || wert['platzId'] !== undefined) return false;
+  return (
+    istObjekt(herkunft) &&
+    nurFelder(herkunft, ['beladungId', 'wagenId', 'kisteId']) &&
+    istUuid(herkunft['beladungId']) &&
+    istUuid(herkunft['wagenId']) &&
+    istUuidOderNull(herkunft['kisteId'])
+  );
+}
+
 /** Platz eines Eintrags: fehlt oder eine UUID, und dann nur zusammen mit einem Lager. */
 function istPlatzFeld(wert: Record<string, unknown>): boolean {
   const platz = wert['platzId'];
@@ -73,6 +87,7 @@ function istEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): wert is Auf
         'bemerkung',
         'lagerId',
         'platzId',
+        'herkunft',
         'phase',
       ]) &&
       neueId(wert['id'], z) &&
@@ -82,6 +97,7 @@ function istEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): wert is Auf
       istTextBis(wert['bemerkung'], AUFBAU_GRENZEN.bemerkung) &&
       istUuidOderNull(wert['lagerId']) &&
       istPlatzFeld(wert) &&
+      istHerkunftFeld(wert) &&
       istPhase(wert['phase'])
     );
   }
@@ -96,6 +112,7 @@ function istEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): wert is Auf
         'bemerkung',
         'lagerId',
         'platzId',
+        'herkunft',
         'phase',
       ]) &&
       neueId(wert['id'], z) &&
@@ -106,6 +123,7 @@ function istEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): wert is Auf
       istTextBis(wert['bemerkung'], AUFBAU_GRENZEN.bemerkung) &&
       istUuidOderNull(wert['lagerId']) &&
       istPlatzFeld(wert) &&
+      istHerkunftFeld(wert) &&
       istPhase(wert['phase'])
     );
   }

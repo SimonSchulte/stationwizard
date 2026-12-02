@@ -34,6 +34,8 @@ export class BeladungStoreService {
   readonly beladungen = signal<GespeicherteBeladung[]>([]);
   readonly laedt = signal(false);
   readonly ladeFehler = signal('');
+  /** Die Liste wurde mindestens einmal erfolgreich geladen. */
+  readonly geladen = signal(false);
 
   readonly entwurf = signal<Beladung | null>(null);
   private readonly basislinie = signal<Beladung | null>(null);
@@ -80,6 +82,7 @@ export class BeladungStoreService {
     this.ladeFehler.set('');
     try {
       this.beladungen.set(await this.storage.ladeBeladungen());
+      this.geladen.set(true);
     } catch (ursache) {
       this.ladeFehler.set(fehlermeldung(ursache));
     } finally {

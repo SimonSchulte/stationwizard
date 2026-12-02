@@ -3973,3 +3973,20 @@ Beladung wartet auf das Deployment.
 - **Vorher bestehend, nicht Teil dieser Arbeit:** Zwei Tests in
   `hiorg-veranstaltungen-quelle.service.spec.ts` schlagen seit Dezember 2026 fehl, weil sie ein festes Fenster
   (`monat=2026-05`) gegen das Datum von heute erwarten.
+
+### Beladung: einzelnes Material und Herkunft im Aufbau
+
+Nachtrag zum PR „Beladung“ (siehe `docs/konzept-beladung.md`, Abschnitt 11).
+
+- **Material auf dem Wagen:** `wagen[].material` im Worker (Prüfung, Verweisprüfung der Katalogartikel, Löschschutz des
+  Artikels), im Client (Modell, Prüfung, reine Änderungen, `WagenEditor` mit Artikelsuche und freiem Artikel) und auf dem
+  Wagen-Zettel.
+- **Herkunft im Aufbau:** `herkunft` an Katalog- und freiem Artikel (Worker-Prüfung gegen `beladungen`, Schutz der
+  Beladung, Wagen und Kisten), Pfad-Auflösung `beladung-pfad.ts`, eigene Gruppe auf dem Laufzettel, Auswahl in der
+  „Lager“-Spalte des `EinheitDetail` („Aus einer Beladung“), Prüfhinweis `herkunft-entfallen`.
+- **Geprüft:** `worker:check`, `worker:test` (neue Tests: Material 6, Herkunft 16), `ng test` (neue Tests in Pfad,
+  Bearbeiten, Prüfung, Zettel, Abgleich, `EinheitDetail`, `WagenEditor`), `ng build`, Browser (Chromium) gegen eine
+  nachgebildete API: Material im Editor (Desktop und 390 px), Herkunftsauswahl und „(Herkunft fehlt)“ im Aufbau, PDF
+  des Wagen-Zettels mit pdfmake erzeugt und angesehen. Nicht geprüft: echter Worker mit D1, Direktdruck im Browser.
+- **Hinweis zur Migration:** Es sind keine Schemaänderungen nötig; Material und Herkunft liegen im JSON-Inhalt. Die
+  bereits eingespielte `0032` genügt.

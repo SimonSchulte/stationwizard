@@ -10,10 +10,12 @@ import {
   AUFBAU_GRENZEN,
   AufbauEinheit,
   AufbauEintrag,
+  AufbauHerkunft,
   AufbauKistenPosition,
   AufbauPhase,
 } from '../../models/aufbau.model';
 import { Artikel, Kiste, Lager, Platz } from '../../models/stammdaten.model';
+import { HerkunftsZiel, herkunftSchluessel } from '../../../beladung/services/beladung-pfad';
 import {
   ABSCHNITT_FARBEN,
   ABSCHNITT_FARBE_BEZEICHNUNG,
@@ -57,6 +59,8 @@ export interface EintragAenderung {
   lagerId?: string | null;
   /** Platz im Lager; ein Lagerwechsel ohne Angabe entfernt den Platz. */
   platzId?: string | null;
+  /** Herkunft aus einer Beladung statt eines Lagers; `null` entfernt sie. */
+  herkunft?: AufbauHerkunft | null;
   phase?: AufbauPhase | null;
   /** Standard-Kiste an- oder abschalten (nur bei leerem Inhalt wirksam). */
   standardInhalt?: boolean;
@@ -66,6 +70,10 @@ interface Zeile {
   eintrag: AufbauEintrag;
   titel: string;
   lagerName: string;
+  /** Auswahlwert der Herkunft eines losen Artikels (`h:<Schlüssel>`), sonst `null`. */
+  herkunftWert: string | null;
+  /** Der Pfad der Herkunft ist nicht mehr wählbar (Beladung, Wagen oder Kiste fehlen). */
+  herkunftFehlt: boolean;
   menge: string;
   weichtAb: boolean;
   problem: boolean;
@@ -99,6 +107,8 @@ export class EinheitDetail {
   readonly probleme = input<readonly AufbauProblem[]>([]);
   /** Kisten des ganzen Aufbaus, in die sich ein loser Artikel legen lässt. */
   readonly aufbauKisten = input<readonly KistenZiel[]>([]);
+  /** Wählbare Herkünfte aus den Beladungen (Fahrzeug › Wagen › Kiste) für lose Artikel. */
+  readonly herkunftsziele = input<readonly HerkunftsZiel[]>([]);
   /** Alle Einheiten des Aufbaus als Ziele für „In andere Einheit verschieben“. */
   readonly einheitenZiele = input<readonly EinheitenZiel[]>([]);
   /** Die anderen Einheiten (ohne diese) als Ziele. */
@@ -177,6 +187,11 @@ export class EinheitDetail {
         .filter((p) => p.einheitId === this.einheit().id && p.eintragId)
         .map((p) => p.eintragId),
     );
+    const zielSchluessel = new Set(this.herkunftsziele().map((z) => z.schluessel));
+    const herkunftsangaben = (herkunft: AufbauHerkunft | undefined) => ({
+      herkunftWert: herkunft ? `h:${herkunftSchluessel(herkunft)}` : null,
+      herkunftFehlt: !!herkunft && !zielSchluessel.has(herkunftSchluessel(herkunft)),
+    });
     return this.einheit().inhalt.map((eintrag): Zeile => {
       if (eintrag.art === 'kiste') {
         const stamm = eintrag.kisteId ? kisten.get(eintrag.kisteId) : undefined;
@@ -184,6 +199,8 @@ export class EinheitDetail {
           eintrag,
           titel: eintrag.name,
           lagerName: eintrag.lagerId ? (lager.get(eintrag.lagerId) ?? '') : '',
+          herkunftWert: null,
+          herkunftFehlt: false,
           menge: `${eintrag.inhalt.length} Pos.`,
           weichtAb: !!stamm && kisteWeichtAb(eintrag, stamm),
           problem: probleme.has(eintrag.id),
@@ -195,6 +212,7 @@ export class EinheitDetail {
           eintrag,
           titel: stamm?.name ?? 'Unbekannter Artikel',
           lagerName: eintrag.lagerId ? (lager.get(eintrag.lagerId) ?? '') : '',
+          ...herkunftsangaben(eintrag.herkunft),
           menge: mengeText(eintrag.menge, stamm?.einheit ?? '', eintrag.bemerkung),
           weichtAb: false,
           problem: probleme.has(eintrag.id),
@@ -205,6 +223,7 @@ export class EinheitDetail {
           eintrag,
           titel: eintrag.name,
           lagerName: eintrag.lagerId ? (lager.get(eintrag.lagerId) ?? '') : '',
+          ...herkunftsangaben(eintrag.herkunft),
           menge: mengeText(eintrag.menge, eintrag.einheit, eintrag.bemerkung),
           weichtAb: false,
           problem: probleme.has(eintrag.id),
@@ -214,6 +233,8 @@ export class EinheitDetail {
         eintrag,
         titel: `${eintrag.einheit.name} (Wagen)`,
         lagerName: '',
+        herkunftWert: null,
+        herkunftFehlt: false,
         menge: `${eintrag.einheit.inhalt.length} Einträge`,
         weichtAb: false,
         problem: false,
@@ -254,6 +275,17 @@ export class EinheitDetail {
   }
 
   /** Plätze des Lagers eines Eintrags (leer ohne Lager oder ohne gepflegte Plätze). */
+  /** Auswahl im Feld „Lager“: ein Lager, „Kein Lager“ oder eine Herkunft aus einer Beladung (`h:<Schlüssel>`). */
+  protected lagerOderHerkunftGewaehlt(eintragId: string, wert: string | null): void {
+    if (typeof wert === 'string' && wert.startsWith('h:')) {
+      const ziel = this.herkunftsziele().find((z) => `h:${z.schluessel}` === wert);
+      // Die nicht mehr vorhandene Herkunft (Kennzeichen „fehlt“) bleibt unverändert.
+      if (ziel) this.eintragGeaendert.emit({ eintragId, herkunft: ziel.herkunft });
+      return;
+    }
+    this.eintragGeaendert.emit({ eintragId, lagerId: wert });
+  }
+
   protected plaetzeVon(lagerId: string | null): readonly Platz[] {
     return this.lager().find((l) => l.id === lagerId)?.plaetze ?? [];
   }

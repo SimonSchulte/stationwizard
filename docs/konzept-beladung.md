@@ -243,3 +243,20 @@ Es gibt derzeit keine offenen Fragen. Die Umsetzung kann mit Stufe 1 beginnen.
   vorgesehen.
 - **Layout aus Word:** Das Mockup rendert im Browser; der PDF-Druck setzt dieselben Maße mit pdfmake neu um.
   Kopf-, Fuß- und Inhaltsfeld müssen per Sicht auf das erzeugte PDF geprüft werden, nicht nur im Test.
+
+## 11. Nachtrag: einzelnes Material auf dem Wagen und Herkunft im Aufbau
+
+Auf Wunsch des Betreibers (02.12.2026):
+
+- **Wagen mit losem Material.** Ein Wagen führt neben den Kisten `material`: Katalogartikel (je Wagen einmal) und freie
+  Artikel mit Menge und Bemerkung, wie im Aufbau; höchstens 60 Zeilen je Wagen. Der Wagen-Zettel listet das Material
+  unter den Kisten in derselben Liste. Das Feld ist Pflicht (es gab noch keine gespeicherten Beladungen).
+- **Lagerpfad Fahrzeug › Wagen › Kiste im Aufbau.** Ein loser Artikel im Aufbau nennt als Quelle entweder ein Lager oder
+  eine Herkunft aus einer Beladung (Wagen, optional Kiste). Der Pfad steht auf dem Laufzettel als eigene Gruppe hinter den
+  Lagern. Nicht erfasst ist die Herkunft einer **Kiste** im Aufbau; sie behält Heimatlager und Platz.
+- **Schutz.** Eine Beladung, ein Wagen oder eine Kiste auf einem Wagen, die ein Aufbau oder eine Aufbau-Vorlage als
+  Herkunft nennt, lässt sich nicht löschen oder entfernen; ein Katalogartikel auf einem Wagen sperrt das Löschen des
+  Artikels.
+- **Offen.** Ob Kisten im Aufbau ebenfalls eine Herkunft bekommen sollen, ob die Herkunft eines Artikels auf dem Zettel
+  einen eigenen Platz im Laufweg verdient (heute: hinter den Lagern) und ob die Menge an Material auf einem Wagen im
+  LKW-Zettel gezählt werden soll, ist nicht entschieden.
