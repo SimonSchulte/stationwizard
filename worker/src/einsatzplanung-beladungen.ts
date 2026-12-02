@@ -8,6 +8,7 @@ import {
   type BeladungEingabe,
   type BeladungInhalt,
 } from './einsatzplanung-beladung-pruefung';
+import { aufbauVerweistAuf, aufbauHerkunftVerweistAuf } from './einsatzplanung-aufbau-verweise';
 import { pruefeBeladungVerweise } from './einsatzplanung-beladung-verweise';
 import {
   bereitsVorhanden,
@@ -20,6 +21,7 @@ import {
 import {
   namenVergleich,
   stammdatenGrenze,
+  stammdatenInNutzung,
   stammdatenNameVergeben,
 } from './einsatzplanung-stammdaten';
 import { starkesEtag } from './etag';
@@ -279,6 +281,34 @@ export async function aktualisiereBeladung(
   const kennzahlen = zaehleBeladung(eingabe.inhalt);
   const jetzt = new Date().toISOString();
 
+  // Ein Wagen oder eine Kiste, die ein Aufbau als Herkunft nennt, lässt sich nicht aus der Beladung nehmen.
+  const gespeichert = await db
+    .prepare('SELECT inhalt FROM beladungen WHERE id = ?')
+    .bind(id)
+    .first<{ inhalt: string }>();
+  if (gespeichert) {
+    const alt = JSON.parse(gespeichert.inhalt) as BeladungInhalt;
+    const neuerInhalt = new Map(eingabe.inhalt.wagen.map((w) => [w.id, w]));
+    for (const wagen of alt.wagen) {
+      const neu = neuerInhalt.get(wagen.id);
+      const entfallen = neu
+        ? wagen.kisten
+            .filter((k) => !neu.kisten.some((n) => n.kisteId === k.kisteId))
+            .map((k) => k.kisteId)
+        : [];
+      if (
+        (!neu && (await aufbauHerkunftVerweistAuf(db, id, wagen.id, null))) ||
+        (
+          await Promise.all(entfallen.map((k) => aufbauHerkunftVerweistAuf(db, id, wagen.id, k)))
+        ).some(Boolean)
+      ) {
+        return stammdatenInNutzung(
+          'Ein Wagen oder eine Kiste dieser Beladung wird in einem Aufbau als Herkunft verwendet.',
+        );
+      }
+    }
+  }
+
   // Die Zuordnung nur anfassen, wenn sie sich geändert hat (jede Zeile ist ein Schreibvorgang).
   const aktuell = await db
     .prepare('SELECT fahrzeug_id FROM beladung_fahrzeuge WHERE beladung_id = ?')
@@ -362,6 +392,9 @@ export async function loescheBeladung(
 ): Promise<Response> {
   const version = erwarteteVersion(anfrage);
   if (version instanceof Response) return version;
+  if (await aufbauVerweistAuf(db, 'beladungId', id)) {
+    return stammdatenInNutzung('Diese Beladung wird in einem Aufbau als Herkunft verwendet.');
+  }
   // Die Zuordnungszeilen entfallen über `ON DELETE CASCADE`.
   const ergebnis = await db
     .prepare('DELETE FROM beladungen WHERE id = ? AND version = ?')

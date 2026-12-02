@@ -29,6 +29,17 @@ export const EINHEIT_ANWEISUNG_MAX = 2000;
 export type AufbauPhase = 'vorher' | 'zum-schluss';
 export type EinheitTyp = 'fahrzeug' | 'wagen';
 
+/**
+ * Herkunft eines losen Artikels aus einer Beladung: Fahrzeugtyp (`beladungId`), Wagen und optional eine Kiste
+ * auf diesem Wagen. Ersetzt das Quelllager (`lagerId` bleibt dann `null`, `platzId` fehlt). Die Schlüsselfolge ist
+ * fest: der Löschschutz der Beladung sucht `"beladungId":"<id>"` im kompakten JSON.
+ */
+export interface AufbauHerkunft {
+  beladungId: string;
+  wagenId: string;
+  kisteId: string | null;
+}
+
 export interface AufbauArtikelEintrag {
   art: 'artikel';
   id: string;
@@ -38,6 +49,8 @@ export interface AufbauArtikelEintrag {
   lagerId: string | null;
   /** Platz im Lager (`lagerId`); fehlt, wenn keiner gewählt ist. Nur zusammen mit einem Lager. */
   platzId?: string;
+  /** Herkunft aus einer Beladung statt eines Lagers; schließt `lagerId` und `platzId` aus. */
+  herkunft?: AufbauHerkunft;
   phase: AufbauPhase | null;
 }
 /** Freier Artikel: Name und Einheit stehen im Aufbau selbst, ohne Artikelkatalog und Lager. */
@@ -52,6 +65,8 @@ export interface AufbauFreierEintrag {
   lagerId: string | null;
   /** Platz im Lager (`lagerId`); fehlt, wenn keiner gewählt ist. Nur zusammen mit einem Lager. */
   platzId?: string;
+  /** Herkunft aus einer Beladung statt eines Lagers; schließt `lagerId` und `platzId` aus. */
+  herkunft?: AufbauHerkunft;
   phase: AufbauPhase | null;
 }
 export const FREI_EINHEIT_MAX = 20;
@@ -120,6 +135,8 @@ export interface AufbauVerweise {
   lagerIds: Set<string>;
   /** Platz-Id → Lager-Id des Eintrags, in dem der Platz steht. */
   plaetze: Map<string, string>;
+  /** Herkünfte aus einer Beladung (Beladung, Wagen, Kiste), zu prüfen gegen `beladungen`. */
+  herkuenfte: AufbauHerkunft[];
 }
 
 interface Zaehler {
@@ -191,6 +208,31 @@ function pruefeEintragsPlatz(wert: unknown, lagerId: unknown): string | null | u
   return wert.toLowerCase();
 }
 
+/**
+ * Herkunft eines Eintrags: fehlt oder `null` heißt keine; sonst genau Beladung, Wagen und Kiste (oder `null`),
+ * und nur ohne Lager und Platz. `undefined` bedeutet ungültig. Ob es Beladung, Wagen und Kiste gibt, prüft der
+ * Aufrufer gegen die Datenbank (`sammleVerweise()`).
+ */
+function pruefeHerkunft(
+  wert: unknown,
+  lagerId: unknown,
+  platzId: string | null,
+): AufbauHerkunft | null | undefined {
+  if (wert === undefined || wert === null) return null;
+  if (!istObjekt(wert) || !hatNurFelder(wert, ['beladungId', 'wagenId', 'kisteId']))
+    return undefined;
+  if (lagerId !== null && lagerId !== undefined) return undefined;
+  if (platzId !== null) return undefined;
+  const { beladungId, wagenId, kisteId } = wert;
+  if (!istUuid(beladungId) || !istUuid(wagenId)) return undefined;
+  if (kisteId !== null && !istUuid(kisteId)) return undefined;
+  return {
+    beladungId: beladungId.toLowerCase(),
+    wagenId: wagenId.toLowerCase(),
+    kisteId: kisteId === null ? null : kisteId.toLowerCase(),
+  };
+}
+
 function pruefeEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): AufbauEintrag | null {
   if (!istObjekt(wert)) return null;
   if (wert['art'] === 'artikel') {
@@ -203,6 +245,7 @@ function pruefeEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): AufbauEi
         'bemerkung',
         'lagerId',
         'platzId',
+        'herkunft',
         'phase',
       ])
     ) {
@@ -211,9 +254,14 @@ function pruefeEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): AufbauEi
     const id = pruefeEindeutigeId(wert['id'], z);
     const phase = pruefePhase(wert['phase']);
     const platzId = pruefeEintragsPlatz(wert['platzId'], wert['lagerId']);
+    const herkunft =
+      platzId === undefined
+        ? undefined
+        : pruefeHerkunft(wert['herkunft'], wert['lagerId'], platzId);
     if (
       !id ||
       platzId === undefined ||
+      herkunft === undefined ||
       !istUuid(wert['artikelId']) ||
       !istMenge(wert['menge']) ||
       !istText0bis(wert['bemerkung'], BEMERKUNG_MAX) ||
@@ -230,6 +278,7 @@ function pruefeEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): AufbauEi
       bemerkung: wert['bemerkung'].trim(),
       lagerId: kleinOderNull(wert['lagerId']),
       ...(platzId !== null && { platzId }),
+      ...(herkunft !== null && { herkunft }),
       phase,
     };
   }
@@ -244,6 +293,7 @@ function pruefeEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): AufbauEi
         'bemerkung',
         'lagerId',
         'platzId',
+        'herkunft',
         'phase',
       ])
     ) {
@@ -252,9 +302,14 @@ function pruefeEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): AufbauEi
     const id = pruefeEindeutigeId(wert['id'], z);
     const phase = pruefePhase(wert['phase']);
     const platzId = pruefeEintragsPlatz(wert['platzId'], wert['lagerId']);
+    const herkunft =
+      platzId === undefined
+        ? undefined
+        : pruefeHerkunft(wert['herkunft'], wert['lagerId'], platzId);
     if (
       !id ||
       platzId === undefined ||
+      herkunft === undefined ||
       !istNichtleererText(wert['name']) ||
       wert['name'].trim().length > NAME_MAX ||
       !istText0bis(wert['einheit'], FREI_EINHEIT_MAX) ||
@@ -274,6 +329,7 @@ function pruefeEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): AufbauEi
       bemerkung: wert['bemerkung'].trim(),
       lagerId: kleinOderNull(wert['lagerId']),
       ...(platzId !== null && { platzId }),
+      ...(herkunft !== null && { herkunft }),
       phase,
     };
   }
@@ -469,8 +525,12 @@ export function sammleVerweise(inhalt: AufbauInhalt): AufbauVerweise {
   const artikelIds = new Set<string>();
   const lagerIds = new Set<string>();
   const plaetze = new Map<string, string>();
+  const herkuenfte: AufbauHerkunft[] = [];
   for (const einheit of alleEinheiten(inhalt)) {
     for (const eintrag of einheit.inhalt) {
+      if ((eintrag.art === 'artikel' || eintrag.art === 'frei') && eintrag.herkunft) {
+        herkuenfte.push(eintrag.herkunft);
+      }
       if (eintrag.art === 'artikel') {
         artikelIds.add(eintrag.artikelId);
         if (eintrag.lagerId) lagerIds.add(eintrag.lagerId);
@@ -485,5 +545,5 @@ export function sammleVerweise(inhalt: AufbauInhalt): AufbauVerweise {
       }
     }
   }
-  return { artikelIds, lagerIds, plaetze };
+  return { artikelIds, lagerIds, plaetze, herkuenfte };
 }
