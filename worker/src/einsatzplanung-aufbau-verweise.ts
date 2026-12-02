@@ -71,7 +71,8 @@ export async function aufbauVerweistAuf(
 ): Promise<boolean> {
   // Kennungen sind UUIDs ohne LIKE-Sonderzeichen; der Inhalt steht als kompaktes JSON.
   const muster = `%"${feld}":"${id}"%`;
-  for (const tabelle of ['aufbauten', 'aufbau_vorlagen']) {
+  // Auch loses Material auf einem Wagen der Beladung verweist auf Katalogartikel (`"artikelId"`).
+  for (const tabelle of ['aufbauten', 'aufbau_vorlagen', 'beladungen']) {
     const treffer = await db
       .prepare(`SELECT COUNT(*) AS n FROM ${tabelle} WHERE inhalt LIKE ?`)
       .bind(muster)

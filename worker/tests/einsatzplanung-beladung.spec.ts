@@ -12,8 +12,10 @@ const JSON_KOPF = { 'Content-Type': 'application/json' };
 const NEU = { 'If-None-Match': '*' };
 const BELADUNGEN = '/api/einsatzplanung/beladungen';
 const KISTEN = '/api/einsatzplanung/kisten';
+const ARTIKEL = '/api/einsatzplanung/artikel';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const ARTIKEL_ID = id(111);
 const KISTE_A = id(101);
 const KISTE_B = id(102);
 const FAHRZEUG_1 = id(201);
@@ -62,6 +64,14 @@ async function mitKisten() {
     );
     expect(antwort.status).toBe(201);
   }
+  const artikel = await senden(
+    db,
+    'POST',
+    ARTIKEL,
+    { id: ARTIKEL_ID, name: 'Teller', einheit: 'Stück', lagerId: null },
+    NEU,
+  );
+  expect(artikel.status).toBe(201);
   return db;
 }
 
@@ -72,6 +82,7 @@ function wagen(n: number, zusatz: Record<string, unknown> = {}) {
     untertitel: '',
     platz: { zeile: n, spalte: 1, laenge: 1, breite: 1 },
     kisten: [{ kisteId: KISTE_A, anzahl: 3 }],
+    material: [],
     ...zusatz,
   };
 }
@@ -478,6 +489,115 @@ describe('Beladung: Löschschutz der Kiste', () => {
     expect(
       (
         await verarbeiten(db, `${KISTEN}/${KISTE_A}`, {
+          method: 'DELETE',
+          headers: { 'If-Match': '"1"' },
+        })
+      ).status,
+    ).toBe(204);
+  });
+});
+
+function mitMaterial(material: unknown[]) {
+  return beladung(1, {
+    inhalt: { ladeflaeche: { spalten: 2, zeilen: 3 }, wagen: [wagen(1, { material })] },
+  });
+}
+
+const katalog = (n: number, zusatz: Record<string, unknown> = {}) => ({
+  art: 'artikel',
+  id: id(700 + n),
+  artikelId: ARTIKEL_ID,
+  menge: 12,
+  bemerkung: '',
+  ...zusatz,
+});
+const frei = (n: number, zusatz: Record<string, unknown> = {}) => ({
+  art: 'frei',
+  id: id(800 + n),
+  name: 'Gaffa-Tape',
+  einheit: 'Rolle',
+  menge: 2.5,
+  bemerkung: 'schwarz',
+  ...zusatz,
+});
+
+describe('Beladung: einzelnes Material auf dem Wagen', () => {
+  it('nimmt Katalogartikel und freie Artikel an und zählt sie nicht als Kisten', () => {
+    const geprueft = pruefeBeladung(mitMaterial([katalog(1), frei(1)]));
+    expect(geprueft?.inhalt.wagen[0].material).toHaveLength(2);
+    expect(JSON.stringify(geprueft?.inhalt)).toContain(`"artikelId":"${ARTIKEL_ID}"`);
+    expect(zaehleBeladung(geprueft!.inhalt)).toEqual({ wagen: 1, kisten: 3 });
+  });
+
+  it('bereinigt freie Namen und lehnt ungültiges Material ab', () => {
+    expect(
+      pruefeBeladung(mitMaterial([frei(1, { name: '  Gaffa   Tape ' })]))?.inhalt.wagen[0]
+        .material[0],
+    ).toMatchObject({ name: 'Gaffa Tape' });
+    for (const schlecht of [
+      katalog(1, { menge: 0 }),
+      katalog(1, { menge: 1.2345 }),
+      katalog(1, { zusatz: 1 }),
+      katalog(1, { art: 'unbekannt' }),
+      frei(1, { name: ' ' }),
+      frei(1, { einheit: 'x'.repeat(21) }),
+      frei(1, { bemerkung: 'x'.repeat(201) }),
+      frei(1, { artikelId: ARTIKEL_ID }),
+    ]) {
+      expect(pruefeBeladung(mitMaterial([schlecht]))).toBeNull();
+    }
+  });
+
+  it('lehnt doppelte Ids, einen doppelten Katalogartikel je Wagen und zu viel Material ab', () => {
+    expect(pruefeBeladung(mitMaterial([frei(1), frei(1)]))).toBeNull();
+    expect(pruefeBeladung(mitMaterial([katalog(1), katalog(2)]))).toBeNull();
+    // Dieselbe Id wie ein Wagen ist ebenfalls doppelt.
+    expect(pruefeBeladung(mitMaterial([frei(1, { id: id(301) })]))).toBeNull();
+    expect(
+      pruefeBeladung(mitMaterial(Array.from({ length: 61 }, (_, i) => frei(i + 1)))),
+    ).toBeNull();
+    expect(
+      pruefeBeladung(mitMaterial(Array.from({ length: 60 }, (_, i) => frei(i + 1)))),
+    ).not.toBeNull();
+  });
+
+  it('verlangt das Feld material und kennt den freien Artikel ohne Katalog', async () => {
+    const ohne = beladung(1);
+    delete (ohne.inhalt.wagen[0] as Partial<{ material: unknown }>).material;
+    expect(pruefeBeladung(ohne)).toBeNull();
+    const db = await mitKisten();
+    expect((await senden(db, 'POST', BELADUNGEN, mitMaterial([frei(1)]), NEU)).status).toBe(201);
+  });
+
+  it('prüft beim Schreiben, dass der Katalogartikel existiert', async () => {
+    const db = await mitKisten();
+    const unbekannt = await senden(
+      db,
+      'POST',
+      BELADUNGEN,
+      mitMaterial([katalog(1, { artikelId: id(999) })]),
+      NEU,
+    );
+    expect(unbekannt.status).toBe(400);
+    expect((await senden(db, 'POST', BELADUNGEN, mitMaterial([katalog(1)]), NEU)).status).toBe(201);
+  });
+
+  it('sperrt das Löschen eines Artikels, den eine Beladung verwendet, und gibt ihn danach frei', async () => {
+    const db = await mitKisten();
+    await senden(db, 'POST', BELADUNGEN, mitMaterial([katalog(1)]), NEU);
+    const gesperrt = await verarbeiten(db, `${ARTIKEL}/${ARTIKEL_ID}`, {
+      method: 'DELETE',
+      headers: { 'If-Match': '"1"' },
+    });
+    expect(gesperrt.status).toBe(409);
+    expect(diagnose(gesperrt)).toBe('EINSATZPLANUNG_STAMMDATEN_IN_NUTZUNG');
+    await verarbeiten(db, `${BELADUNGEN}/${id(401)}`, {
+      method: 'DELETE',
+      headers: { 'If-Match': '"1"' },
+    });
+    expect(
+      (
+        await verarbeiten(db, `${ARTIKEL}/${ARTIKEL_ID}`, {
           method: 'DELETE',
           headers: { 'If-Match': '"1"' },
         })

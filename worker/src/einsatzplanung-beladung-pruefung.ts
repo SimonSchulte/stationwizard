@@ -1,5 +1,6 @@
+import { FREI_EINHEIT_MAX } from './einsatzplanung-aufbau-pruefung';
 import { hatNurFelder, istText0bis, istUuid } from './einsatzplanung-pruefung';
-import { bereinigterName, NAME_MAX } from './einsatzplanung-stammdaten';
+import { BEMERKUNG_MAX, bereinigterName, istMenge, NAME_MAX } from './einsatzplanung-stammdaten';
 import { istNichtleererText, istObjekt } from './json-lesen';
 
 /**
@@ -9,10 +10,11 @@ import { istNichtleererText, istObjekt } from './json-lesen';
  * Fassungen sind gemeinsam zu ändern. Jede Funktion liefert den geprüften Wert oder `null`.
  */
 
-export const BELADUNG_KOERPER_GRENZE = 128 * 1024;
+export const BELADUNG_KOERPER_GRENZE = 512 * 1024;
 export const MAX_BELADUNGEN = 50;
 export const MAX_WAGEN = 30;
 export const MAX_KISTENZEILEN_JE_WAGEN = 50;
+export const MAX_MATERIAL_JE_WAGEN = 60;
 export const MAX_RASTER_SPALTEN = 4;
 export const MAX_RASTER_ZEILEN = 8;
 export const WAGEN_NAME_MAX = 60;
@@ -31,12 +33,33 @@ export interface BeladungKistenzeile {
   anzahl: number;
 }
 
+/** Einzelnes Material auf einem Wagen: Katalogartikel (je Wagen einmal) oder freier Artikel. */
+export interface BeladungMaterialArtikel {
+  art: 'artikel';
+  id: string;
+  artikelId: string;
+  menge: number;
+  bemerkung: string;
+}
+
+export interface BeladungMaterialFrei {
+  art: 'frei';
+  id: string;
+  name: string;
+  einheit: string;
+  menge: number;
+  bemerkung: string;
+}
+
+export type BeladungMaterial = BeladungMaterialArtikel | BeladungMaterialFrei;
+
 export interface BeladungWagen {
   id: string;
   name: string;
   untertitel: string;
   platz: BeladungPlatz | null;
   kisten: BeladungKistenzeile[];
+  material: BeladungMaterial[];
 }
 
 export interface BeladungInhalt {
@@ -81,6 +104,56 @@ function pruefeKistenzeilen(wert: unknown): BeladungKistenzeile[] | null {
   return zeilen;
 }
 
+function pruefeMaterial(wert: unknown, ids: Set<string>): BeladungMaterial[] | null {
+  if (!Array.isArray(wert) || wert.length > MAX_MATERIAL_JE_WAGEN) return null;
+  const artikel = new Set<string>();
+  const zeilen: BeladungMaterial[] = [];
+  for (const eintrag of wert) {
+    if (!istObjekt(eintrag)) return null;
+    const id = eintrag['id'];
+    if (!istUuid(id) || ids.has(id.toLowerCase())) return null;
+    ids.add(id.toLowerCase());
+    if (!istMenge(eintrag['menge']) || !istText0bis(eintrag['bemerkung'], BEMERKUNG_MAX))
+      return null;
+    const menge = eintrag['menge'];
+    const bemerkung = (eintrag['bemerkung'] as string).trim();
+    if (eintrag['art'] === 'artikel') {
+      if (!hatNurFelder(eintrag, ['art', 'id', 'artikelId', 'menge', 'bemerkung'])) return null;
+      const artikelId = eintrag['artikelId'];
+      // Ein Katalogartikel steht je Wagen einmal; weitere Mengen zählt man in der Menge.
+      if (!istUuid(artikelId) || artikel.has(artikelId.toLowerCase())) return null;
+      artikel.add(artikelId.toLowerCase());
+      // Schlüsselfolge fest: der Löschschutz sucht `"artikelId":"<id>"` im kompakten JSON.
+      zeilen.push({
+        art: 'artikel',
+        id: id.toLowerCase(),
+        artikelId: artikelId.toLowerCase(),
+        menge,
+        bemerkung,
+      });
+    } else if (eintrag['art'] === 'frei') {
+      if (!hatNurFelder(eintrag, ['art', 'id', 'name', 'einheit', 'menge', 'bemerkung']))
+        return null;
+      const name = eintrag['name'];
+      if (!istNichtleererText(name)) return null;
+      const bereinigt = bereinigterName(name);
+      if (bereinigt === '' || bereinigt.length > NAME_MAX) return null;
+      if (!istText0bis(eintrag['einheit'], FREI_EINHEIT_MAX)) return null;
+      zeilen.push({
+        art: 'frei',
+        id: id.toLowerCase(),
+        name: bereinigt,
+        einheit: (eintrag['einheit'] as string).trim(),
+        menge,
+        bemerkung,
+      });
+    } else {
+      return null;
+    }
+  }
+  return zeilen;
+}
+
 /** Belegen zwei Wagen denselben Stellplatz? Wagen ohne Platz belegen nichts. */
 export function platzUeberschneidung(wagen: readonly BeladungWagen[]): boolean {
   const belegt = new Set<string>();
@@ -115,7 +188,7 @@ export function pruefeBeladungInhalt(wert: unknown): BeladungInhalt | null {
   for (const eintrag of rohWagen) {
     if (
       !istObjekt(eintrag) ||
-      !hatNurFelder(eintrag, ['id', 'name', 'untertitel', 'platz', 'kisten'])
+      !hatNurFelder(eintrag, ['id', 'name', 'untertitel', 'platz', 'kisten', 'material'])
     ) {
       return null;
     }
@@ -132,12 +205,15 @@ export function pruefeBeladungInhalt(wert: unknown): BeladungInhalt | null {
     if (eintrag['platz'] !== null && platz === null) return null;
     const kisten = pruefeKistenzeilen(eintrag['kisten']);
     if (!kisten) return null;
+    const material = pruefeMaterial(eintrag['material'], ids);
+    if (!material) return null;
     wagen.push({
       id: id.toLowerCase(),
       name: bereinigt,
       untertitel: untertitel.trim(),
       platz,
       kisten,
+      material,
     });
   }
   if (platzUeberschneidung(wagen)) return null;
@@ -177,6 +253,17 @@ export function zaehleBeladung(inhalt: BeladungInhalt): { wagen: number; kisten:
       0,
     ),
   };
+}
+
+/** Alle Katalogartikel, auf die loses Material der Wagen verweist, ohne Wiederholung. */
+export function sammleArtikelIds(inhalt: BeladungInhalt): string[] {
+  return [
+    ...new Set(
+      inhalt.wagen.flatMap((w) =>
+        w.material.flatMap((m) => (m.art === 'artikel' ? [m.artikelId] : [])),
+      ),
+    ),
+  ];
 }
 
 /** Alle Kisten-Ids, auf die der Inhalt verweist, ohne Wiederholung. */

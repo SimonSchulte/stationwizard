@@ -1,4 +1,8 @@
-import { sammleKistenIds, type BeladungInhalt } from './einsatzplanung-beladung-pruefung';
+import {
+  sammleArtikelIds,
+  sammleKistenIds,
+  type BeladungInhalt,
+} from './einsatzplanung-beladung-pruefung';
 import { ungueltig } from './einsatzplanung-gemeinsam';
 
 /** D1 erlaubt höchstens 100 gebundene Werte je Anweisung; mit Reserve in Blöcken abfragen. */
@@ -19,7 +23,20 @@ export async function pruefeBeladungVerweise(
       .first<{ n: number }>();
     vorhanden += treffer?.n ?? 0;
   }
-  return vorhanden === ids.length ? null : ungueltig('Eine Kiste der Beladung gibt es nicht.');
+  if (vorhanden !== ids.length) return ungueltig('Eine Kiste der Beladung gibt es nicht.');
+  const artikel = sammleArtikelIds(inhalt);
+  let artikelVorhanden = 0;
+  for (let i = 0; i < artikel.length; i += BLOCK) {
+    const teil = artikel.slice(i, i + BLOCK);
+    const treffer = await db
+      .prepare(`SELECT COUNT(*) AS n FROM artikel WHERE id IN (${teil.map(() => '?').join(', ')})`)
+      .bind(...teil)
+      .first<{ n: number }>();
+    artikelVorhanden += treffer?.n ?? 0;
+  }
+  return artikelVorhanden === artikel.length
+    ? null
+    : ungueltig('Ein Artikel der Beladung gibt es nicht.');
 }
 
 /** Verweist eine Beladung auf diese Kiste? Für den Löschschutz der Kisten-Stammdaten. */
