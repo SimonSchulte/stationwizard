@@ -1,6 +1,6 @@
 # Konzept: Fahrzeug-Beladung und Beladungszettel
 
-Status: **Entwurf, noch nichts umgesetzt.** Grundlage sind das Gespräch mit dem Betreiber, die Vorlage
+Status: **Entwurf, vom Betreiber bestätigt, noch nichts umgesetzt.** Grundlage sind das Gespräch mit dem Betreiber, die Vorlage
 „Kistenbezeichnung“ (Word, A5 quer) und das Mockup `docs/entwuerfe/fahrzeug-beladung-zettel.html`
 (abgestimmt; `docs/entwuerfe/fahrzeug-beladung.html` ist die verworfene erste Runde). Das Modul ergänzt
 die Packeinheiten (`docs/konzept-packeinheiten.md`), ersetzt sie nicht.
@@ -224,20 +224,15 @@ Entschieden:
   entspricht einer Europalette (Hinweis nur auf dem LKW-Zettel). Wagen haben keine Palettenmaße, die
   Platzzahl steht nicht auf dem Zettel.
 
-Noch offen:
+- Zuordnung zu Fahrzeugen über die Tabelle `beladung_fahrzeuge`, kein Eingriff ins Fahrzeugmodell.
+- Kisten sind ein Live-Verweis auf die Stammdaten: Änderungen am Kisteninhalt wirken beim nächsten Drucken,
+  die Beladung bekommt dadurch keine neue Version.
+- Eine Überschneidung zweier Wagen **sperrt** das Speichern (Worker 400, Oberfläche sperrt „Speichern“).
+- Rastergrenzen 4 Spalten und 8 Zeilen; das Mockup zeigt nur bis 3 × 5.
+- „Material zur Ausgabe an Laien?“ und „Gewicht“ der Vorlage werden nicht übernommen.
+- Kein Foto und kein QR-Code auf den Zetteln. Falls später gewünscht, wie im Aufbau (Foto je Einheit).
 
-1. **Zuordnung zum Fahrzeug:** Vorschlag wie oben (Tabelle `beladung_fahrzeuge`, kein Eingriff ins
-   Fahrzeugmodell). Alternative: Spalte am Fahrzeug, dafür Änderung von Fahrzeug-Modell, -Worker und
-   -Import. Zu bestätigen.
-2. **Live-Verweis auf Kisten:** Ändert jemand den Inhalt einer Stammdaten-Kiste, ändern sich die Zettel beim
-   nächsten Drucken, ohne dass die Beladung eine neue Version hat. Das ist die Folge der Entscheidung „Kisten
-   aus den Stammdaten“. Die Alternative wäre eine Momentaufnahme wie im Aufbau (zweite Pflege). Bestätigen.
-3. **Überschneidung:** Der Entwurf lehnt eine Überschneidung zweier Wagen ab (Worker 400, Oberfläche sperrt
-   „Speichern“). Bestätigen, oder nur warnen?
-4. **Rastergrenzen:** Vorschlag 4 Spalten, 8 Zeilen; das Mockup zeigt bis 3 × 5.
-5. **Felder der Vorlage:** „Material zur Ausgabe an Laien?“ und „Gewicht“ sind nicht übernommen. Sollen sie
-   auf den Kistenzettel?
-6. **Wagen mit Foto oder QR:** Nicht vorgesehen. Falls später gewünscht, wie im Aufbau (Foto je Einheit).
+Es gibt derzeit keine offenen Fragen. Die Umsetzung kann mit Stufe 1 beginnen.
 
 ## 10. Risiken
 
