@@ -158,3 +158,11 @@ export function kisteEntfernen(
 export function kistenSumme(wagen: BeladungWagen): number {
   return wagen.kisten.reduce((summe, k) => summe + k.anzahl, 0);
 }
+
+/** Kennzahlen einer Beladung wie im Worker: Zahl der Wagen und Summe der Kisten. */
+export function zaehle(inhalt: BeladungInhalt): { wagen: number; kisten: number } {
+  return {
+    wagen: inhalt.wagen.length,
+    kisten: inhalt.wagen.reduce((summe, wagen) => summe + kistenSumme(wagen), 0),
+  };
+}
