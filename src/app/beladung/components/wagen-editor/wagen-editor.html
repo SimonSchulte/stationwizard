@@ -1,0 +1,112 @@
+<section class="block" aria-label="Wagen {{ nummer() }}">
+  <h3>Wagen {{ nummer() }}</h3>
+  <div class="felder">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Name</mat-label>
+      <input
+        matInput
+        [attr.maxlength]="grenzen.wagenName"
+        [value]="wagen().name"
+        (change)="textGeaendert.emit({ name: $any($event.target).value })"
+      />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Untertitel</mat-label>
+      <input
+        matInput
+        [attr.maxlength]="grenzen.wagenName"
+        [value]="wagen().untertitel"
+        (change)="textGeaendert.emit({ untertitel: $any($event.target).value })"
+      />
+    </mat-form-field>
+  </div>
+</section>
+
+<section class="block" aria-label="Platz im LKW">
+  <h3>Platz im LKW</h3>
+  <div class="felder">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Zeile (vorn nach hinten)</mat-label>
+      <mat-select [value]="wagen().platz?.zeile ?? 0" (valueChange)="platzWaehlen($event)">
+        <mat-option [value]="0">ohne Platz</mat-option>
+        @for (n of zeilenWahl(); track n) {
+          <mat-option [value]="n">{{ n }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (wagen().platz; as platz) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Spalte (links nach rechts)</mat-label>
+        <mat-select [value]="platz.spalte" (valueChange)="platzFeld('spalte', $event)">
+          @for (n of spaltenWahl(); track n) {
+            <mat-option [value]="n">{{ n }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Länge (Stellplätze)</mat-label>
+        <mat-select [value]="platz.laenge" (valueChange)="platzFeld('laenge', $event)">
+          @for (n of laengeWahl(); track n) {
+            <mat-option [value]="n">{{ n }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Breite (Stellplätze)</mat-label>
+        <mat-select [value]="platz.breite" (valueChange)="platzFeld('breite', $event)">
+          @for (n of breiteWahl(); track n) {
+            <mat-option [value]="n">{{ n }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </div>
+  <p class="platztext">Auf dem Zettel: {{ platzBeschreibung() }}</p>
+</section>
+
+<section class="block" aria-label="Kisten des Wagens">
+  <h3>Kisten</h3>
+  @if (wagen().kisten.length === 0) {
+    <p class="leer">Noch keine Kisten auf diesem Wagen.</p>
+  } @else {
+    <ul class="kisten">
+      @for (zeile of wagen().kisten; track zeile.kisteId) {
+        <li>
+          <span class="kistenname">{{ kistenName().get(zeile.kisteId) ?? '(Kiste fehlt)' }}</span>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="anzahl">
+            <mat-label>Anzahl</mat-label>
+            <input
+              matInput
+              type="number"
+              min="1"
+              [max]="grenzen.anzahlMax"
+              [value]="zeile.anzahl"
+              (change)="anzahlSetzen(zeile.kisteId, $event)"
+            />
+          </mat-form-field>
+          <button
+            matIconButton
+            type="button"
+            aria-label="Kiste entfernen"
+            matTooltip="Kiste vom Wagen nehmen"
+            (click)="kisteEntfernt.emit(zeile.kisteId)"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="hinzufuegen">
+    <mat-label>Kiste hinzufügen</mat-label>
+    <mat-select
+      [value]="null"
+      [disabled]="verfuegbar().length === 0 || wagen().kisten.length >= grenzen.kistenzeilenJeWagen"
+      (valueChange)="$event && kisteHinzugefuegt.emit($event)"
+    >
+      @for (kiste of verfuegbar(); track kiste.id) {
+        <mat-option [value]="kiste.id">{{ kiste.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</section>

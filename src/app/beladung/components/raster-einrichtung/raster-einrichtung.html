@@ -1,0 +1,16 @@
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Spalten (links nach rechts)</mat-label>
+  <mat-select [value]="flaeche().spalten" (valueChange)="spaltenSetzen($event)">
+    @for (n of spaltenWahl; track n) {
+      <mat-option [value]="n">{{ n }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Zeilen (vorn nach hinten)</mat-label>
+  <mat-select [value]="flaeche().zeilen" (valueChange)="zeilenSetzen($event)">
+    @for (n of zeilenWahl; track n) {
+      <mat-option [value]="n">{{ n }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>

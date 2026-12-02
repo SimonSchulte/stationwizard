@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  max-width: 20rem;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ci-dark-blue);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface-primary);
+}
+
+.fahrerhaus {
+  padding: var(--space-xs);
+  background: var(--ci-light-grey);
+  color: var(--ci-dark-blue);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.flaeche {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+}
+
+.feld {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2xs);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.frei {
+  border: 1px dashed var(--border-medium);
+}
+
+.wagen {
+  border: 1.5px solid var(--ci-dark-blue);
+  background: var(--surface-primary);
+  color: var(--ci-dark-blue);
+  cursor: pointer;
+
+  strong {
+    font-size: 1.25rem;
+  }
+
+  span {
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-shadow);
+  }
+
+  &.gewaehlt {
+    background: var(--ci-dark-blue);
+    color: var(--text-on-dark);
+  }
+
+  &.ueberschneidung {
+    border-color: var(--status-error);
+    background: var(--status-error-bg);
+    color: var(--status-error);
+  }
+}
+
+.hinweis {
+  margin: 0;
+  padding: var(--space-xs);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}

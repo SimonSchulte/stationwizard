@@ -1,0 +1,79 @@
+<ol class="liste" aria-label="Wagen">
+  @for (
+    eintrag of wagen();
+    track eintrag.id;
+    let i = $index;
+    let erster = $first;
+    let letzter = $last
+  ) {
+    <li class="zeile" [class.gewaehlt]="gewaehlt() === eintrag.id">
+      <div
+        class="kopf"
+        role="button"
+        tabindex="0"
+        [attr.aria-pressed]="gewaehlt() === eintrag.id"
+        (click)="wagenGewaehlt.emit(eintrag.id)"
+        (keydown.enter)="wagenGewaehlt.emit(eintrag.id)"
+        (keydown.space)="$event.preventDefault(); wagenGewaehlt.emit(eintrag.id)"
+      >
+        <strong class="nummer">{{ i + 1 }}</strong>
+        <span class="name">
+          {{ eintrag.name }}
+          @if (eintrag.untertitel) {
+            <small>{{ eintrag.untertitel }}</small>
+          }
+        </span>
+        <span class="kisten"
+          >{{ kistenSumme(eintrag) }} Kisten{{ eintrag.platz ? '' : ', ohne Platz' }}</span
+        >
+      </div>
+      <button
+        matIconButton
+        type="button"
+        aria-label="Nach oben"
+        matTooltip="Nach oben (Wagennummer kleiner)"
+        [disabled]="erster"
+        (click)="verschoben.emit({ id: eintrag.id, schritt: -1 })"
+      >
+        <mat-icon>arrow_upward</mat-icon>
+      </button>
+      <button
+        matIconButton
+        type="button"
+        aria-label="Nach unten"
+        matTooltip="Nach unten (Wagennummer größer)"
+        [disabled]="letzter"
+        (click)="verschoben.emit({ id: eintrag.id, schritt: 1 })"
+      >
+        <mat-icon>arrow_downward</mat-icon>
+      </button>
+      <button
+        matIconButton
+        type="button"
+        aria-label="Wagen entfernen"
+        matTooltip="Wagen entfernen"
+        (click)="entfernt.emit(eintrag.id)"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    </li>
+  }
+</ol>
+<form class="neu" (submit)="$event.preventDefault(); hinzufuegen()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Neuer Wagen</mat-label>
+    <input
+      matInput
+      maxlength="60"
+      [value]="neuerName()"
+      (input)="neuerName.set($any($event.target).value)"
+    />
+  </mat-form-field>
+  <button matButton="outlined" type="submit" [disabled]="voll() || !neuerName().trim()">
+    <mat-icon>add</mat-icon>
+    Wagen hinzufügen
+  </button>
+</form>
+@if (voll()) {
+  <p class="hinweis">Mehr Wagen sind nicht möglich.</p>
+}
