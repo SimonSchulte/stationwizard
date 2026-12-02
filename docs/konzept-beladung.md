@@ -49,7 +49,7 @@ Beladung (Titel = Fahrzeugtyp)
 
 Regeln:
 
-- Spalten 1–4, Zeilen 1–8 (das Mockup zeigt nur bis 3 × 5; die Grenzen sind eine Entscheidung, siehe 9).
+- Spalten 1–4, Zeilen 1–8 (das Mockup zeigt nur bis 3 × 5; bestätigt, siehe 9).
 - Der Platz eines Wagens liegt vollständig im Raster. Zwei Wagen belegen nie denselben Platz. Beides prüft
   der Worker und lehnt mit 400 ab; die Oberfläche warnt vorher und sperrt „Speichern“.
 - Verkleinert man das Raster, passt die Oberfläche die Wagen an (Platz wird eingeklemmt); ein Wagen, der
