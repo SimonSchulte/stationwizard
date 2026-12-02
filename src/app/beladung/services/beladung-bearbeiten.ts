@@ -5,6 +5,7 @@ import {
   BeladungWagen,
   Ladeflaeche,
 } from '../models/beladung.model';
+import { istGueltigeMenge } from '../../einsatz/services/stammdaten-pruefung';
 import { klemmeAnRaster } from './beladung-platz';
 
 /**
@@ -40,6 +41,7 @@ export function wagenHinzufuegen(inhalt: BeladungInhalt, name: string): Beladung
     untertitel: '',
     platz: null,
     kisten: [],
+    material: [],
   };
   return { ...inhalt, wagen: [...inhalt.wagen, wagen] };
 }
@@ -165,4 +167,121 @@ export function zaehle(inhalt: BeladungInhalt): { wagen: number; kisten: number 
     wagen: inhalt.wagen.length,
     kisten: inhalt.wagen.reduce((summe, wagen) => summe + kistenSumme(wagen), 0),
   };
+}
+
+/** Legt einen Katalogartikel lose auf den Wagen; ist er schon da, steigt die Menge um eins. */
+export function materialArtikelHinzufuegen(
+  inhalt: BeladungInhalt,
+  wagenId: string,
+  artikelId: string,
+): BeladungInhalt {
+  return ersetzeWagen(inhalt, wagenId, (wagen) => {
+    const vorhanden = wagen.material.find((m) => m.art === 'artikel' && m.artikelId === artikelId);
+    if (vorhanden) {
+      const menge = Math.round((vorhanden.menge + 1) * 1000) / 1000;
+      if (!istGueltigeMenge(menge)) return wagen;
+      return {
+        ...wagen,
+        material: wagen.material.map((m) => (m === vorhanden ? { ...m, menge } : m)),
+      };
+    }
+    if (wagen.material.length >= BELADUNG_GRENZEN.materialJeWagen) return wagen;
+    return {
+      ...wagen,
+      material: [
+        ...wagen.material,
+        { art: 'artikel', id: crypto.randomUUID(), artikelId, menge: 1, bemerkung: '' },
+      ],
+    };
+  });
+}
+
+/** Legt einen freien Artikel (nur Name, Einheit später) lose auf den Wagen. */
+export function materialFreiHinzufuegen(
+  inhalt: BeladungInhalt,
+  wagenId: string,
+  name: string,
+): BeladungInhalt {
+  const bereinigt = name.trim().replace(/\s+/g, ' ');
+  if (bereinigt === '') return inhalt;
+  return ersetzeWagen(inhalt, wagenId, (wagen) =>
+    wagen.material.length >= BELADUNG_GRENZEN.materialJeWagen
+      ? wagen
+      : {
+          ...wagen,
+          material: [
+            ...wagen.material,
+            {
+              art: 'frei',
+              id: crypto.randomUUID(),
+              name: bereinigt.slice(0, BELADUNG_GRENZEN.materialName),
+              einheit: '',
+              menge: 1,
+              bemerkung: '',
+            },
+          ],
+        },
+  );
+}
+
+export interface MaterialAenderung {
+  menge?: number;
+  bemerkung?: string;
+  /** Nur bei einem freien Artikel. */
+  name?: string;
+  /** Nur bei einem freien Artikel; ein Katalogartikel trägt die Einheit des Katalogs. */
+  einheit?: string;
+}
+
+/** Ändert Menge, Bemerkung und (bei einem freien Artikel) Name und Einheit; Ungültiges bleibt wirkungslos. */
+export function materialAendern(
+  inhalt: BeladungInhalt,
+  wagenId: string,
+  id: string,
+  aenderung: MaterialAenderung,
+): BeladungInhalt {
+  return ersetzeWagen(inhalt, wagenId, (wagen) => {
+    const index = wagen.material.findIndex((m) => m.id === id);
+    if (index < 0) return wagen;
+    const alt = wagen.material[index];
+    let neu = alt;
+    if (
+      aenderung.menge !== undefined &&
+      istGueltigeMenge(aenderung.menge) &&
+      aenderung.menge !== alt.menge
+    ) {
+      neu = { ...neu, menge: aenderung.menge };
+    }
+    if (aenderung.bemerkung !== undefined) {
+      const bemerkung = aenderung.bemerkung.trim().slice(0, BELADUNG_GRENZEN.materialBemerkung);
+      if (bemerkung !== neu.bemerkung) neu = { ...neu, bemerkung };
+    }
+    if (neu.art === 'frei') {
+      if (aenderung.name !== undefined) {
+        const name = aenderung.name
+          .trim()
+          .replace(/\s+/g, ' ')
+          .slice(0, BELADUNG_GRENZEN.materialName);
+        if (name !== '' && name !== neu.name) neu = { ...neu, name };
+      }
+      if (aenderung.einheit !== undefined) {
+        const einheit = aenderung.einheit.trim().slice(0, BELADUNG_GRENZEN.materialEinheit);
+        if (einheit !== neu.einheit) neu = { ...neu, einheit };
+      }
+    }
+    if (neu === alt) return wagen;
+    return { ...wagen, material: wagen.material.map((m, i) => (i === index ? neu : m)) };
+  });
+}
+
+export function materialEntfernen(
+  inhalt: BeladungInhalt,
+  wagenId: string,
+  id: string,
+): BeladungInhalt {
+  return ersetzeWagen(inhalt, wagenId, (wagen) =>
+    wagen.material.some((m) => m.id === id)
+      ? { ...wagen, material: wagen.material.filter((m) => m.id !== id) }
+      : wagen,
+  );
 }

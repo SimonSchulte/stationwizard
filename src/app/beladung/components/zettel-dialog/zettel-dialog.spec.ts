@@ -8,8 +8,8 @@ const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')
 const inhalt: BeladungInhalt = {
   ladeflaeche: { spalten: 2, zeilen: 3 },
   wagen: [
-    { id: id(1), name: 'Küche', untertitel: '', platz: null, kisten: [] },
-    { id: id(2), name: 'Zelt', untertitel: '', platz: null, kisten: [] },
+    { id: id(1), name: 'Küche', untertitel: '', material: [], platz: null, kisten: [] },
+    { id: id(2), name: 'Zelt', untertitel: '', material: [], platz: null, kisten: [] },
   ],
 };
 const fahrzeug = { id: id(9), funkrufname: 'GW Tech 01', kennzeichen: 'BI-JU 7202' };

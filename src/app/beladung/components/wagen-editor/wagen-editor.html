@@ -110,3 +110,117 @@
     </mat-select>
   </mat-form-field>
 </section>
+
+<section class="block" aria-label="Einzelnes Material auf dem Wagen">
+  <h3>Einzelnes Material</h3>
+  @if (wagen().material.length === 0) {
+    <p class="leer">Noch kein loses Material auf diesem Wagen.</p>
+  } @else {
+    <ul class="material">
+      @for (zeile of wagen().material; track zeile.id) {
+        <li>
+          @if (zeile.art === 'frei') {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="materialname">
+              <mat-label>Name</mat-label>
+              <input
+                matInput
+                [attr.maxlength]="grenzen.materialName"
+                [value]="zeile.name"
+                (change)="materialGeaendert.emit({ id: zeile.id, name: $any($event.target).value })"
+              />
+            </mat-form-field>
+          } @else {
+            <span class="kistenname">{{
+              artikelName().get(zeile.artikelId)?.name ?? '(Artikel fehlt)'
+            }}</span>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="menge">
+            <mat-label>Menge</mat-label>
+            <input
+              matInput
+              inputmode="decimal"
+              [value]="zeile.menge"
+              (change)="mengeSetzen(zeile.id, zeile.menge, $event)"
+            />
+          </mat-form-field>
+          @if (zeile.art === 'frei') {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="einheit">
+              <mat-label>Einheit</mat-label>
+              <input
+                matInput
+                [attr.maxlength]="grenzen.materialEinheit"
+                [value]="zeile.einheit"
+                (change)="
+                  materialGeaendert.emit({ id: zeile.id, einheit: $any($event.target).value })
+                "
+              />
+            </mat-form-field>
+          } @else {
+            <span class="einheit-text">{{
+              artikelName().get(zeile.artikelId)?.einheit ?? ''
+            }}</span>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="bemerkung">
+            <mat-label>Bemerkung</mat-label>
+            <input
+              matInput
+              [attr.maxlength]="grenzen.materialBemerkung"
+              [value]="zeile.bemerkung"
+              (change)="
+                materialGeaendert.emit({ id: zeile.id, bemerkung: $any($event.target).value })
+              "
+            />
+          </mat-form-field>
+          <button
+            matIconButton
+            type="button"
+            aria-label="Material entfernen"
+            matTooltip="Material vom Wagen nehmen"
+            (click)="materialEntfernt.emit(zeile.id)"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  <div class="materialneu">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="hinzufuegen">
+      <mat-label>Artikel aus dem Katalog</mat-label>
+      <input
+        matInput
+        [matAutocomplete]="artikelAuswahl"
+        [disabled]="wagen().material.length >= grenzen.materialJeWagen"
+        [value]="artikelSuche()"
+        (input)="artikelSuche.set($any($event.target).value)"
+      />
+      <mat-autocomplete
+        #artikelAuswahl="matAutocomplete"
+        (optionSelected)="artikelGewaehlt($event.option.value)"
+      >
+        @for (artikel of artikelTreffer(); track artikel.id) {
+          <mat-option [value]="artikel.id">{{ artikel.name }} ({{ artikel.einheit }})</mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+    <form class="frei" (submit)="$event.preventDefault(); freiHinzufuegen()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="hinzufuegen">
+        <mat-label>Freier Artikel</mat-label>
+        <input
+          matInput
+          [attr.maxlength]="grenzen.materialName"
+          [value]="freierName()"
+          (input)="freierName.set($any($event.target).value)"
+        />
+      </mat-form-field>
+      <button
+        matButton="outlined"
+        type="submit"
+        [disabled]="!freierName().trim() || wagen().material.length >= grenzen.materialJeWagen"
+      >
+        <mat-icon>add</mat-icon>
+        Frei hinzufügen
+      </button>
+    </form>
+  </div>
+</section>

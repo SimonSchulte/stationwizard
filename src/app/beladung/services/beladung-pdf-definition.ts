@@ -375,9 +375,12 @@ function wagenZettel(z: WagenZettel, y0: number): Content[] {
   return [
     ...kopf(`${z.fahrzeugtyp} › Wagen ${z.nummer}`, z.name, z.stand, y0, unter),
     liste(
-      z.kisten.length === 0
-        ? [{ menge: '', name: 'Noch keine Kisten auf diesem Wagen' }]
-        : z.kisten.map((k) => ({ menge: `${k.anzahl}×`, name: k.name })),
+      z.kisten.length + z.material.length === 0
+        ? [{ menge: '', name: 'Noch keine Kisten oder Material auf diesem Wagen' }]
+        : [
+            ...z.kisten.map((k) => ({ menge: `${k.anzahl}×`, name: k.name })),
+            ...z.material.map((m) => ({ menge: m.menge, name: m.name, zusatz: m.zusatz })),
+          ],
       RAND,
       INHALT_OBEN,
       planX - RAND - 18,
@@ -385,7 +388,13 @@ function wagenZettel(z: WagenZettel, y0: number): Content[] {
     ),
     ...grundriss(z.inhalt, planX, INHALT_OBEN, planB, planH, y0, z.wagenId, false),
     hinweisUnterPlan('vorn oben', planX, INHALT_OBEN + planH + 3, planB, y0),
-    fuss('Kistenliste', `${z.kistenGesamt} Kisten`, y0),
+    fuss(
+      'Kistenliste',
+      [`${z.kistenGesamt} Kisten`, z.material.length > 0 ? `${z.material.length} Material` : '']
+        .filter((t) => t !== '')
+        .join(', '),
+      y0,
+    ),
   ];
 }
 

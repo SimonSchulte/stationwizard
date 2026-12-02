@@ -1,9 +1,11 @@
+import { istGueltigeMenge } from '../../einsatz/services/stammdaten-pruefung';
 import { istObjekt, istText } from '../../kern/text/pruefung';
 import {
   BELADUNG_GRENZEN,
   Beladung,
   BeladungInhalt,
   BeladungKistenzeile,
+  BeladungMaterial,
   BeladungPlatz,
   BeladungWagen,
   GespeicherteBeladung,
@@ -46,8 +48,39 @@ function istKistenzeile(wert: unknown): wert is BeladungKistenzeile {
   );
 }
 
+function istMaterial(wert: unknown): wert is BeladungMaterial {
+  if (!istObjekt(wert) || !istText(wert['id']) || !UUID.test(wert['id'])) return false;
+  const menge = wert['menge'];
+  const bemerkung = wert['bemerkung'];
+  if (typeof menge !== 'number' || !istGueltigeMenge(menge)) return false;
+  if (!istText(bemerkung) || bemerkung.length > BELADUNG_GRENZEN.materialBemerkung) return false;
+  if (wert['art'] === 'artikel') {
+    return (
+      hatNur(wert, ['art', 'id', 'artikelId', 'menge', 'bemerkung']) &&
+      istText(wert['artikelId']) &&
+      UUID.test(wert['artikelId'])
+    );
+  }
+  if (wert['art'] === 'frei') {
+    const name = wert['name'];
+    const einheit = wert['einheit'];
+    return (
+      hatNur(wert, ['art', 'id', 'name', 'einheit', 'menge', 'bemerkung']) &&
+      istText(name) &&
+      name.trim() !== '' &&
+      name.length <= BELADUNG_GRENZEN.materialName &&
+      istText(einheit) &&
+      einheit.length <= BELADUNG_GRENZEN.materialEinheit
+    );
+  }
+  return false;
+}
+
 function istWagen(wert: unknown, spalten: number, zeilen: number): wert is BeladungWagen {
-  if (!istObjekt(wert) || !hatNur(wert, ['id', 'name', 'untertitel', 'platz', 'kisten'])) {
+  if (
+    !istObjekt(wert) ||
+    !hatNur(wert, ['id', 'name', 'untertitel', 'platz', 'kisten', 'material'])
+  ) {
     return false;
   }
   if (!istText(wert['id']) || !UUID.test(wert['id'])) return false;
@@ -61,7 +94,15 @@ function istWagen(wert: unknown, spalten: number, zeilen: number): wert is Belad
   if (!Array.isArray(kisten) || kisten.length > BELADUNG_GRENZEN.kistenzeilenJeWagen) return false;
   if (!kisten.every(istKistenzeile)) return false;
   // Eine Kiste kommt je Wagen nur einmal vor.
-  return new Set(kisten.map((k) => k.kisteId.toLowerCase())).size === kisten.length;
+  if (new Set(kisten.map((k) => k.kisteId.toLowerCase())).size !== kisten.length) return false;
+  const material = wert['material'];
+  if (!Array.isArray(material) || material.length > BELADUNG_GRENZEN.materialJeWagen) return false;
+  if (!material.every(istMaterial)) return false;
+  // Ein Katalogartikel steht je Wagen einmal; weitere Mengen zählt man in der Menge.
+  const artikel = material.flatMap((m: BeladungMaterial) =>
+    m.art === 'artikel' ? [m.artikelId.toLowerCase()] : [],
+  );
+  return new Set(artikel).size === artikel.length;
 }
 
 /** Belegen zwei Wagen denselben Stellplatz? Wagen ohne Platz belegen nichts. */
@@ -98,7 +139,11 @@ export function istBeladungInhalt(wert: unknown): wert is BeladungInhalt {
   if (!Array.isArray(wagen) || wagen.length > BELADUNG_GRENZEN.wagen) return false;
   if (!wagen.every((w) => istWagen(w, spalten, zeilen))) return false;
   const typisiert = wagen as BeladungWagen[];
-  if (new Set(typisiert.map((w) => w.id.toLowerCase())).size !== typisiert.length) return false;
+  // Alle Ids im Inhalt (Wagen und Material) sind eindeutig, wie im Worker.
+  const ids = typisiert.flatMap((w) =>
+    [w.id, ...w.material.map((m) => m.id)].map((i) => i.toLowerCase()),
+  );
+  if (new Set(ids).size !== ids.length) return false;
   return !platzUeberschneidung(typisiert);
 }
 

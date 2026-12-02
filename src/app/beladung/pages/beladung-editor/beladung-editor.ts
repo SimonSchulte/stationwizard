@@ -37,6 +37,11 @@ import {
   kisteAnzahlSetzen,
   kisteEntfernen,
   kisteHinzufuegen,
+  materialAendern,
+  materialArtikelHinzufuegen,
+  materialEntfernen,
+  materialFreiHinzufuegen,
+  type MaterialAenderung,
   wagenAendern,
   wagenEntfernen,
   wagenHinzufuegen,
@@ -215,6 +220,23 @@ export class BeladungEditor {
     this.aufAktivem((inhalt, id) =>
       kisteAnzahlSetzen(inhalt, id, ereignis.kisteId, ereignis.anzahl),
     );
+  }
+
+  protected materialArtikel(artikelId: string): void {
+    this.aufAktivem((inhalt, id) => materialArtikelHinzufuegen(inhalt, id, artikelId));
+  }
+
+  protected materialFrei(name: string): void {
+    this.aufAktivem((inhalt, id) => materialFreiHinzufuegen(inhalt, id, name));
+  }
+
+  protected materialGeaendert(aenderung: { id: string } & MaterialAenderung): void {
+    const { id: materialId, ...rest } = aenderung;
+    this.aufAktivem((inhalt, id) => materialAendern(inhalt, id, materialId, rest));
+  }
+
+  protected materialWeg(materialId: string): void {
+    this.aufAktivem((inhalt, id) => materialEntfernen(inhalt, id, materialId));
   }
 
   protected kisteWeg(kisteId: string): void {

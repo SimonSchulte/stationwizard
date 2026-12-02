@@ -129,11 +129,16 @@
           [nummer]="aktiv.nummer"
           [flaeche]="entwurf.inhalt.ladeflaeche"
           [kisten]="stammdaten.kisten()"
+          [artikel]="stammdaten.artikel()"
           (textGeaendert)="wagenText($event)"
           (platzGeaendert)="wagenPlatz($event)"
           (kisteHinzugefuegt)="kisteDazu($event)"
           (anzahlGeaendert)="kisteAnzahl($event)"
           (kisteEntfernt)="kisteWeg($event)"
+          (materialArtikelHinzugefuegt)="materialArtikel($event)"
+          (materialFreiHinzugefuegt)="materialFrei($event)"
+          (materialGeaendert)="materialGeaendert($event)"
+          (materialEntfernt)="materialWeg($event)"
         />
       } @else {
         <app-leerzustand icon="local_shipping" titel="Noch kein Wagen" kompakt>

@@ -5,6 +5,10 @@ import {
   kisteAnzahlSetzen,
   kisteEntfernen,
   kisteHinzufuegen,
+  materialAendern,
+  materialArtikelHinzufuegen,
+  materialEntfernen,
+  materialFreiHinzufuegen,
   kistenSumme,
   wagenAendern,
   wagenEntfernen,
@@ -38,6 +42,7 @@ describe('Beladung bearbeiten', () => {
     expect(wagenAendern(inhalt, a, { name: 'Kochen', untertitel: 'Gas' }).wagen[0]).toMatchObject({
       name: 'Kochen',
       untertitel: 'Gas',
+      material: [],
     });
     expect(wagenAendern(inhalt, a, { name: ' ' })).toBe(inhalt);
     expect(wagenAendern(inhalt, 'unbekannt', { name: 'X' })).toBe(inhalt);
@@ -98,5 +103,80 @@ describe('Beladung bearbeiten', () => {
     neu = wagenPlatzSetzen(neu, b, { zeile: 1, spalte: 2, laenge: 1, breite: 1 });
     neu = kisteHinzufuegen(neu, a, KISTE);
     expect(istBeladungInhalt(neu)).toBe(true);
+  });
+});
+
+describe('Einzelnes Material auf dem Wagen', () => {
+  const ARTIKEL = '00000000-0000-4000-8000-000000000111';
+  const ersterWagen = () => mitZweiWagen();
+
+  it('legt einen Katalogartikel einmal an und zählt weitere Zugaben in die Menge', () => {
+    const { inhalt, a } = ersterWagen();
+    const einmal = materialArtikelHinzufuegen(inhalt, a, ARTIKEL);
+    const zweimal = materialArtikelHinzufuegen(einmal, a, ARTIKEL);
+    expect(zweimal.wagen[0].material).toHaveLength(1);
+    expect(zweimal.wagen[0].material[0]).toMatchObject({
+      art: 'artikel',
+      artikelId: ARTIKEL,
+      menge: 2,
+      bemerkung: '',
+    });
+    expect(istBeladungInhalt(zweimal)).toBe(true);
+  });
+
+  it('legt freie Artikel an, bereinigt den Namen und lehnt leere Namen ab', () => {
+    const { inhalt, a } = ersterWagen();
+    const mit = materialFreiHinzufuegen(inhalt, a, '  Gaffa   Tape ');
+    expect(mit.wagen[0].material[0]).toMatchObject({
+      art: 'frei',
+      name: 'Gaffa Tape',
+      einheit: '',
+      menge: 1,
+    });
+    expect(materialFreiHinzufuegen(inhalt, a, '   ')).toBe(inhalt);
+    // Freie Artikel dürfen mehrfach gleich heißen.
+    expect(materialFreiHinzufuegen(mit, a, 'Gaffa Tape').wagen[0].material).toHaveLength(2);
+  });
+
+  it('ändert Menge, Bemerkung, Name und Einheit; Ungültiges bleibt wirkungslos', () => {
+    const { inhalt, a } = ersterWagen();
+    const mit = materialFreiHinzufuegen(materialArtikelHinzufuegen(inhalt, a, ARTIKEL), a, 'Tape');
+    const [katalog, frei] = mit.wagen[0].material;
+    const geaendert = materialAendern(mit, a, frei.id, {
+      menge: 2.5,
+      bemerkung: ' schwarz ',
+      name: 'Gaffa',
+      einheit: 'Rolle',
+    });
+    expect(geaendert.wagen[0].material[1]).toMatchObject({
+      menge: 2.5,
+      bemerkung: 'schwarz',
+      name: 'Gaffa',
+      einheit: 'Rolle',
+    });
+    expect(materialAendern(mit, a, frei.id, { menge: 0 })).toBe(mit);
+    expect(materialAendern(mit, a, frei.id, { menge: 1.2345 })).toBe(mit);
+    expect(materialAendern(mit, a, frei.id, { name: '  ' })).toBe(mit);
+    expect(materialAendern(mit, a, frei.id, { menge: 1 })).toBe(mit);
+    expect(materialAendern(mit, a, 'unbekannt', { menge: 3 })).toBe(mit);
+    // Ein Katalogartikel trägt Name und Einheit des Katalogs: Name und Einheit ändern nichts.
+    expect(materialAendern(mit, a, katalog.id, { name: 'X', einheit: 'Y' })).toBe(mit);
+    expect(materialAendern(mit, a, katalog.id, { menge: 4 }).wagen[0].material[0]).toMatchObject({
+      menge: 4,
+    });
+  });
+
+  it('entfernt Material und begrenzt die Zahl der Zeilen je Wagen', () => {
+    const { inhalt, a } = ersterWagen();
+    let voll = inhalt;
+    for (let i = 0; i < BELADUNG_GRENZEN.materialJeWagen; i++)
+      voll = materialFreiHinzufuegen(voll, a, `M${i}`);
+    expect(materialFreiHinzufuegen(voll, a, 'Zuviel')).toBe(voll);
+    expect(materialArtikelHinzufuegen(voll, a, ARTIKEL)).toBe(voll);
+    const id = voll.wagen[0].material[0].id;
+    expect(materialEntfernen(voll, a, id).wagen[0].material).toHaveLength(
+      BELADUNG_GRENZEN.materialJeWagen - 1,
+    );
+    expect(materialEntfernen(voll, a, 'x')).toBe(voll);
   });
 });

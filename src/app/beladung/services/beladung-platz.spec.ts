@@ -7,6 +7,7 @@ const wagen = (n: number, platz: BeladungWagen['platz']): BeladungWagen => ({
   id: id(n),
   name: `W${n}`,
   untertitel: '',
+  material: [],
   platz,
   kisten: [],
 });

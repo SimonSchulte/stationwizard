@@ -13,6 +13,7 @@ function inhalt(): BeladungInhalt {
         id: id(1),
         name: 'Küche',
         untertitel: '',
+        material: [],
         platz: { zeile: 1, spalte: 1, laenge: 1, breite: 1 },
         kisten: [],
       },
@@ -20,10 +21,11 @@ function inhalt(): BeladungInhalt {
         id: id(2),
         name: 'Zelt',
         untertitel: '',
+        material: [],
         platz: { zeile: 2, spalte: 1, laenge: 2, breite: 2 },
         kisten: [],
       },
-      { id: id(3), name: 'Ohne Platz', untertitel: '', platz: null, kisten: [] },
+      { id: id(3), name: 'Ohne Platz', untertitel: '', material: [], platz: null, kisten: [] },
     ],
   };
 }

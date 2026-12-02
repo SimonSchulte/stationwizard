@@ -24,6 +24,7 @@ describe('BeladungZettelDienst', () => {
         id: 'a0000000-0000-4000-8000-000000000001',
         name: 'Küche',
         untertitel: '',
+        material: [],
         platz: { zeile: 1, spalte: 1, laenge: 1, breite: 1 },
         kisten: [{ kisteId: kiste.id, anzahl: 2 }],
       },

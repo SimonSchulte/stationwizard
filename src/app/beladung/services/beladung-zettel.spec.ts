@@ -44,6 +44,7 @@ const inhalt: BeladungInhalt = {
       id: id(301),
       name: 'Küche',
       untertitel: '',
+      material: [],
       platz: { zeile: 1, spalte: 1, laenge: 1, breite: 1 },
       kisten: [
         { kisteId: GESCHIRR, anzahl: 3 },
@@ -54,6 +55,7 @@ const inhalt: BeladungInhalt = {
       id: id(302),
       name: 'Zelt',
       untertitel: 'Licht',
+      material: [],
       platz: null,
       kisten: [
         { kisteId: LEER, anzahl: 1 },
@@ -153,5 +155,61 @@ describe('Zettel ableiten', () => {
         arten: { lkw: false, wagen: false, kisten: false },
       }),
     ).toEqual([]);
+  });
+});
+
+describe('Zettel: einzelnes Material', () => {
+  const mitMaterial: ZettelDaten = daten;
+  const inhaltMitMaterial: BeladungInhalt = {
+    ladeflaeche: { spalten: 1, zeilen: 1 },
+    wagen: [
+      {
+        id: id(301),
+        name: 'Küche',
+        untertitel: '',
+        platz: null,
+        kisten: [{ kisteId: GESCHIRR, anzahl: 1 }],
+        material: [
+          { art: 'artikel', id: id(701), artikelId: id(11), menge: 12, bemerkung: 'fein' },
+          { art: 'artikel', id: id(702), artikelId: id(12), menge: 2.5, bemerkung: '' },
+          {
+            art: 'frei',
+            id: id(801),
+            name: 'Gaffa-Tape',
+            einheit: 'Rolle',
+            menge: 1,
+            bemerkung: '',
+          },
+          { art: 'artikel', id: id(703), artikelId: id(999), menge: 1, bemerkung: '' },
+        ],
+      },
+    ],
+  };
+
+  it('listet das Material unter den Kisten auf dem Wagen-Zettel, mit Einheit und Bemerkung', () => {
+    const zettel = leiteZettelAb({ titel: 'Typ', inhalt: inhaltMitMaterial }, mitMaterial, {
+      stand: '2026-12-01',
+      arten: { lkw: false, wagen: true, kisten: false },
+    });
+    const wagen = zettel[0];
+    expect(wagen.art === 'wagen' && wagen.kisten).toEqual([{ anzahl: 1, name: 'Geschirrkiste' }]);
+    expect(wagen.art === 'wagen' && wagen.material).toEqual([
+      { menge: '12', name: 'Teller', zusatz: '(fein)' },
+      { menge: '2,5', name: 'Salz', zusatz: 'Packung' },
+      { menge: '1', name: 'Gaffa-Tape', zusatz: 'Rolle' },
+      { menge: '1', name: '(Artikel fehlt)', zusatz: '' },
+    ]);
+  });
+
+  it('der LKW- und der Kisten-Zettel nennen das lose Material nicht', () => {
+    const zettel = leiteZettelAb({ titel: 'Typ', inhalt: inhaltMitMaterial }, mitMaterial, {
+      stand: '2026-12-01',
+      arten: { lkw: true, wagen: false, kisten: true },
+    });
+    const [lkw, kiste] = zettel;
+    // Der LKW-Zettel nennt nur Wagen (mit Kistenzahl), der Kisten-Zettel nur den Inhalt der Kiste.
+    expect(JSON.stringify(lkw.art === 'lkw' ? lkw.wagen : null)).not.toContain('Gaffa-Tape');
+    expect(JSON.stringify(kiste)).not.toContain('Gaffa-Tape');
+    expect(zettel[0].art === 'lkw' && zettel[0].kistenGesamt).toBe(1);
   });
 });

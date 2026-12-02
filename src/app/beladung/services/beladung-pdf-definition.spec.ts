@@ -34,6 +34,7 @@ function inhaltMit(wagenAnzahl: number): BeladungInhalt {
       id: id(300 + i),
       name: `Wagen-Name ${i + 1}`,
       untertitel: '',
+      material: [],
       platz:
         i < 6 ? { zeile: Math.floor(i / 2) + 1, spalte: (i % 2) + 1, laenge: 1, breite: 1 } : null,
       kisten: [{ kisteId: KISTE, anzahl: 2 }],
@@ -127,5 +128,42 @@ describe('Beladung-PDF', () => {
       'Beladung 72 GW_BT02_ neu 2026-12-01.pdf',
     );
     expect(beladungDateiname('  ', '2026-12-01')).toBe('Beladung Fahrzeug 2026-12-01.pdf');
+  });
+});
+
+describe('Beladung-PDF: einzelnes Material', () => {
+  it('druckt Material unter den Kisten auf dem Wagen-Zettel und nennt es im Fußband', () => {
+    const inhalt = inhaltMit(1);
+    inhalt.wagen[0].material = [
+      {
+        art: 'frei',
+        id: id(801),
+        name: 'Gaffa-Tape',
+        einheit: 'Rolle',
+        menge: 2.5,
+        bemerkung: 'schwarz',
+      },
+    ];
+    const zettel = leiteZettelAb({ titel: 'Typ', inhalt }, daten, {
+      stand: '2026-12-01',
+      arten: { lkw: false, wagen: true, kisten: false },
+    });
+    const pdf = text(beladungsSeiten(zettel));
+    expect(pdf.indexOf('Geschirrkiste')).toBeLessThan(pdf.indexOf('Gaffa-Tape'));
+    expect(pdf).toContain('2,5');
+    expect(pdf).toContain('Rolle (schwarz)');
+    expect(pdf).toContain('2 Kisten, 1 Material');
+  });
+
+  it('nennt einen leeren Wagen ohne Kisten und Material', () => {
+    const inhalt = inhaltMit(1);
+    inhalt.wagen[0].kisten = [];
+    const zettel = leiteZettelAb({ titel: 'Typ', inhalt }, daten, {
+      stand: '2026-12-01',
+      arten: { lkw: false, wagen: true, kisten: false },
+    });
+    expect(text(beladungsSeiten(zettel))).toContain(
+      'Noch keine Kisten oder Material auf diesem Wagen',
+    );
   });
 });

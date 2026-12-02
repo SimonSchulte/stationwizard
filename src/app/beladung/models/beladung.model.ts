@@ -11,6 +11,10 @@ export const BELADUNG_GRENZEN = {
   zeilenMax: 8,
   wagen: 30,
   kistenzeilenJeWagen: 50,
+  materialJeWagen: 60,
+  materialName: 100,
+  materialEinheit: 20,
+  materialBemerkung: 200,
   wagenName: 60,
   titel: 100,
   fahrzeuge: 20,
@@ -31,6 +35,27 @@ export interface BeladungKistenzeile {
   anzahl: number;
 }
 
+/** Einzelnes Material auf einem Wagen: ein Katalogartikel (je Wagen einmal) oder ein freier Artikel. */
+export interface BeladungMaterialArtikel {
+  art: 'artikel';
+  id: string;
+  artikelId: string;
+  menge: number;
+  bemerkung: string;
+}
+
+/** Freier Artikel: Name und Einheit stehen auf dem Wagen selbst, ohne Artikelkatalog. */
+export interface BeladungMaterialFrei {
+  art: 'frei';
+  id: string;
+  name: string;
+  einheit: string;
+  menge: number;
+  bemerkung: string;
+}
+
+export type BeladungMaterial = BeladungMaterialArtikel | BeladungMaterialFrei;
+
 export interface BeladungWagen {
   id: string;
   name: string;
@@ -38,6 +63,8 @@ export interface BeladungWagen {
   /** `null`: der Wagen hat noch keinen Platz im LKW. */
   platz: BeladungPlatz | null;
   kisten: BeladungKistenzeile[];
+  /** Einzelnes Material, das lose auf dem Wagen liegt (nicht in einer Kiste). */
+  material: BeladungMaterial[];
 }
 
 /** Spalten laufen von links nach rechts, Zeilen von vorn (Fahrerhaus) nach hinten. */

@@ -8,6 +8,7 @@ const wagen = (n: number, platz: BeladungWagen['platz'] = null): BeladungWagen =
   id: id(n),
   name: `Wagen ${n}`,
   untertitel: n === 1 ? 'Gas' : '',
+  material: [],
   platz,
   kisten: n === 1 ? [{ kisteId: id(100), anzahl: 3 }] : [],
 });

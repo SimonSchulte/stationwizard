@@ -1,6 +1,10 @@
 import { Kiste } from '../../einsatz/models/stammdaten.model';
 import { KEIN_SOLL_INHALT } from '../../einsatz/services/aufbau-kistenschilder';
-import { KistenDruckDaten, kistenZeile } from '../../einsatz/services/kisten-pdf-definition';
+import {
+  KistenDruckDaten,
+  kistenZeile,
+  mengeText,
+} from '../../einsatz/services/kisten-pdf-definition';
 import { Beladung, BeladungInhalt } from '../models/beladung.model';
 import { kistenSumme } from './beladung-bearbeiten';
 import { platzText } from './beladung-platz';
@@ -35,6 +39,8 @@ export interface WagenZettel {
   /** Id des Wagens, der im Grundriss hervorgehoben wird. */
   wagenId: string;
   kisten: { anzahl: number; name: string }[];
+  /** Loses Material auf dem Wagen, unter den Kisten gelistet. */
+  material: { menge: string; name: string; zusatz: string }[];
   kistenGesamt: number;
 }
 
@@ -66,6 +72,14 @@ export interface ZettelOptionen {
 }
 
 const FEHLENDE_KISTE = '(Kiste fehlt)';
+const FEHLENDER_ARTIKEL = '(Artikel fehlt)';
+
+/** Einheit (außer „Stück“) und Bemerkung in Klammern: „Liter (frisch)“. */
+export function materialZusatz(einheit: string, bemerkung: string): string {
+  const e = einheit.trim();
+  const b = bemerkung.trim();
+  return [e === 'Stück' ? '' : e, b ? `(${b})` : ''].filter((teil) => teil !== '').join(' ');
+}
 
 function fahrzeugText(fahrzeug: ZettelOptionen['fahrzeug']): string {
   if (!fahrzeug) return '';
@@ -125,6 +139,17 @@ export function leiteZettelAb(
           anzahl: zeile.anzahl,
           name: daten.kisten.get(zeile.kisteId)?.name ?? FEHLENDE_KISTE,
         })),
+        material: wagen.material.map((m) => {
+          const artikel = m.art === 'artikel' ? daten.artikel.get(m.artikelId) : undefined;
+          return {
+            menge: mengeText(m.menge),
+            name: m.art === 'artikel' ? (artikel?.name ?? FEHLENDER_ARTIKEL) : m.name,
+            zusatz: materialZusatz(
+              m.art === 'artikel' ? (artikel?.einheit ?? '') : m.einheit,
+              m.bemerkung,
+            ),
+          };
+        }),
         kistenGesamt: kistenSumme(wagen),
       });
     }

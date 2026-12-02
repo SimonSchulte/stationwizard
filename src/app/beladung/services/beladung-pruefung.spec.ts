@@ -15,6 +15,7 @@ function wagen(n: number, zusatz: Partial<BeladungWagen> = {}): BeladungWagen {
     id: id(n),
     name: `Wagen ${n}`,
     untertitel: '',
+    material: [],
     platz: { zeile: n, spalte: 1, laenge: 1, breite: 1 },
     kisten: [{ kisteId: id(100), anzahl: 2 }],
     ...zusatz,
@@ -92,5 +93,59 @@ describe('Beladung prüfen', () => {
     expect(
       istBeladung({ ...basis, fahrzeugIds: Array.from({ length: 21 }, (_, i) => id(50 + i)) }),
     ).toBe(false);
+  });
+});
+
+describe('Material prüfen', () => {
+  const artikel = (n: number, zusatz: Record<string, unknown> = {}) => ({
+    art: 'artikel',
+    id: id(700 + n),
+    artikelId: id(111),
+    menge: 12,
+    bemerkung: '',
+    ...zusatz,
+  });
+  const frei = (n: number, zusatz: Record<string, unknown> = {}) => ({
+    art: 'frei',
+    id: id(800 + n),
+    name: 'Tape',
+    einheit: 'Rolle',
+    menge: 2.5,
+    bemerkung: '',
+    ...zusatz,
+  });
+  const mit = (material: unknown[]) => inhalt(wagen(1, { material } as never));
+
+  it('nimmt Katalogartikel und freie Artikel an', () => {
+    expect(istBeladungInhalt(mit([artikel(1), frei(1)]))).toBe(true);
+  });
+
+  it('lehnt ungültiges Material ab', () => {
+    for (const schlecht of [
+      artikel(1, { menge: 0 }),
+      artikel(1, { menge: 1.2345 }),
+      artikel(1, { zusatz: 1 }),
+      artikel(1, { art: 'x' }),
+      frei(1, { name: ' ' }),
+      frei(1, { einheit: 'x'.repeat(21) }),
+      frei(1, { bemerkung: 'x'.repeat(201) }),
+      frei(1, { artikelId: id(111) }),
+    ]) {
+      expect(istBeladungInhalt(mit([schlecht]))).toBe(false);
+    }
+  });
+
+  it('lehnt doppelte Ids, einen doppelten Katalogartikel je Wagen und zu viel Material ab', () => {
+    expect(istBeladungInhalt(mit([frei(1), frei(1)]))).toBe(false);
+    expect(istBeladungInhalt(mit([artikel(1), artikel(2)]))).toBe(false);
+    expect(istBeladungInhalt(mit([frei(1, { id: id(1) })]))).toBe(false); // Id eines Wagens
+    expect(istBeladungInhalt(mit(Array.from({ length: 61 }, (_, i) => frei(i + 1))))).toBe(false);
+    expect(istBeladungInhalt(mit(Array.from({ length: 60 }, (_, i) => frei(i + 1))))).toBe(true);
+  });
+
+  it('verlangt das Feld material', () => {
+    const w = wagen(1) as unknown as Record<string, unknown>;
+    delete w['material'];
+    expect(istBeladungInhalt({ ladeflaeche: { spalten: 2, zeilen: 3 }, wagen: [w] })).toBe(false);
   });
 });
