@@ -99,7 +99,8 @@ Migration `0020_einsatzplanung.sql` über den Cloudflare-D1-Connector eingespiel
    5a. **Beladung:** `0032_beladung.sql` (Tabellen `beladungen` und `beladung_fahrzeuge`, ohne Startbestand, setzt
    `0024` voraus) **vor** dem Deployment des Workers einspielen, der sie kennt: das Löschen einer Kiste liest
    `beladungen` und antwortet ohne die Tabelle mit 502 `EINSATZPLANUNG_DB_FEHLER`. Die Tabellen sind rein additiv.
-   **Noch nicht eingespielt** (Stand dieses Branches); danach `d1_migrations` vermerken.
+   **Eingespielt am 02.12.2026** über den Cloudflare-D1-Connector (vor dem Worker-Deployment; die Tabellen sind rein
+   additiv, der bisherige Worker kennt sie nicht) und in `d1_migrations` vermerkt.
 5. **Kisten (Stufe 2):** danach `0024_kisten.sql` (Tabelle `kisten`, setzt `0023` voraus). Ohne sie antwortet
    `GET /api/einsatzplanung/kisten` mit 502 `EINSATZPLANUNG_DB_FEHLER`, und die Stammdatenseite meldet einen
    Ladefehler, weil sie alle drei Listen gemeinsam lädt. Ebenfalls am 10.11.2026 eingespielt und vermerkt.

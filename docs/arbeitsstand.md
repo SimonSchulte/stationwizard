@@ -3946,8 +3946,9 @@ auf Umbrüche (Maven Pro ist etwas breiter als Roboto).
 ## Beladung (Fahrzeug-Zettel)
 
 Konzept `docs/konzept-beladung.md`, Mockup `docs/entwuerfe/fahrzeug-beladung-zettel.html`. Alle drei Stufen sind
-umgesetzt, aber **nicht deployt**; die Migration `0032_beladung.sql` ist noch nicht eingespielt
-(`docs/einrichtung.md`, Punkt 5a) und muss vor dem Worker-Deployment laufen.
+umgesetzt, aber **nicht deployt**. Die Migration `0032_beladung.sql` ist am 02.12.2026 in
+`EINSATZPLANUNG_DB` eingespielt und in `d1_migrations` vermerkt (`docs/einrichtung.md`, Punkt 5a); der Worker mit der
+Beladung wartet auf das Deployment.
 
 - **Worker (Stufe 1):** Tabellen `beladungen` und `beladung_fahrzeuge`, Endpunkte
   `/api/einsatzplanung/beladungen` (GET/POST) und `…/<UUID>` (GET/PUT/DELETE), strenge Prüfung (Raster,
