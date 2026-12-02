@@ -1,280 +1,751 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Beladung – Zettel A5 quer</title>
-<style>
-  /* Entwurf Runde 3. Rahmen, Kopfband, Fußband und Logos stammen aus der Vorlage „Kistenbezeichnung“
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beladung – Zettel A5 quer</title>
+    <style>
+      /* Entwurf Runde 3. Rahmen, Kopfband, Fußband und Logos stammen aus der Vorlage „Kistenbezeichnung“
      (fahrzeug-beladung-rahmen.png = image1.png der Vorlage, dieselbe Quelle wie SCHILD_RAHMEN).
      Maße in mm auf 210 × 148: Kopfband bis 25,5, Fußband ab 120,5. Roboto wie im pdfmake-Druck.
      Keine Farbkodierung. Alle Inhalte sind erfunden. */
-  :root { --dunkel: #000548; --rot: #eb003c; --blau: #4a6fb8; --grau: #c7ccd9; --zeile: #f5f6fa; --text: #333; --text-2: #666; --bg: #e9ebf1; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); font: 14px/1.5 Roboto, system-ui, sans-serif; color: #1c1d21; }
-  main { max-width: 960px; margin: 0 auto; padding: 28px 16px 64px; }
-  h1 { font-size: 20px; margin: 0 0 4px; color: var(--dunkel); }
-  h2 { font-size: 16px; margin: 44px 0 4px; color: var(--dunkel); }
-  p.s { margin: 0 0 12px; color: var(--text-2); max-width: 72ch; }
-  .reihe { overflow-x: auto; padding-bottom: 8px; }
-  .baum { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 0; }
-  .baum div { background: #fff; border: 1px solid var(--grau); border-radius: 8px; padding: 10px 14px; min-width: 190px; flex: 1; }
-  .baum b { display: block; color: var(--dunkel); } .baum span { color: var(--text-2); font-size: 13px; }
-
-  /* ---------- Konfiguration ---------- */
-  .konfig { background: #fff; border: 1px solid var(--grau); border-radius: 10px; padding: 14px 16px; margin: 0 0 16px; max-width: 800px; }
-  .konfig h3 { margin: 0 0 8px; font-size: 14px; color: var(--dunkel); }
-  .konfig .zl { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; }
-  .konfig label { display: flex; flex-direction: column; font-size: 12px; color: var(--text-2); gap: 2px; }
-  .konfig select { font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid #9aa0b4; border-radius: 4px; background: #fff; color: #1c1d21; }
-  table.wt { width: 100%; border-collapse: collapse; }
-  table.wt th { text-align: left; font-size: 12px; color: var(--text-2); font-weight: 500; padding: 2px 6px; }
-  table.wt td { padding: 3px 6px; border-top: 1px solid var(--grau); vertical-align: middle; }
-  table.wt td.t { color: var(--text-2); font-size: 12px; }
-  .warnung { margin: 8px 0 0; color: #8a1c1c; background: #fdecea; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
-  .warnung:empty { display: none; }
-
-  /* ---------- Zettel ---------- */
-  .blatt { width: 210mm; height: 148mm; background: #fff url('fahrzeug-beladung-rahmen.png') 0 0 / 100% 100% no-repeat; position: relative;
-    box-shadow: 0 2px 14px rgba(0,0,0,.2); color: var(--text); font-size: 11pt; flex: none; margin-bottom: 18px; }
-  .kopf { position: absolute; left: 9mm; right: 9mm; top: 5.5mm; height: 18.5mm; display: flex; justify-content: space-between; align-items: flex-start; }
-  .pfad { font-size: 8.5pt; color: var(--text-2); line-height: 1.2; }
-  .pfad i { font-style: normal; color: var(--blau); padding: 0 1mm; }
-  .titel { font-size: 25pt; font-weight: 700; color: var(--dunkel); line-height: 1.05; letter-spacing: -.01em; }
-  .unter { font-size: 9.5pt; color: var(--text-2); margin-top: .6mm; }
-  .stand { text-align: right; line-height: 1.1; }
-  .stand small { display: block; font-size: 8pt; color: var(--text-2); }
-  .stand b { font-size: 16pt; color: var(--rot); font-variant-numeric: tabular-nums; }
-  .koerper { position: absolute; left: 9mm; right: 9mm; top: 29mm; bottom: 29mm; display: flex; gap: 8mm; }
-  /* Fußband links neben den Logos: Zettelart wie „Geräteanhänger NRW 04“ der Vorlage */
-  .fussband { position: absolute; left: 9mm; top: 124mm; width: 92mm; line-height: 1.2; }
-  .fussband b { display: block; font-size: 17pt; color: var(--dunkel); font-weight: 700; }
-  .fussband span { display: block; font-size: 8.5pt; color: var(--text-2); margin-top: .8mm; }
-
-  ul.pos { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; align-self: flex-start; }
-  ul.pos li { display: grid; grid-template-columns: 15mm 1fr auto; align-items: baseline; gap: 2mm; padding: 1.3mm 0; border-bottom: .2mm solid var(--grau); font-size: 12pt; }
-  ul.pos li:nth-child(odd) { background: var(--zeile); }
-  ul.pos li .m { text-align: right; font-weight: 700; color: var(--dunkel); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  ul.pos li .n { padding-left: 1mm; }
-  ul.pos li .z { color: var(--text-2); font-size: 9.5pt; padding-right: 1mm; white-space: nowrap; }
-  ul.gross li { font-size: 13.5pt; padding: 2.4mm 0; } ul.gross li .z { font-size: 10pt; }
-  ul.eng li { font-size: 10.5pt; padding: .9mm 0; }
-
-  /* Grundriss von oben, Fahrerhaus oben; ein Wagen darf mehrere Plätze belegen */
-  .plan { flex: none; width: 52mm; display: flex; flex-direction: column; gap: 1.2mm; }
-  .plan.klein { width: 34mm; }
-  .lkw { display: grid; grid-template-rows: 8mm 1fr; border: .5mm solid var(--dunkel); border-radius: 2mm; height: 70mm; overflow: hidden; }
-  .klein .lkw { height: 52mm; grid-template-rows: 6mm 1fr; }
-  .fahrerhaus { background: var(--grau); display: flex; align-items: center; justify-content: center; font-size: 7.5pt; color: var(--dunkel); }
-  .flaeche { display: grid; gap: 1.2mm; padding: 1.2mm; }
-  .platz { border: .3mm dashed #9aa0b4; border-radius: 1mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.1; }
-  .platz.belegt { border: .4mm solid var(--dunkel); background: #fff; color: var(--dunkel); }
-  .platz.hier { background: var(--dunkel); color: #fff; border-color: var(--dunkel); }
-  .platz b { font-size: 15pt; } .klein .platz b { font-size: 11pt; }
-  .platz span { font-size: 7pt; padding: 0 1mm; } .klein .platz span { display: none; }
-  .achse { text-align: center; font-size: 7.5pt; color: var(--text-2); }
-
-  .anmerk { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-  .anmerk div { flex: 1; min-width: 250px; background: #fff; border-radius: 8px; padding: 10px 14px; border: 1px solid var(--grau); }
-  .anmerk b { color: var(--dunkel); }
-  @media print { @page { size: A5 landscape; margin: 0; } body { background: #fff; } main { padding: 0; max-width: none; }
-    h1, h2, p.s, .baum, .anmerk, .konfig { display: none; } .blatt { box-shadow: none; margin: 0; page-break-after: always; } }
-</style>
-</head>
-<body>
-<main>
-  <h1>Beladung: drei Zettel, A5 quer</h1>
-  <p class="s">Jede Ebene nennt nur die darunter liegende. Rahmen und Logos wie in der Vorlage „Kistenbezeichnung“. Ohne Farbkodierung, Kästchen oder Ist-Feld. Der Stand ist ein beim Erstellen gewähltes Datum, gespeichert wird nur die Liste. Kisten und Inhalt kommen aus den Kisten-Stammdaten.</p>
-  <div class="baum">
-    <div><b>LKW</b><span>listet nur Wagen: Name, Platz im LKW, Kistenzahl</span></div>
-    <div><b>Wagen</b><span>listet nur Kisten: Menge × Kistenname</span></div>
-    <div><b>Kiste</b><span>listet nur den Inhalt: Menge, Einheit, Artikel</span></div>
-  </div>
-
-  <h2>LKW-Zettel</h2>
-  <p class="s">Ein Wagen kann mehrere Stellplätze belegen und blockiert sie dann für andere. Im Grundriss ist das ein größeres Feld; die Nummer entspricht der Liste.</p>
-  <div class="konfig">
-    <h3>Ladefläche einrichten (je Fahrzeugtyp)</h3>
-    <div class="zl">
-      <label>Spalten (links nach rechts)<select id="k-spalten"></select></label>
-      <label>Zeilen (vorn nach hinten)<select id="k-zeilen"></select></label>
-    </div>
-    <table class="wt"><thead><tr><th>Wagen</th><th>Zeile</th><th>Spalte</th><th>Länge</th><th>Breite</th><th>Platz im LKW</th></tr></thead><tbody id="k-wagen"></tbody></table>
-    <div class="warnung" id="k-warnung" role="status"></div>
-    <p class="s" style="margin:8px 0 0">Länge und Breite sind die Zahl der belegten Plätze. Überschneidet sich ein Wagen mit einem anderen oder passt er nicht mehr aufs Raster, steht hier eine Warnung; gespeichert wird dann nicht.</p>
-  </div>
-  <div class="reihe">
-  <div class="blatt">
-    <div class="kopf">
-      <div><div class="pfad">72 GW BT02</div><div class="titel">GW BT02</div><div class="unter">Funkrufname 72 GW BT02, Kennzeichen BI-JU 7202</div></div>
-      <div class="stand"><small>Stand</small><b>01.12.2026</b></div>
-    </div>
-    <div class="koerper">
-      <div class="plan">
-        <div class="lkw"><div class="fahrerhaus">Fahrerhaus</div><div class="flaeche" id="fl-lkw"></div></div>
-        <div class="achse">Ladefläche von oben, vorn oben<br />Ein Stellplatz entspricht einer Europalette</div>
-      </div>
-      <ul class="pos gross" id="wagenliste"></ul>
-    </div>
-    <div class="fussband"><b>Wagenliste</b><span id="lkw-summe"></span></div>
-  </div></div>
-
-  <h2>Wagen-Zettel</h2>
-  <p class="s">Der Wagen sagt, wo er im LKW steht (eigene Fläche dunkel gefüllt) und welche Kisten auf ihm stehen. Gleiche Kisten stehen als „3×“ in einer Zeile; gedruckt wird je Kiste ein eigener Kistenzettel.</p>
-  <div class="reihe">
-  <div class="blatt">
-    <div class="kopf">
-      <div><div class="pfad">GW BT02<i>›</i>Wagen 2</div><div class="titel">Küche</div><div class="unter" id="wagen-unter"></div></div>
-      <div class="stand"><small>Stand</small><b>01.12.2026</b></div>
-    </div>
-    <div class="koerper">
-      <ul class="pos gross">
-        <li><span class="m">3×</span><span class="n">Geschirrkiste</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Topfkiste</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Gewürzkiste</span><span class="z"></span></li>
-      </ul>
-      <div class="plan klein">
-        <div class="lkw"><div class="fahrerhaus">Fahrerhaus</div><div class="flaeche" id="fl-wagen"></div></div>
-        <div class="achse">vorn oben</div>
-      </div>
-    </div>
-    <div class="fussband"><b>Kistenliste</b><span>5 Kisten</span></div>
-  </div></div>
-
-  <h2>Kisten-Zettel</h2>
-  <p class="s">Wie das bestehende Kistenschild, neu ist der Pfad oben (in welchem Wagen die Kiste fährt). Ab etwa zwölf Zeilen zwei Spalten, wie in <code>kistenschildSpalten()</code>.</p>
-  <div class="reihe">
-  <div class="blatt">
-    <div class="kopf">
-      <div><div class="pfad">GW BT02<i>›</i>Wagen 2, Küche<i>›</i>Kiste</div><div class="titel">Gewürzkiste</div></div>
-      <div class="stand"><small>Stand</small><b>01.12.2026</b></div>
-    </div>
-    <div class="koerper">
-      <ul class="pos eng">
-        <li><span class="m">3×</span><span class="n">Pfeffer, Dose</span><span class="z"></span></li>
-        <li><span class="m">2 Pck.</span><span class="n">Salz</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Paprika edelsüß</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Curry</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Zimt</span><span class="z"></span></li>
-        <li><span class="m">2×</span><span class="n">Zucker, 1 kg</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Speiseöl</span><span class="z"></span></li>
-      </ul>
-      <ul class="pos eng">
-        <li><span class="m">1×</span><span class="n">Essig</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Senf, Tube</span><span class="z"></span></li>
-        <li><span class="m">2×</span><span class="n">Ketchup, Flasche</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Brühe, Dose</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Mühle, Salz</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Mühle, Pfeffer</span><span class="z"></span></li>
-        <li><span class="m">1×</span><span class="n">Streuer, Zucker</span><span class="z"></span></li>
-      </ul>
-    </div>
-    <div class="fussband"><b>Inhalt</b><span>Heimatlager: Küchenlager, 14 Positionen</span></div>
-  </div></div>
-
-  <h2>Was ich entschieden habe</h2>
-  <div class="anmerk">
-    <div><b>Rahmen aus der Vorlage.</b> Kopfband für Titel und Stand, Fußband mit den Logos. Der Randstreifen aus Runde 2 ist weg, die Zettelart steht stattdessen links im Fußband, wo in der Vorlage „Geräteanhänger NRW 04“ steht.</div>
-    <div><b>Wagen über mehrere Plätze.</b> Jeder Wagen hat Zeile, Spalte, Länge und Breite. Der Platztext wird berechnet („vorn bis Mitte, links“).</div>
-    <div><b>Nicht übernommen.</b> „Material zur Ausgabe an Laien?“ und „Gewicht“ aus der Vorlage; dafür gibt es hier keine Daten. Sag Bescheid, wenn sie auf den Kistenzettel sollen.</div>
-  </div>
-</main>
-
-<script>
-  const WAGEN = [
-    { n: 1, name: 'Zelt und Licht', k: 3, z: 1, s: 2, l: 1, b: 1 },
-    { n: 2, name: 'Küche', k: 5, z: 1, s: 1, l: 1, b: 1 },
-    { n: 3, name: 'Sanitätsmaterial', k: 4, z: 2, s: 2, l: 2, b: 1 }, // belegt zwei Plätze, blockiert den hinteren rechts
-    { n: 4, name: 'Strom und Kabel', k: 3, z: 2, s: 1, l: 1, b: 1 },
-    { n: 5, name: 'Betreuung', k: 2, z: 3, s: 1, l: 1, b: 1 },
-  ];
-  const HIER = 2;
-  const raster = { spalten: 2, zeilen: 3 };
-  const el = (id) => document.getElementById(id);
-  const zahlen = (von, bis) => Array.from({ length: Math.max(0, bis - von + 1) }, (_, i) => von + i);
-
-  const LAENGS = ['vorn', 'Mitte', 'hinten'], SEITE = ['links', 'Mitte', 'rechts'];
-  function bereich(start, ende, anzahl, namen) {
-    if (anzahl === 1) return '';
-    const name = (i) => (i === 0 ? namen[0] : i === anzahl - 1 ? namen[2] : namen[1]);
-    if (start === 0 && ende === anzahl - 1) return null; // ganze Achse
-    return ende > start ? `${name(start)} bis ${name(ende)}` : name(start);
-  }
-  function platzText(w, mitAnzahl = true) {
-    if (!w.z) return null;
-    const a = bereich(w.z - 1, w.z - 2 + w.l, raster.zeilen, LAENGS);
-    const b = bereich(w.s - 1, w.s - 2 + w.b, raster.spalten, SEITE);
-    const teile = [a === null ? 'ganze Länge' : a, b === null ? 'ganze Breite' : b].filter(Boolean);
-    return (teile.join(', ') || 'einziger Platz') + (mitAnzahl && w.l * w.b > 1 ? ` (${w.l * w.b} Plätze)` : '');
-  }
-  function pruefe() {
-    const fehler = [], belegt = new Map();
-    for (const w of WAGEN) {
-      if (!w.z) continue;
-      if (w.z - 1 + w.l > raster.zeilen || w.s - 1 + w.b > raster.spalten) fehler.push(`Wagen ${w.n} passt nicht aufs Raster.`);
-      for (let r = w.z; r < w.z + w.l; r++) for (let c = w.s; c < w.s + w.b; c++) {
-        const key = r + '/' + c, vorher = belegt.get(key);
-        if (vorher && vorher !== w.n) fehler.push(`Wagen ${w.n} und Wagen ${vorher} belegen denselben Platz (Zeile ${r}, Spalte ${c}).`);
-        belegt.set(key, w.n);
+      :root {
+        --dunkel: #000548;
+        --rot: #eb003c;
+        --blau: #4a6fb8;
+        --grau: #c7ccd9;
+        --zeile: #f5f6fa;
+        --text: #333;
+        --text-2: #666;
+        --bg: #e9ebf1;
       }
-    }
-    return [...new Set(fehler)];
-  }
-  function zeichne(id, hier) {
-    const f = el(id);
-    f.style.gridTemplateColumns = `repeat(${raster.spalten}, 1fr)`;
-    f.style.gridTemplateRows = `repeat(${raster.zeilen}, 1fr)`;
-    const frei = [];
-    for (let r = 1; r <= raster.zeilen; r++) for (let c = 1; c <= raster.spalten; c++)
-      if (!WAGEN.some((w) => w.z && r >= w.z && r < w.z + w.l && c >= w.s && c < w.s + w.b)) frei.push(`<div class="platz" style="grid-row:${r};grid-column:${c}"></div>`);
-    const belegt = WAGEN.filter((w) => w.z).map((w) => {
-      const gross = id === 'fl-lkw';
-      return `<div class="platz ${hier === w.n ? 'hier' : 'belegt'}" style="grid-row:${w.z} / span ${w.l};grid-column:${w.s} / span ${w.b}"><b>${w.n}</b>${
-        gross ? `<span>${w.name}</span>` : ''}</div>`;
-    });
-    f.innerHTML = frei.join('') + belegt.join('');
-  }
-  function aktualisiere() {
-    const fehler = pruefe();
-    el('k-warnung').textContent = fehler.join(' ');
-    zeichne('fl-lkw', null); zeichne('fl-wagen', HIER);
-    el('wagenliste').innerHTML = WAGEN.map((w) => `<li><span class="m">${w.n}</span><span class="n">${w.name}</span><span class="z">${w.k} Kisten${w.z ? '' : ', ohne Platz'}</span></li>`).join('');
-    el('lkw-summe').textContent = `${WAGEN.length} Wagen, ${WAGEN.reduce((a, w) => a + w.k, 0)} Kisten`;
-    const h = WAGEN.find((w) => w.n === HIER), pt = platzText(h, false);
-    el('wagen-unter').textContent = `Wagen ${HIER} von ${WAGEN.length}, ${pt ? 'Platz ' + pt : 'ohne Platz im LKW'}`;
-  }
-  function tabelle() {
-    const opt = (liste, wert, leer) => (leer ? `<option value="0" ${!wert ? 'selected' : ''}>ohne Platz</option>` : '') +
-      liste.map((n) => `<option value="${n}" ${n === wert ? 'selected' : ''}>${n}</option>`).join('');
-    el('k-wagen').innerHTML = WAGEN.map((w) => {
-      const platz = !!w.z;
-      return `<tr data-n="${w.n}"><td>${w.n} ${w.name}</td>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font:
+          14px/1.5 Roboto,
+          system-ui,
+          sans-serif;
+        color: #1c1d21;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+        color: var(--dunkel);
+      }
+      h2 {
+        font-size: 16px;
+        margin: 44px 0 4px;
+        color: var(--dunkel);
+      }
+      p.s {
+        margin: 0 0 12px;
+        color: var(--text-2);
+        max-width: 72ch;
+      }
+      .reihe {
+        overflow-x: auto;
+        padding-bottom: 8px;
+      }
+      .baum {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 16px 0 0;
+      }
+      .baum div {
+        background: #fff;
+        border: 1px solid var(--grau);
+        border-radius: 8px;
+        padding: 10px 14px;
+        min-width: 190px;
+        flex: 1;
+      }
+      .baum b {
+        display: block;
+        color: var(--dunkel);
+      }
+      .baum span {
+        color: var(--text-2);
+        font-size: 13px;
+      }
+
+      /* ---------- Konfiguration ---------- */
+      .konfig {
+        background: #fff;
+        border: 1px solid var(--grau);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin: 0 0 16px;
+        max-width: 800px;
+      }
+      .konfig h3 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        color: var(--dunkel);
+      }
+      .konfig .zl {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        margin-bottom: 10px;
+      }
+      .konfig label {
+        display: flex;
+        flex-direction: column;
+        font-size: 12px;
+        color: var(--text-2);
+        gap: 2px;
+      }
+      .konfig select {
+        font: inherit;
+        font-size: 14px;
+        padding: 5px 8px;
+        border: 1px solid #9aa0b4;
+        border-radius: 4px;
+        background: #fff;
+        color: #1c1d21;
+      }
+      table.wt {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      table.wt th {
+        text-align: left;
+        font-size: 12px;
+        color: var(--text-2);
+        font-weight: 500;
+        padding: 2px 6px;
+      }
+      table.wt td {
+        padding: 3px 6px;
+        border-top: 1px solid var(--grau);
+        vertical-align: middle;
+      }
+      table.wt td.t {
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .warnung {
+        margin: 8px 0 0;
+        color: #8a1c1c;
+        background: #fdecea;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+      .warnung:empty {
+        display: none;
+      }
+
+      /* ---------- Zettel ---------- */
+      .blatt {
+        width: 210mm;
+        height: 148mm;
+        background: #fff url('fahrzeug-beladung-rahmen.png') 0 0 / 100% 100% no-repeat;
+        position: relative;
+        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.2);
+        color: var(--text);
+        font-size: 11pt;
+        flex: none;
+        margin-bottom: 18px;
+      }
+      .kopf {
+        position: absolute;
+        left: 9mm;
+        right: 9mm;
+        top: 5.5mm;
+        height: 18.5mm;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .pfad {
+        font-size: 8.5pt;
+        color: var(--text-2);
+        line-height: 1.2;
+      }
+      .pfad i {
+        font-style: normal;
+        color: var(--blau);
+        padding: 0 1mm;
+      }
+      .titel {
+        font-size: 25pt;
+        font-weight: 700;
+        color: var(--dunkel);
+        line-height: 1.05;
+        letter-spacing: -0.01em;
+      }
+      .unter {
+        font-size: 9.5pt;
+        color: var(--text-2);
+        margin-top: 0.6mm;
+      }
+      .stand {
+        text-align: right;
+        line-height: 1.1;
+      }
+      .stand small {
+        display: block;
+        font-size: 8pt;
+        color: var(--text-2);
+      }
+      .stand b {
+        font-size: 16pt;
+        color: var(--rot);
+        font-variant-numeric: tabular-nums;
+      }
+      .koerper {
+        position: absolute;
+        left: 9mm;
+        right: 9mm;
+        top: 29mm;
+        bottom: 29mm;
+        display: flex;
+        gap: 8mm;
+      }
+      /* Fußband links neben den Logos: Zettelart wie „Geräteanhänger NRW 04“ der Vorlage */
+      .fussband {
+        position: absolute;
+        left: 9mm;
+        top: 124mm;
+        width: 92mm;
+        line-height: 1.2;
+      }
+      .fussband b {
+        display: block;
+        font-size: 17pt;
+        color: var(--dunkel);
+        font-weight: 700;
+      }
+      .fussband span {
+        display: block;
+        font-size: 8.5pt;
+        color: var(--text-2);
+        margin-top: 0.8mm;
+      }
+
+      ul.pos {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        flex: 1;
+        min-width: 0;
+        align-self: flex-start;
+      }
+      ul.pos li {
+        display: grid;
+        grid-template-columns: 15mm 1fr auto;
+        align-items: baseline;
+        gap: 2mm;
+        padding: 1.3mm 0;
+        border-bottom: 0.2mm solid var(--grau);
+        font-size: 12pt;
+      }
+      ul.pos li:nth-child(odd) {
+        background: var(--zeile);
+      }
+      ul.pos li .m {
+        text-align: right;
+        font-weight: 700;
+        color: var(--dunkel);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      ul.pos li .n {
+        padding-left: 1mm;
+      }
+      ul.pos li .z {
+        color: var(--text-2);
+        font-size: 9.5pt;
+        padding-right: 1mm;
+        white-space: nowrap;
+      }
+      ul.gross li {
+        font-size: 13.5pt;
+        padding: 2.4mm 0;
+      }
+      ul.gross li .z {
+        font-size: 10pt;
+      }
+      ul.eng li {
+        font-size: 10.5pt;
+        padding: 0.9mm 0;
+      }
+
+      /* Grundriss von oben, Fahrerhaus oben; ein Wagen darf mehrere Plätze belegen */
+      .plan {
+        flex: none;
+        width: 52mm;
+        display: flex;
+        flex-direction: column;
+        gap: 1.2mm;
+      }
+      .plan.klein {
+        width: 34mm;
+      }
+      .lkw {
+        display: grid;
+        grid-template-rows: 8mm 1fr;
+        border: 0.5mm solid var(--dunkel);
+        border-radius: 2mm;
+        height: 70mm;
+        overflow: hidden;
+      }
+      .klein .lkw {
+        height: 52mm;
+        grid-template-rows: 6mm 1fr;
+      }
+      .fahrerhaus {
+        background: var(--grau);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 7.5pt;
+        color: var(--dunkel);
+      }
+      .flaeche {
+        display: grid;
+        gap: 1.2mm;
+        padding: 1.2mm;
+      }
+      .platz {
+        border: 0.3mm dashed #9aa0b4;
+        border-radius: 1mm;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        line-height: 1.1;
+      }
+      .platz.belegt {
+        border: 0.4mm solid var(--dunkel);
+        background: #fff;
+        color: var(--dunkel);
+      }
+      .platz.hier {
+        background: var(--dunkel);
+        color: #fff;
+        border-color: var(--dunkel);
+      }
+      .platz b {
+        font-size: 15pt;
+      }
+      .klein .platz b {
+        font-size: 11pt;
+      }
+      .platz span {
+        font-size: 7pt;
+        padding: 0 1mm;
+      }
+      .klein .platz span {
+        display: none;
+      }
+      .achse {
+        text-align: center;
+        font-size: 7.5pt;
+        color: var(--text-2);
+      }
+
+      .anmerk {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .anmerk div {
+        flex: 1;
+        min-width: 250px;
+        background: #fff;
+        border-radius: 8px;
+        padding: 10px 14px;
+        border: 1px solid var(--grau);
+      }
+      .anmerk b {
+        color: var(--dunkel);
+      }
+      @media print {
+        @page {
+          size: A5 landscape;
+          margin: 0;
+        }
+        body {
+          background: #fff;
+        }
+        main {
+          padding: 0;
+          max-width: none;
+        }
+        h1,
+        h2,
+        p.s,
+        .baum,
+        .anmerk,
+        .konfig {
+          display: none;
+        }
+        .blatt {
+          box-shadow: none;
+          margin: 0;
+          page-break-after: always;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Beladung: drei Zettel, A5 quer</h1>
+      <p class="s">
+        Jede Ebene nennt nur die darunter liegende. Rahmen und Logos wie in der Vorlage
+        „Kistenbezeichnung“. Ohne Farbkodierung, Kästchen oder Ist-Feld. Der Stand ist ein beim
+        Erstellen gewähltes Datum, gespeichert wird nur die Liste. Kisten und Inhalt kommen aus den
+        Kisten-Stammdaten.
+      </p>
+      <div class="baum">
+        <div><b>LKW</b><span>listet nur Wagen: Name, Platz im LKW, Kistenzahl</span></div>
+        <div><b>Wagen</b><span>listet nur Kisten: Menge × Kistenname</span></div>
+        <div><b>Kiste</b><span>listet nur den Inhalt: Menge, Einheit, Artikel</span></div>
+      </div>
+
+      <h2>LKW-Zettel</h2>
+      <p class="s">
+        Ein Wagen kann mehrere Stellplätze belegen und blockiert sie dann für andere. Im Grundriss
+        ist das ein größeres Feld; die Nummer entspricht der Liste.
+      </p>
+      <div class="konfig">
+        <h3>Ladefläche einrichten (je Fahrzeugtyp)</h3>
+        <div class="zl">
+          <label>Spalten (links nach rechts)<select id="k-spalten"></select></label>
+          <label>Zeilen (vorn nach hinten)<select id="k-zeilen"></select></label>
+        </div>
+        <table class="wt">
+          <thead>
+            <tr>
+              <th>Wagen</th>
+              <th>Zeile</th>
+              <th>Spalte</th>
+              <th>Länge</th>
+              <th>Breite</th>
+              <th>Platz im LKW</th>
+            </tr>
+          </thead>
+          <tbody id="k-wagen"></tbody>
+        </table>
+        <div class="warnung" id="k-warnung" role="status"></div>
+        <p class="s" style="margin: 8px 0 0">
+          Länge und Breite sind die Zahl der belegten Plätze. Überschneidet sich ein Wagen mit einem
+          anderen oder passt er nicht mehr aufs Raster, steht hier eine Warnung; gespeichert wird
+          dann nicht.
+        </p>
+      </div>
+      <div class="reihe">
+        <div class="blatt">
+          <div class="kopf">
+            <div>
+              <div class="pfad">72 GW BT02</div>
+              <div class="titel">GW BT02</div>
+              <div class="unter">Funkrufname 72 GW BT02, Kennzeichen BI-JU 7202</div>
+            </div>
+            <div class="stand"><small>Stand</small><b>01.12.2026</b></div>
+          </div>
+          <div class="koerper">
+            <div class="plan">
+              <div class="lkw">
+                <div class="fahrerhaus">Fahrerhaus</div>
+                <div class="flaeche" id="fl-lkw"></div>
+              </div>
+              <div class="achse">
+                Ladefläche von oben, vorn oben<br />Ein Stellplatz entspricht einer Europalette
+              </div>
+            </div>
+            <ul class="pos gross" id="wagenliste"></ul>
+          </div>
+          <div class="fussband"><b>Wagenliste</b><span id="lkw-summe"></span></div>
+        </div>
+      </div>
+
+      <h2>Wagen-Zettel</h2>
+      <p class="s">
+        Der Wagen sagt, wo er im LKW steht (eigene Fläche dunkel gefüllt) und welche Kisten auf ihm
+        stehen. Gleiche Kisten stehen als „3×“ in einer Zeile; gedruckt wird je Kiste ein eigener
+        Kistenzettel.
+      </p>
+      <div class="reihe">
+        <div class="blatt">
+          <div class="kopf">
+            <div>
+              <div class="pfad">GW BT02<i>›</i>Wagen 2</div>
+              <div class="titel">Küche</div>
+              <div class="unter" id="wagen-unter"></div>
+            </div>
+            <div class="stand"><small>Stand</small><b>01.12.2026</b></div>
+          </div>
+          <div class="koerper">
+            <ul class="pos gross">
+              <li>
+                <span class="m">3×</span><span class="n">Geschirrkiste</span><span class="z"></span>
+              </li>
+              <li>
+                <span class="m">1×</span><span class="n">Topfkiste</span><span class="z"></span>
+              </li>
+              <li>
+                <span class="m">1×</span><span class="n">Gewürzkiste</span><span class="z"></span>
+              </li>
+            </ul>
+            <div class="plan klein">
+              <div class="lkw">
+                <div class="fahrerhaus">Fahrerhaus</div>
+                <div class="flaeche" id="fl-wagen"></div>
+              </div>
+              <div class="achse">vorn oben</div>
+            </div>
+          </div>
+          <div class="fussband"><b>Kistenliste</b><span>5 Kisten</span></div>
+        </div>
+      </div>
+
+      <h2>Kisten-Zettel</h2>
+      <p class="s">
+        Wie das bestehende Kistenschild, neu ist der Pfad oben (in welchem Wagen die Kiste fährt).
+        Ab etwa zwölf Zeilen zwei Spalten, wie in <code>kistenschildSpalten()</code>.
+      </p>
+      <div class="reihe">
+        <div class="blatt">
+          <div class="kopf">
+            <div>
+              <div class="pfad">GW BT02<i>›</i>Wagen 2, Küche<i>›</i>Kiste</div>
+              <div class="titel">Gewürzkiste</div>
+            </div>
+            <div class="stand"><small>Stand</small><b>01.12.2026</b></div>
+          </div>
+          <div class="koerper">
+            <ul class="pos eng">
+              <li>
+                <span class="m">3×</span><span class="n">Pfeffer, Dose</span><span class="z"></span>
+              </li>
+              <li>
+                <span class="m">2 Pck.</span><span class="n">Salz</span><span class="z"></span>
+              </li>
+              <li>
+                <span class="m">1×</span><span class="n">Paprika edelsüß</span
+                ><span class="z"></span>
+              </li>
+              <li><span class="m">1×</span><span class="n">Curry</span><span class="z"></span></li>
+              <li><span class="m">1×</span><span class="n">Zimt</span><span class="z"></span></li>
+              <li>
+                <span class="m">2×</span><span class="n">Zucker, 1 kg</span><span class="z"></span>
+              </li>
+              <li>
+                <span class="m">1×</span><span class="n">Speiseöl</span><span class="z"></span>
+              </li>
+            </ul>
+            <ul class="pos eng">
+              <li><span class="m">1×</span><span class="n">Essig</span><span class="z"></span></li>
+              <li>
+                <span class="m">1×</span><span class="n">Senf, Tube</span><span class="z"></span>
+              </li>
+              <li>
+                <span class="m">2×</span><span class="n">Ketchup, Flasche</span
+                ><span class="z"></span>
+              </li>
+              <li>
+                <span class="m">1×</span><span class="n">Brühe, Dose</span><span class="z"></span>
+              </li>
+              <li>
+                <span class="m">1×</span><span class="n">Mühle, Salz</span><span class="z"></span>
+              </li>
+              <li>
+                <span class="m">1×</span><span class="n">Mühle, Pfeffer</span
+                ><span class="z"></span>
+              </li>
+              <li>
+                <span class="m">1×</span><span class="n">Streuer, Zucker</span
+                ><span class="z"></span>
+              </li>
+            </ul>
+          </div>
+          <div class="fussband">
+            <b>Inhalt</b><span>Heimatlager: Küchenlager, 14 Positionen</span>
+          </div>
+        </div>
+      </div>
+
+      <h2>Was ich entschieden habe</h2>
+      <div class="anmerk">
+        <div>
+          <b>Rahmen aus der Vorlage.</b> Kopfband für Titel und Stand, Fußband mit den Logos. Der
+          Randstreifen aus Runde 2 ist weg, die Zettelart steht stattdessen links im Fußband, wo in
+          der Vorlage „Geräteanhänger NRW 04“ steht.
+        </div>
+        <div>
+          <b>Wagen über mehrere Plätze.</b> Jeder Wagen hat Zeile, Spalte, Länge und Breite. Der
+          Platztext wird berechnet („vorn bis Mitte, links“).
+        </div>
+        <div>
+          <b>Nicht übernommen.</b> „Material zur Ausgabe an Laien?“ und „Gewicht“ aus der Vorlage;
+          dafür gibt es hier keine Daten. Sag Bescheid, wenn sie auf den Kistenzettel sollen.
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const WAGEN = [
+        { n: 1, name: 'Zelt und Licht', k: 3, z: 1, s: 2, l: 1, b: 1 },
+        { n: 2, name: 'Küche', k: 5, z: 1, s: 1, l: 1, b: 1 },
+        { n: 3, name: 'Sanitätsmaterial', k: 4, z: 2, s: 2, l: 2, b: 1 }, // belegt zwei Plätze, blockiert den hinteren rechts
+        { n: 4, name: 'Strom und Kabel', k: 3, z: 2, s: 1, l: 1, b: 1 },
+        { n: 5, name: 'Betreuung', k: 2, z: 3, s: 1, l: 1, b: 1 },
+      ];
+      const HIER = 2;
+      const raster = { spalten: 2, zeilen: 3 };
+      const el = (id) => document.getElementById(id);
+      const zahlen = (von, bis) =>
+        Array.from({ length: Math.max(0, bis - von + 1) }, (_, i) => von + i);
+
+      const LAENGS = ['vorn', 'Mitte', 'hinten'],
+        SEITE = ['links', 'Mitte', 'rechts'];
+      function bereich(start, ende, anzahl, namen) {
+        if (anzahl === 1) return '';
+        const name = (i) => (i === 0 ? namen[0] : i === anzahl - 1 ? namen[2] : namen[1]);
+        if (start === 0 && ende === anzahl - 1) return null; // ganze Achse
+        return ende > start ? `${name(start)} bis ${name(ende)}` : name(start);
+      }
+      function platzText(w, mitAnzahl = true) {
+        if (!w.z) return null;
+        const a = bereich(w.z - 1, w.z - 2 + w.l, raster.zeilen, LAENGS);
+        const b = bereich(w.s - 1, w.s - 2 + w.b, raster.spalten, SEITE);
+        const teile = [a === null ? 'ganze Länge' : a, b === null ? 'ganze Breite' : b].filter(
+          Boolean,
+        );
+        return (
+          (teile.join(', ') || 'einziger Platz') +
+          (mitAnzahl && w.l * w.b > 1 ? ` (${w.l * w.b} Plätze)` : '')
+        );
+      }
+      function pruefe() {
+        const fehler = [],
+          belegt = new Map();
+        for (const w of WAGEN) {
+          if (!w.z) continue;
+          if (w.z - 1 + w.l > raster.zeilen || w.s - 1 + w.b > raster.spalten)
+            fehler.push(`Wagen ${w.n} passt nicht aufs Raster.`);
+          for (let r = w.z; r < w.z + w.l; r++)
+            for (let c = w.s; c < w.s + w.b; c++) {
+              const key = r + '/' + c,
+                vorher = belegt.get(key);
+              if (vorher && vorher !== w.n)
+                fehler.push(
+                  `Wagen ${w.n} und Wagen ${vorher} belegen denselben Platz (Zeile ${r}, Spalte ${c}).`,
+                );
+              belegt.set(key, w.n);
+            }
+        }
+        return [...new Set(fehler)];
+      }
+      function zeichne(id, hier) {
+        const f = el(id);
+        f.style.gridTemplateColumns = `repeat(${raster.spalten}, 1fr)`;
+        f.style.gridTemplateRows = `repeat(${raster.zeilen}, 1fr)`;
+        const frei = [];
+        for (let r = 1; r <= raster.zeilen; r++)
+          for (let c = 1; c <= raster.spalten; c++)
+            if (!WAGEN.some((w) => w.z && r >= w.z && r < w.z + w.l && c >= w.s && c < w.s + w.b))
+              frei.push(`<div class="platz" style="grid-row:${r};grid-column:${c}"></div>`);
+        const belegt = WAGEN.filter((w) => w.z).map((w) => {
+          const gross = id === 'fl-lkw';
+          return `<div class="platz ${hier === w.n ? 'hier' : 'belegt'}" style="grid-row:${w.z} / span ${w.l};grid-column:${w.s} / span ${w.b}"><b>${w.n}</b>${
+            gross ? `<span>${w.name}</span>` : ''
+          }</div>`;
+        });
+        f.innerHTML = frei.join('') + belegt.join('');
+      }
+      function aktualisiere() {
+        const fehler = pruefe();
+        el('k-warnung').textContent = fehler.join(' ');
+        zeichne('fl-lkw', null);
+        zeichne('fl-wagen', HIER);
+        el('wagenliste').innerHTML = WAGEN.map(
+          (w) =>
+            `<li><span class="m">${w.n}</span><span class="n">${w.name}</span><span class="z">${w.k} Kisten${w.z ? '' : ', ohne Platz'}</span></li>`,
+        ).join('');
+        el('lkw-summe').textContent =
+          `${WAGEN.length} Wagen, ${WAGEN.reduce((a, w) => a + w.k, 0)} Kisten`;
+        const h = WAGEN.find((w) => w.n === HIER),
+          pt = platzText(h, false);
+        el('wagen-unter').textContent =
+          `Wagen ${HIER} von ${WAGEN.length}, ${pt ? 'Platz ' + pt : 'ohne Platz im LKW'}`;
+      }
+      function tabelle() {
+        const opt = (liste, wert, leer) =>
+          (leer ? `<option value="0" ${!wert ? 'selected' : ''}>ohne Platz</option>` : '') +
+          liste
+            .map((n) => `<option value="${n}" ${n === wert ? 'selected' : ''}>${n}</option>`)
+            .join('');
+        el('k-wagen').innerHTML = WAGEN.map((w) => {
+          const platz = !!w.z;
+          return `<tr data-n="${w.n}"><td>${w.n} ${w.name}</td>
         <td><select data-f="z">${opt(zahlen(1, raster.zeilen), w.z, true)}</select></td>
         <td><select data-f="s" ${platz ? '' : 'disabled'}>${opt(zahlen(1, raster.spalten), w.s)}</select></td>
         <td><select data-f="l" ${platz ? '' : 'disabled'}>${opt(zahlen(1, raster.zeilen - Math.max(w.z, 1) + 1), w.l)}</select></td>
         <td><select data-f="b" ${platz ? '' : 'disabled'}>${opt(zahlen(1, raster.spalten - w.s + 1), w.b)}</select></td>
         <td class="t" id="t${w.n}"></td></tr>`;
-    }).join('');
-    WAGEN.forEach((w) => (el('t' + w.n).textContent = platzText(w) ?? 'ohne Platz'));
-  }
-  function klemme() {
-    for (const w of WAGEN) {
-      if (!w.z) continue;
-      w.z = Math.min(w.z, raster.zeilen); w.s = Math.min(w.s, raster.spalten);
-      w.l = Math.min(w.l, raster.zeilen - w.z + 1); w.b = Math.min(w.b, raster.spalten - w.s + 1);
-    }
-  }
-  function alles() { klemme(); tabelle(); aktualisiere(); }
-  el('k-spalten').innerHTML = zahlen(1, 3).map((n) => `<option ${n === raster.spalten ? 'selected' : ''}>${n}</option>`).join('');
-  el('k-zeilen').innerHTML = zahlen(1, 5).map((n) => `<option ${n === raster.zeilen ? 'selected' : ''}>${n}</option>`).join('');
-  el('k-spalten').onchange = () => { raster.spalten = +el('k-spalten').value; alles(); };
-  el('k-zeilen').onchange = () => { raster.zeilen = +el('k-zeilen').value; alles(); };
-  el('k-wagen').onchange = (e) => {
-    const w = WAGEN.find((x) => x.n === +e.target.closest('tr').dataset.n), f = e.target.dataset.f, v = +e.target.value;
-    if (f === 'z' && v === 0) { w.z = 0; } else if (f === 'z' && !w.z) { w.z = v; w.s = 1; w.l = 1; w.b = 1; } else w[f] = v;
-    alles();
-  };
-  alles();
-</script>
-</body>
+        }).join('');
+        WAGEN.forEach((w) => (el('t' + w.n).textContent = platzText(w) ?? 'ohne Platz'));
+      }
+      function klemme() {
+        for (const w of WAGEN) {
+          if (!w.z) continue;
+          w.z = Math.min(w.z, raster.zeilen);
+          w.s = Math.min(w.s, raster.spalten);
+          w.l = Math.min(w.l, raster.zeilen - w.z + 1);
+          w.b = Math.min(w.b, raster.spalten - w.s + 1);
+        }
+      }
+      function alles() {
+        klemme();
+        tabelle();
+        aktualisiere();
+      }
+      el('k-spalten').innerHTML = zahlen(1, 3)
+        .map((n) => `<option ${n === raster.spalten ? 'selected' : ''}>${n}</option>`)
+        .join('');
+      el('k-zeilen').innerHTML = zahlen(1, 5)
+        .map((n) => `<option ${n === raster.zeilen ? 'selected' : ''}>${n}</option>`)
+        .join('');
+      el('k-spalten').onchange = () => {
+        raster.spalten = +el('k-spalten').value;
+        alles();
+      };
+      el('k-zeilen').onchange = () => {
+        raster.zeilen = +el('k-zeilen').value;
+        alles();
+      };
+      el('k-wagen').onchange = (e) => {
+        const w = WAGEN.find((x) => x.n === +e.target.closest('tr').dataset.n),
+          f = e.target.dataset.f,
+          v = +e.target.value;
+        if (f === 'z' && v === 0) {
+          w.z = 0;
+        } else if (f === 'z' && !w.z) {
+          w.z = v;
+          w.s = 1;
+          w.l = 1;
+          w.b = 1;
+        } else w[f] = v;
+        alles();
+      };
+      alles();
+    </script>
+  </body>
 </html>

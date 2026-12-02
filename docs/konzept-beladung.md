@@ -1,6 +1,6 @@
 # Konzept: Fahrzeug-Beladung und Beladungszettel
 
-Status: **Entwurf, vom Betreiber bestätigt, noch nichts umgesetzt.** Grundlage sind das Gespräch mit dem Betreiber, die Vorlage
+Status: **Umgesetzt (Stufen 1 bis 3, siehe `docs/arbeitsstand.md`).** Grundlage sind das Gespräch mit dem Betreiber, die Vorlage
 „Kistenbezeichnung“ (Word, A5 quer) und das Mockup `docs/entwuerfe/fahrzeug-beladung-zettel.html`
 (abgestimmt; `docs/entwuerfe/fahrzeug-beladung.html` ist die verworfene erste Runde). Das Modul ergänzt
 die Packeinheiten (`docs/konzept-packeinheiten.md`), ersetzt sie nicht.
@@ -179,8 +179,8 @@ Fahrzeugmodul importiert das Beladungsmodul **nicht** statisch, sondern verweist
 pdfmake wie die übrigen Zettel (`ladePdfBibliothek()`, `PDF_FARBEN`). Neue Datei
 `beladung/services/beladung-pdf-definition.ts` und `BeladungDruckDienst`; wiederverwendet werden
 `SCHILD_RAHMEN` (Kopfband, Fußband, Logos aus der Vorlage „Kistenbezeichnung“), die Maße aus `SCHILD`,
-`kistenschildSpalten()`, `schildZeile()`, `kuerze()` und `KEIN_SOLL_INHALT`. A5 quer, ein Zettel je Seite,
-Roboto.
+`kistenschildSpalten()`, `schildZeile()`, `kuerze()` und `KEIN_SOLL_INHALT`. A5 quer, je A4-Hochformatblatt zwei Zettel
+mit Schnittlinie (wie die Kistenschilder), Roboto.
 
 | Zettel | Kopfband                                                      | Inhalt                                                                                               | Fußband links                     |
 | ------ | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------- |

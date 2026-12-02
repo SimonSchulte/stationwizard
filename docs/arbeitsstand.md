@@ -3942,3 +3942,33 @@ Ausgenommen: die öffentlichen Erfassungsseiten (`oeffentlich/`) behalten die Sy
 vorgegeben ist; die älteren PDFs (Aufbau, Fahrzeugbogen) nutzen weiter die pdfmake-Standardschrift; die Unterschriftsschriften bleiben.
 Geprüft: Build, Specs, Chromium (Schrift geladen, Kalender-Jahresraster auf Desktop und Mobil). **Nicht geprüft:** alle übrigen Seiten einzeln
 auf Umbrüche (Maven Pro ist etwas breiter als Roboto).
+
+## Beladung (Fahrzeug-Zettel)
+
+Konzept `docs/konzept-beladung.md`, Mockup `docs/entwuerfe/fahrzeug-beladung-zettel.html`. Alle drei Stufen sind
+umgesetzt, aber **nicht deployt**; die Migration `0032_beladung.sql` ist noch nicht eingespielt
+(`docs/einrichtung.md`, Punkt 5a) und muss vor dem Worker-Deployment laufen.
+
+- **Worker (Stufe 1):** Tabellen `beladungen` und `beladung_fahrzeuge`, Endpunkte
+  `/api/einsatzplanung/beladungen` (GET/POST) und `…/<UUID>` (GET/PUT/DELETE), strenge Prüfung (Raster,
+  Platz im Raster, keine Überschneidung, Kisten je Wagen einmal, Grenzen), Titel und Fahrzeug eindeutig,
+  Zuordnung in einer `db.batch()` an die Version gebunden, Löschschutz der Kiste. Tests gegen echtes SQLite und die
+  echten Migrationen (`worker/tests/einsatzplanung-beladung.spec.ts`, 29 Tests, darunter 412 ohne Nebenwirkung auf die
+  Zuordnung, Primärschlüsselkollision aus einem Rennen und Löschschutz).
+- **Frontend (Stufe 2):** Modul `src/app/beladung/` mit Modell, Prüfung (Spiegel des Workers), Platzberechnung,
+  Bearbeiten, Store mit Entwurf/Rückgängig/Konflikt, Speicher-Adapter mit Abruf-Puffer, Liste, Editor,
+  Fahrzeug-Seite und Menüeintrag unter Fahrzeuge; im Fahrzeug-Detail der Knopf „Beladung“ (Route, kein Import).
+- **Druck (Stufe 3):** drei A5-Querzettel im Rahmen der Vorlage „Kistenbezeichnung“, zwei je A4-Blatt, Dialog
+  „Zettel erstellen“ (Stand, Fahrzeug, Zettelarten, Wagen). Das Layout wurde mit der echten pdfmake-Bibliothek erzeugt
+  und als PDF-Raster angesehen (LKW-, Wagen-, Kisten-Zettel).
+- **Geprüft:** `npm run worker:check`, `npm run worker:test` (1077 Tests), `ng test` (2022 bestanden), `ng build`,
+  `prettier --check`. Browser (Chromium, Desktop und 390 px) gegen eine **nachgebildete** API (Liste, Editor mit Wagen,
+  Platz über mehrere Stellplätze, Überschneidung sperrt „Speichern“, Speichern mit Anlage und anschließender Route,
+  Zettel-Dialog, Fahrzeug-Seite, Verlassen-Schutz). Nicht geprüft: echter Worker mit D1, Direktdruck im Browser,
+  `npm run test:spa`, `npm run deploy:dry-run`.
+- **Bekannte Grenzen:** Der Editor ist eine Desktop-Bedienung (Raster und Plätze); „Zettel erstellen“ funktioniert
+  überall. Eine tote Fahrzeugzuordnung nach dem Löschen eines Fahrzeugs bleibt liegen und wird ignoriert. Die Zettel
+  lesen Kisten live aus den Stammdaten (Entscheidung des Betreibers).
+- **Vorher bestehend, nicht Teil dieser Arbeit:** Zwei Tests in
+  `hiorg-veranstaltungen-quelle.service.spec.ts` schlagen seit Dezember 2026 fehl, weil sie ein festes Fenster
+  (`monat=2026-05`) gegen das Datum von heute erwarten.
