@@ -71,7 +71,7 @@
   .platz.belegt { border: .4mm solid var(--dunkel); background: #fff; color: var(--dunkel); }
   .platz.hier { background: var(--dunkel); color: #fff; border-color: var(--dunkel); }
   .platz b { font-size: 15pt; } .klein .platz b { font-size: 11pt; }
-  .platz span { font-size: 7pt; padding: 0 1mm; } .platz em { font-style: normal; font-size: 6.5pt; opacity: .75; } .klein .platz span, .klein .platz em { display: none; }
+  .platz span { font-size: 7pt; padding: 0 1mm; } .klein .platz span { display: none; }
   .achse { text-align: center; font-size: 7.5pt; color: var(--text-2); }
 
   .anmerk { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
@@ -200,12 +200,12 @@
     if (start === 0 && ende === anzahl - 1) return null; // ganze Achse
     return ende > start ? `${name(start)} bis ${name(ende)}` : name(start);
   }
-  function platzText(w) {
+  function platzText(w, mitAnzahl = true) {
     if (!w.z) return null;
     const a = bereich(w.z - 1, w.z - 2 + w.l, raster.zeilen, LAENGS);
     const b = bereich(w.s - 1, w.s - 2 + w.b, raster.spalten, SEITE);
     const teile = [a === null ? 'ganze Länge' : a, b === null ? 'ganze Breite' : b].filter(Boolean);
-    return (teile.join(', ') || 'einziger Platz') + (w.l * w.b > 1 ? ` (${w.l * w.b} Plätze)` : '');
+    return (teile.join(', ') || 'einziger Platz') + (mitAnzahl && w.l * w.b > 1 ? ` (${w.l * w.b} Plätze)` : '');
   }
   function pruefe() {
     const fehler = [], belegt = new Map();
@@ -230,7 +230,7 @@
     const belegt = WAGEN.filter((w) => w.z).map((w) => {
       const gross = id === 'fl-lkw';
       return `<div class="platz ${hier === w.n ? 'hier' : 'belegt'}" style="grid-row:${w.z} / span ${w.l};grid-column:${w.s} / span ${w.b}"><b>${w.n}</b>${
-        gross ? `<span>${w.name}</span>${w.l * w.b > 1 ? `<em>${w.l * w.b} Plätze</em>` : ''}` : ''}</div>`;
+        gross ? `<span>${w.name}</span>` : ''}</div>`;
     });
     f.innerHTML = frei.join('') + belegt.join('');
   }
@@ -240,7 +240,7 @@
     zeichne('fl-lkw', null); zeichne('fl-wagen', HIER);
     el('wagenliste').innerHTML = WAGEN.map((w) => `<li><span class="m">${w.n}</span><span class="n">${w.name}</span><span class="z">${w.k} Kisten${w.z ? '' : ', ohne Platz'}</span></li>`).join('');
     el('lkw-summe').textContent = `${WAGEN.length} Wagen, ${WAGEN.reduce((a, w) => a + w.k, 0)} Kisten`;
-    const h = WAGEN.find((w) => w.n === HIER), pt = platzText(h);
+    const h = WAGEN.find((w) => w.n === HIER), pt = platzText(h, false);
     el('wagen-unter').textContent = `Wagen ${HIER} von ${WAGEN.length}, ${pt ? 'Platz ' + pt : 'ohne Platz im LKW'}`;
   }
   function tabelle() {
