@@ -57,24 +57,22 @@
   ul.pos li .z { color: var(--text-2); font-size: 9.5pt; padding-right: 1mm; }
   ul.gross li { font-size: 13.5pt; padding: 2.6mm 0; }
   ul.gross li .z { font-size: 10pt; white-space: nowrap; }
-  .plan:not(.klein) .lkw { height: 62mm; }
-  .plan.klein .lkw { height: 40mm; }
-  ul.eng li { font-size: 10.5pt; padding: .9mm 0; }
+    ul.eng li { font-size: 10.5pt; padding: .9mm 0; }
 
-  /* Grundriss der Ladefläche von oben, vorn links (Fahrerhaus), Heck rechts */
-  .plan { flex: none; width: 82mm; display: flex; flex-direction: column; gap: 1.5mm; }
-  .plan.klein { width: 52mm; }
-  .lkw { display: grid; grid-template-columns: 13mm 1fr; border: .5mm solid var(--dunkel); border-radius: 2mm; height: 46mm; overflow: hidden; }
-  .klein .lkw { height: 30mm; grid-template-columns: 9mm 1fr; }
+  /* Grundriss der Ladefläche von oben, vorn oben (Fahrerhaus), Heck unten */
+  .plan { flex: none; width: 52mm; display: flex; flex-direction: column; gap: 1.5mm; }
+  .plan.klein { width: 34mm; }
+  .lkw { display: grid; grid-template-rows: 8mm 1fr; border: .5mm solid var(--dunkel); border-radius: 2mm; height: 66mm; overflow: hidden; }
+  .klein .lkw { height: 52mm; grid-template-rows: 6mm 1fr; }
   .fahrerhaus { background: var(--grau); display: flex; align-items: center; justify-content: center; font-size: 7.5pt; color: var(--dunkel);
-    writing-mode: vertical-rl; transform: rotate(180deg); }
+    }
   .flaeche { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 1.2mm; padding: 1.2mm; }
   .platz { border: .3mm dashed #9aa0b4; border-radius: 1mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.1; }
   .platz.belegt { border: .4mm solid var(--dunkel); background: #fff; color: var(--dunkel); }
   .platz.hier { background: var(--dunkel); color: #fff; border-color: var(--dunkel); }
   .platz b { font-size: 15pt; } .klein .platz b { font-size: 11pt; }
   .platz span { font-size: 7pt; padding: 0 1mm; } .klein .platz span { display: none; }
-  .achse { display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--text-2); }
+  .achse { display: flex; justify-content: center; font-size: 7.5pt; color: var(--text-2); }
 
   .konfig { background: #fff; border: 1px solid var(--grau); border-radius: 10px; padding: 14px 16px; margin: 0 0 16px; max-width: 760px; }
   .konfig h3 { margin: 0 0 8px; font-size: 14px; color: var(--dunkel); }
@@ -108,10 +106,10 @@
   <div class="konfig">
     <h3>Ladefläche einrichten (je Fahrzeugtyp)</h3>
     <div class="zl">
-      <label>Spalten (vorn nach hinten)<select id="k-spalten"></select></label>
-      <label>Zeilen (rechts nach links)<select id="k-zeilen"></select></label>
+      <label>Spalten (links nach rechts)<select id="k-spalten"></select></label>
+      <label>Zeilen (vorn nach hinten)<select id="k-zeilen"></select></label>
     </div>
-    <div class="kopfzeile"><span>vorn (Fahrerhaus)</span><span>hinten (Heck)</span></div>
+    <div class="kopfzeile"><span>oben: vorn (Fahrerhaus), unten: hinten (Heck)</span></div>
     <div class="raster" id="k-raster"></div>
     <p class="s" style="margin:8px 0 0">Jeder Platz bekommt einen Wagen oder bleibt frei. Der Grundriss auf beiden Zetteln und der Platztext („vorn links“) werden daraus berechnet.</p>
   </div>
@@ -128,7 +126,7 @@
         <div class="plan">
           <div class="lkw"><div class="fahrerhaus">Fahrerhaus</div>
             <div class="flaeche" id="fl-lkw"></div></div>
-          <div class="achse"><span>vorn</span><span>Ladefläche von oben</span><span>Heck</span></div>
+          <div class="achse"><span>Ladefläche von oben, vorn oben</span></div>
         </div>
         <ul class="pos gross" id="wagenliste"></ul>
       </div>
@@ -157,7 +155,7 @@
         <div class="plan klein">
           <div class="lkw"><div class="fahrerhaus">Fahrerhaus</div>
             <div class="flaeche" id="fl-wagen"></div></div>
-          <div class="achse"><span>vorn</span><span>Heck</span></div>
+          <div class="achse"><span>vorn oben</span></div>
         </div>
       </div>
       <div class="fuss"><span>Beladung GW BT02</span><span>5 Kisten</span></div>
@@ -214,7 +212,7 @@
     { n: 4, name: 'Strom und Kabel', k: 3 }, { n: 5, name: 'Betreuung', k: 2 },
   ];
   const HIER = 2; // der Wagenzettel zeigt Wagen 2
-  const z = { spalten: 3, zeilen: 2, plaetze: [1, 3, 5, 2, 4, null] }; // zeilenweise, oben = rechts
+  const z = { spalten: 2, zeilen: 3, plaetze: [2, 1, 4, 3, null, 5] }; // zeilenweise, oben = vorn, links = links
 
   const el = (id) => document.getElementById(id);
   const zahlen = (bis) => Array.from({ length: bis }, (_, i) => i + 1);
@@ -231,8 +229,8 @@
     const i = z.plaetze.indexOf(nr);
     if (i < 0) return null;
     const r = Math.floor(i / z.spalten), c = i % z.spalten;
-    const laengs = z.spalten === 1 ? '' : c === 0 ? 'vorn' : c === z.spalten - 1 ? 'hinten' : 'Mitte';
-    const seite = z.zeilen === 1 ? '' : r === 0 ? 'rechts' : r === z.zeilen - 1 ? 'links' : 'Mitte';
+    const laengs = z.zeilen === 1 ? '' : r === 0 ? 'vorn' : r === z.zeilen - 1 ? 'hinten' : 'Mitte';
+    const seite = z.spalten === 1 ? '' : c === 0 ? 'links' : c === z.spalten - 1 ? 'rechts' : 'Mitte';
     return [laengs, seite].filter(Boolean).join(' ') || 'einziger Platz';
   }
   function zeichne(id, hier) {
@@ -263,7 +261,7 @@
       WAGEN.map((w) => `<option value="${w.n}" ${w.n === nr ? 'selected' : ''}>Wagen ${w.n}: ${w.name}</option>`).join('')}</select>`).join('');
   }
   function init() {
-    for (const [id, max, wert] of [['k-spalten', 5, z.spalten], ['k-zeilen', 3, z.zeilen]]) {
+    for (const [id, max, wert] of [['k-spalten', 3, z.spalten], ['k-zeilen', 5, z.zeilen]]) {
       el(id).innerHTML = zahlen(max).map((n) => `<option ${n === wert ? 'selected' : ''}>${n}</option>`).join('');
     }
     el('k-spalten').onchange = () => { neuesRaster(+el('k-spalten').value, z.zeilen); zeichneAlles(); };
