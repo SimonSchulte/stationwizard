@@ -1,9 +1,19 @@
 :host {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
+  display: block;
 }
 
-mat-form-field {
-  width: 12rem;
+.felder {
+  display: flex;
+  gap: var(--space-md);
+
+  mat-form-field {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.hinweis {
+  margin: var(--space-xs) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
 }

@@ -33,6 +33,11 @@ export const routes: Routes = [
     title: 'Fahrzeuge · HiorgWache',
   },
   {
+    path: 'beladung',
+    loadChildren: () => import('./beladung/beladung.routes').then((m) => m.beladungRouten),
+    title: 'Beladung · HiorgWache',
+  },
+  {
     path: 'vorgaenge',
     loadChildren: () => import('./vorgaenge/vorgaenge.routes').then((m) => m.vorgaengeRouten),
     title: 'Vorgänge · HiorgWache',
