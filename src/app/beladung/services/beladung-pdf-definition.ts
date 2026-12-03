@@ -24,7 +24,8 @@ import { BeladungsZettel, KistenZettel, LkwZettel, WagenZettel } from './beladun
 const RAND = SCHILD.rand;
 const INHALT_OBEN = 86;
 const INHALT_BREITE = SCHILD.breite - 2 * RAND;
-const KOPF_TEXT_BREITE = INHALT_BREITE - 130;
+const STAND_Y = 318;
+const LISTE_OFFSET = 14;
 const FUSS_Y = 349;
 
 type Rand = [number, number, number, number];
@@ -48,30 +49,36 @@ function feld(
   };
 }
 
-/** Titel im Kopfband: Pfad klein darüber, Titel in der Schrift der Kistenschilder (höchstens 26 pt). */
-function kopf(pfad: string, titel: string, stand: string, y0: number, unter = ''): Content[] {
+/** Titel mittig im Kopfband (Vorlage „Kistenbezeichnung“): Pfad klein darüber, Zeile darunter optional. */
+function kopf(pfad: string, titel: string, y0: number, unter = ''): Content[] {
   const schrift = Math.min(26, schildTitelSchrift(titel));
-  const zeilen = Math.max(1, Math.ceil((titel.length * schrift * 0.56) / KOPF_TEXT_BREITE));
+  const zeilen = Math.max(1, Math.ceil((titel.length * schrift * 0.56) / INHALT_BREITE));
   const hoehe = unter ? 30 : 40;
   const abstand = Math.max(0, (hoehe - zeilen * schrift) / 2);
   return [
     feld(
       RAND,
       14,
-      KOPF_TEXT_BREITE,
+      INHALT_BREITE,
       11,
-      { text: pfad ? kuerze(pfad, 90) : ' ', fontSize: 8, color: PDF_FARBEN.sekundaer },
+      {
+        text: pfad ? kuerze(pfad, 110) : ' ',
+        fontSize: 8,
+        alignment: 'center',
+        color: PDF_FARBEN.sekundaer,
+      },
       y0,
     ),
     feld(
       RAND,
       25,
-      KOPF_TEXT_BREITE,
+      INHALT_BREITE,
       hoehe,
       {
         text: titel,
         fontSize: schrift,
         bold: true,
+        alignment: 'center',
         lineHeight: 1,
         color: PDF_FARBEN.dunkelblau,
         margin: [0, abstand, 0, 0] as Rand,
@@ -83,50 +90,60 @@ function kopf(pfad: string, titel: string, stand: string, y0: number, unter = ''
           feld(
             RAND,
             25 + hoehe + 1,
-            KOPF_TEXT_BREITE,
+            INHALT_BREITE,
             11,
-            { text: kuerze(unter, 90), fontSize: 9, color: PDF_FARBEN.sekundaer },
+            {
+              text: kuerze(unter, 110),
+              fontSize: 9,
+              alignment: 'center',
+              color: PDF_FARBEN.sekundaer,
+            },
             y0,
           ),
         ]
       : []),
-    feld(
-      SCHILD.breite - RAND - 120,
-      15,
-      120,
-      null,
-      {
-        stack: [
-          { text: 'Stand', fontSize: 8, color: PDF_FARBEN.sekundaer, alignment: 'right' },
-          {
-            text: formatiereDatum(stand),
-            fontSize: 16,
-            bold: true,
-            color: PDF_FARBEN.rot,
-            alignment: 'right',
-          },
-        ],
-      },
-      y0,
-    ),
   ];
 }
 
-/** Zettelart und Kennzahl im Fußband links neben den Logos (in der Vorlage „Geräteanhänger NRW 04“). */
+/** Stand-Datum rechts unten im Zettelkörper, als einziges rot. */
+function stand(datum: string, y0: number): Content {
+  return feld(
+    SCHILD.breite - RAND - 160,
+    STAND_Y,
+    160,
+    null,
+    {
+      text: [
+        { text: 'Stand: ', fontSize: 9, color: PDF_FARBEN.sekundaer },
+        { text: formatiereDatum(datum), fontSize: 12, bold: true, color: PDF_FARBEN.rot },
+      ],
+      alignment: 'right',
+    },
+    y0,
+  );
+}
+
+/** Kleine Beschriftung über einer Liste („Inhalt:“). */
+function beschriftung(text: string, x: number, y: number, y0: number): Content {
+  return feld(x, y, 200, null, { text, fontSize: 9, color: PDF_FARBEN.text }, y0);
+}
+
+/** Zettelart und Kennzahl, beide fett, im Fußband links neben den Logos. */
 function fuss(art: string, zusatz: string, y0: number): Content {
   return feld(
     RAND,
-    FUSS_Y - 4,
+    FUSS_Y - 2,
     255,
     null,
     {
       stack: [
-        { text: art, fontSize: 17, bold: true, color: PDF_FARBEN.dunkelblau },
+        { text: art, fontSize: 16, bold: true, lineHeight: 1.05, color: PDF_FARBEN.dunkelblau },
         {
-          text: kuerze(zusatz, 60),
-          fontSize: 8.5,
-          color: PDF_FARBEN.sekundaer,
-          margin: [0, 2, 0, 0] as Rand,
+          text: kuerze(zusatz, 40),
+          fontSize: 12,
+          bold: true,
+          lineHeight: 1.05,
+          color: PDF_FARBEN.dunkelblau,
         },
       ],
     },
@@ -142,9 +159,9 @@ interface Stufe {
 
 /** Schriftstufe einer Liste nach Zahl der Zeilen; was nicht mehr passt, endet als „… und n weitere“. */
 function stufeFuer(zeilen: number): Stufe {
-  if (zeilen <= 8) return { schrift: 13, zeile: 28, kapazitaet: 8 };
-  if (zeilen <= 14) return { schrift: 10.5, zeile: 17, kapazitaet: 14 };
-  return { schrift: 8.5, zeile: 12, kapazitaet: 20 };
+  if (zeilen <= 8) return { schrift: 12, zeile: 20, kapazitaet: 8 };
+  if (zeilen <= 14) return { schrift: 10, zeile: 14, kapazitaet: 14 };
+  return { schrift: 8.5, zeile: 11.5, kapazitaet: 19 };
 }
 
 interface ListenZeile {
@@ -153,7 +170,7 @@ interface ListenZeile {
   zusatz?: string;
 }
 
-/** Liste mit Menge, Name und Zusatz, ohne Kästchen; jede zweite Zeile hinterlegt. */
+/** Schlichte Liste mit Menge, Name und Zusatz, ohne Kästchen, Linien und Hinterlegung. */
 export function liste(
   zeilen: readonly ListenZeile[],
   x: number,
@@ -170,48 +187,35 @@ export function liste(
       { menge: '', name: `… und ${rest} weitere` },
     ];
   }
-  const hinterlegt = (i: number) =>
-    i % 2 === 0 ? PDF_FARBEN.alternierendeZeile : PDF_FARBEN.weiss;
-  const abstand = Math.max(1, (stufe.zeile - stufe.schrift * 1.2) / 2);
+  const abstand = Math.max(0, (stufe.zeile - stufe.schrift * 1.2) / 2);
   return {
     table: {
-      widths: [44, breite - 44 - 64, 64],
-      body: sichtbar.map((z, i): TableCell[] => [
+      widths: [40, breite - 40 - 64, 64],
+      body: sichtbar.map((z): TableCell[] => [
         {
           text: z.menge,
           bold: true,
-          alignment: 'right',
+          alignment: 'left',
           fontSize: stufe.schrift,
           color: PDF_FARBEN.dunkelblau,
-          fillColor: hinterlegt(i),
           margin: [0, abstand, 4, abstand] as Rand,
         },
         {
           text: kuerze(z.name, 70),
           fontSize: stufe.schrift,
           color: PDF_FARBEN.text,
-          fillColor: hinterlegt(i),
-          margin: [4, abstand, 0, abstand] as Rand,
+          margin: [0, abstand, 0, abstand] as Rand,
         },
         {
           text: z.zusatz ?? '',
           fontSize: Math.max(8, stufe.schrift - 3),
           color: PDF_FARBEN.sekundaer,
-          fillColor: hinterlegt(i),
-          margin: [0, abstand + 1, 4, abstand] as Rand,
+          margin: [0, abstand + 1, 0, abstand] as Rand,
           noWrap: true,
         },
       ]),
     },
-    layout: {
-      hLineWidth: () => 0.4,
-      vLineWidth: () => 0,
-      hLineColor: () => PDF_FARBEN.hellgrau,
-      paddingLeft: () => 0,
-      paddingRight: () => 0,
-      paddingTop: () => 0,
-      paddingBottom: () => 0,
-    },
+    layout: keinRand(),
     absolutePosition: { x, y: y0 + y },
     width: breite,
   } as Content;
@@ -346,7 +350,7 @@ function lkwZettel(z: LkwZettel, y0: number): Content[] {
   const planB = 150;
   const planH = 206;
   return [
-    ...kopf('Beladung', z.titel, z.stand, y0, z.fahrzeug),
+    ...kopf('Beladung', z.titel, y0, z.fahrzeug),
     ...grundriss(z.inhalt, RAND, INHALT_OBEN, planB, planH, y0, null, true),
     hinweisUnterPlan('Ladefläche von oben, vorn oben', RAND, INHALT_OBEN + planH + 3, planB, y0),
     hinweisUnterPlan(
@@ -356,13 +360,15 @@ function lkwZettel(z: LkwZettel, y0: number): Content[] {
       planB,
       y0,
     ),
+    beschriftung('Wagen:', RAND + planB + 22, INHALT_OBEN - 4, y0),
     liste(
       z.wagen.map((w) => ({ menge: String(w.nummer), name: w.name, zusatz: `${w.kisten} Kisten` })),
       RAND + planB + 22,
-      INHALT_OBEN,
+      INHALT_OBEN + LISTE_OFFSET - 4,
       INHALT_BREITE - planB - 22,
       y0,
     ),
+    stand(z.stand, y0),
     fuss('Wagenliste', `${z.wagen.length} Wagen, ${z.kistenGesamt} Kisten`, y0),
   ];
 }
@@ -373,7 +379,8 @@ function wagenZettel(z: WagenZettel, y0: number): Content[] {
   const planX = SCHILD.breite - RAND - planB;
   const unter = `Wagen ${z.nummer} von ${z.anzahlWagen}, ${z.platzText ? `Platz ${z.platzText}` : 'ohne Platz im LKW'}`;
   return [
-    ...kopf(`${z.fahrzeugtyp} › Wagen ${z.nummer}`, z.name, z.stand, y0, unter),
+    ...kopf(`${z.fahrzeugtyp} › Wagen ${z.nummer}`, z.name, y0, unter),
+    beschriftung('Inhalt:', RAND, INHALT_OBEN - 4, y0),
     liste(
       z.kisten.length + z.material.length === 0
         ? [{ menge: '', name: 'Noch keine Kisten oder Material auf diesem Wagen' }]
@@ -382,12 +389,13 @@ function wagenZettel(z: WagenZettel, y0: number): Content[] {
             ...z.material.map((m) => ({ menge: m.menge, name: m.name, zusatz: m.zusatz })),
           ],
       RAND,
-      INHALT_OBEN,
+      INHALT_OBEN + LISTE_OFFSET - 4,
       planX - RAND - 18,
       y0,
     ),
     ...grundriss(z.inhalt, planX, INHALT_OBEN, planB, planH, y0, z.wagenId, false),
     hinweisUnterPlan('vorn oben', planX, INHALT_OBEN + planH + 3, planB, y0),
+    stand(z.stand, y0),
     fuss(
       'Kistenliste',
       [`${z.kistenGesamt} Kisten`, z.material.length > 0 ? `${z.material.length} Material` : '']
@@ -402,7 +410,8 @@ function kistenZettel(z: KistenZettel, y0: number): Content[] {
   const { spalten, schrift } = kistenschildSpalten(z.zeilen);
   const spaltenBreite = INHALT_BREITE / spalten.length;
   return [
-    ...kopf(z.pfad, z.titel, z.stand, y0),
+    ...kopf(z.pfad, z.titel, y0),
+    beschriftung('Inhalt:', RAND, INHALT_OBEN - 4, y0),
     {
       columns: spalten.map((zeilen) => ({
         width: spaltenBreite,
@@ -416,18 +425,24 @@ function kistenZettel(z: KistenZettel, y0: number): Content[] {
         })),
       })),
       columnGap: 0,
-      absolutePosition: { x: RAND + 4, y: y0 + INHALT_OBEN + 4 },
+      absolutePosition: { x: RAND, y: y0 + INHALT_OBEN + LISTE_OFFSET - 4 },
     },
+    feld(
+      RAND,
+      STAND_Y,
+      200,
+      null,
+      { text: 'Gewicht: ________ kg', fontSize: 11, color: PDF_FARBEN.text },
+      y0,
+    ),
+    stand(z.stand, y0),
     fuss(
-      'Inhalt',
-      [
-        z.heimatlager ? `Heimatlager: ${z.heimatlager}` : '',
-        z.ohneInhalt
+      'Kistenzettel',
+      z.heimatlager
+        ? kuerze(z.heimatlager, 30)
+        : z.ohneInhalt
           ? ''
           : `${z.zeilen.length} ${z.zeilen.length === 1 ? 'Position' : 'Positionen'}`,
-      ]
-        .filter((t) => t !== '')
-        .join(', '),
       y0,
     ),
   ];

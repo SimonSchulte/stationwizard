@@ -110,7 +110,7 @@ describe('Beladung-PDF', () => {
       name: `Wagen ${i + 1}`,
     }));
     const inhalt = text(liste(viele, 26, 86, 300, 0));
-    expect(inhalt).toContain('… und 6 weitere');
+    expect(inhalt).toContain('… und 7 weitere');
     expect(inhalt).not.toContain('Wagen 25');
     expect(text(liste(viele.slice(0, 5), 26, 86, 300, 0))).not.toContain('weitere');
   });

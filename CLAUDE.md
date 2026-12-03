@@ -767,7 +767,7 @@ liegende:** LKW-Zettel (nur Wagen, mit Grundriss und Hinweis zur Europalette), W
 Grundriss mit dunkel gefülltem Platz, Platztext ohne Platzzahl) und Kisten-Zettel (nur Inhalt, je physischer Kiste
 einer). A5 quer im Rahmen der Vorlage „Kistenbezeichnung“ (`SCHILD_RAHMEN`, zwei je A4-Hochformatblatt mit
 Schnittlinie wie die Kistenschilder; `beladung-pdf-definition.ts`, `BeladungDruckDienst`, Dialog `ZettelDialog` über
-`BeladungZettelDienst`). Ohne Farbkodierung, ohne Kästchen, ohne Ist-Feld; nur das Stand-Datum ist rot. Der **Stand**
+`BeladungZettelDienst`). Ohne Farbkodierung, ohne Kästchen, ohne Ist-Feld; nur das Stand-Datum (rechts unten) ist rot. Layout nach dem echten Kistenschild: Titel mittig im Kopfband, „Inhalt:“ mit schlichter Liste, Kistenzettel mit Schreiblinie „Gewicht: ___ kg“, Fußband mit fett gesetzter Zettelart in zwei Zeilen neben den Logos, Schrift Roboto. Der **Stand**
 wird beim Erstellen gewählt und aufgedruckt; gespeichert wird nur die Liste, nie ein Zettel, und gedruckt wird nur ein
 gespeicherter Stand. **Einzelnes Material auf dem Wagen** (`wagen[].material`, Pflichtfeld, höchstens 60 Zeilen je
 Wagen): ein Katalogartikel (`art: 'artikel'`, `artikelId`, je Wagen einmal, weitere Mengen zählt `menge`) oder ein freier

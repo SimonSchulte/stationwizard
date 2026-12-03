@@ -262,3 +262,7 @@ Auf Wunsch des Betreibers (02.12.2026):
   LKW-Zettel gezählt werden soll, ist nicht entschieden.
 - **Drag and drop (03.12.2026).** Im Editor lässt sich ein Wagen aus der Wagenliste oder dem Grundriss auf einen freien
   Stellplatz ziehen und in der Liste umsortieren (natives Ziehen, nur Desktop; die Auswahlfelder bleiben).
+
+## Nachtrag: Layout nach dem echten Kistenschild
+
+Die Zettel folgen dem fotografierten Original: Titel mittig im Kopfband (Pfad klein darüber), „Inhalt:“ beziehungsweise „Wagen:“ mit schlichter Liste ohne Hinterlegung und Linien, Stand-Datum rot rechts unten, Kistenzettel mit leerer Zeile „Gewicht: ___ kg“ (kein Gewichtsfeld in den Daten), Fußband mit zweizeilig fetter Zettelart links neben den Logos. Das Element „Material zur Ausgabe an Laien“ entfällt. Schrift ist durchgehend Roboto (Standard des PDF-Erzeugers).
