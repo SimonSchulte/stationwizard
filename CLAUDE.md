@@ -776,19 +776,24 @@ Artikel (`art: 'frei'`, Name, Einheit) mit `menge` und `bemerkung`, dieselben Me
 `beladung-bearbeiten.ts`). Der Worker prüft die Katalogartikel beim Schreiben (400, wenn es sie nicht gibt) und sperrt
 das Löschen eines Artikels, den eine Beladung nennt (`aufbauVerweistAuf()` liest auch `beladungen`); die Zeilen stehen
 auf dem **Wagen-Zettel unter den Kisten** in derselben Liste, der LKW- und der Kisten-Zettel nennen sie nicht.
-**Herkunft im Aufbau:** Ein loser Artikel im Aufbau (Katalogartikel und freier Artikel, nicht die Kiste) kann statt eines
+**Herkunft im Aufbau:** Ein Eintrag im Aufbau (Katalogartikel, freier Artikel und Kiste) kann statt eines
 Lagers `herkunft: { beladungId, wagenId, kisteId | null }` nennen, also den Pfad Fahrzeugtyp › Wagen › Kiste, aus dem er
 geholt wird. Sie schließt `lagerId` (dann `null`) und `platzId` aus; wählt die Person wieder ein Lager, fällt die
 Herkunft weg (`mitHerkunft()` in `aufbau-bearbeiten.ts`). Der Worker prüft Beladung, Wagen und genannte Kiste beim
 Schreiben (`herkuenfteGibtEs()` in `einsatzplanung-aufbau-verweise.ts`, 400) und schützt die Beladung: Löschen einer
-Beladung, Entfernen eines genannten Wagens oder einer genannten Kiste lässt der Worker nicht zu (409
+Beladung, Entfernen eines genannten Wagens oder einer genannten Kiste lässt der Worker nicht zu; bei einer Kiste im Aufbau steht der Pfad auf Schild und Packzettel statt des Heimatlagers (409
 `EINSATZPLANUNG_STAMMDATEN_IN_NUTZUNG`, Suche `"beladungId":"<id>","wagenId":"<id>"` im kompakten JSON). Der Pfad wird nie
 kopiert, sondern beim Anzeigen und Drucken aus den Beladungen und den Kisten-Stammdaten gelesen
 (`beladung/services/beladung-pfad.ts`); auf dem Laufzettel bildet er eine eigene Gruppe **hinter den Lagern des Laufwegs,
 vor „Ohne Heimatlager“**, ein fehlender Pfad heißt „(Herkunft fehlt)“ und die Prüfung meldet `herkunft-entfallen` als
 Fehler (nur, wenn die Beladungen geladen sind). Der Aufbau-Editor lädt dafür die Beladungen (`BeladungStoreService`); das
 Aufbau-Modul liest also die Beladung, die Beladung liest Kisten und Artikel der Einsatzplanung (keine Dateizyklen).
-Rollenvergabe fehlt auch hier – dieselbe Übergangslösung „Rechte vorerst alle, Rollen später“.
+**Drag and drop im Beladungs-Editor** (natives HTML5-Ziehen, nur Desktop, Auswahlfelder bleiben der Weg per Tastatur):
+ein Wagen lässt sich aus der Wagenliste oder aus dem Grundriss auf einen freien Stellplatz ziehen (er behält seine Größe,
+`pruefePlatzierung()`/`wagenAufPlatz()` in `beladung-bearbeiten.ts`; belegte oder überstehende Ziele lehnt die Seite mit
+einem Hinweis ab) und in der Wagenliste auf eine andere Zeile, um die Nummer zu ändern. Den Datentyp teilen beide Bausteine
+über `beladung-drag.ts` (`WAGEN_DRAG_TYP`). Rollenvergabe fehlt auch hier – dieselbe Übergangslösung „Rechte vorerst alle,
+Rollen später“.
 
 Die Materialverwaltung (`src/app/material/`, `worker/src/material.ts`) prüft den Bestand von
 Behältern – zunächst ausschließlich als **Fahrzeugcheck**; das Modul ist für spätere Punkte

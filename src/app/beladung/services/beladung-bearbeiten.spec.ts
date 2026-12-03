@@ -10,7 +10,9 @@ import {
   materialEntfernen,
   materialFreiHinzufuegen,
   kistenSumme,
+  pruefePlatzierung,
   wagenAendern,
+  wagenAufPlatz,
   wagenEntfernen,
   wagenHinzufuegen,
   wagenPlatzSetzen,
@@ -178,5 +180,56 @@ describe('Einzelnes Material auf dem Wagen', () => {
       BELADUNG_GRENZEN.materialJeWagen - 1,
     );
     expect(materialEntfernen(voll, a, 'x')).toBe(voll);
+  });
+});
+
+describe('Wagen auf einen Platz setzen (Drag and drop)', () => {
+  function aufgebaut() {
+    let inhalt = flaecheSetzen(
+      wagenHinzufuegen(wagenHinzufuegen(wagenHinzufuegen(leer(), 'A'), 'B'), 'C'),
+      { spalten: 2, zeilen: 3 },
+    );
+    const [a, b, c] = inhalt.wagen.map((w) => w.id);
+    inhalt = wagenPlatzSetzen(inhalt, a, { zeile: 1, spalte: 1, laenge: 2, breite: 1 });
+    inhalt = wagenPlatzSetzen(inhalt, b, { zeile: 1, spalte: 2, laenge: 1, breite: 1 });
+    return { inhalt, a, b, c };
+  }
+
+  it('setzt einen Wagen ohne Platz auf einen freien Stellplatz', () => {
+    const { inhalt, c } = aufgebaut();
+    expect(pruefePlatzierung(inhalt, c, 3, 2)).toBe('ok');
+    expect(wagenAufPlatz(inhalt, c, 3, 2).wagen[2].platz).toEqual({
+      zeile: 3,
+      spalte: 2,
+      laenge: 1,
+      breite: 1,
+    });
+  });
+
+  it('behält die Größe eines Wagens beim Verschieben und zählt seinen alten Platz nicht als belegt', () => {
+    const { inhalt, a } = aufgebaut();
+    // Wagen A belegt (1,1) und (2,1); eine Zeile tiefer passt er, weil sein eigener alter Platz frei wird.
+    expect(pruefePlatzierung(inhalt, a, 2, 1)).toBe('ok');
+    expect(wagenAufPlatz(inhalt, a, 2, 1).wagen[0].platz).toEqual({
+      zeile: 2,
+      spalte: 1,
+      laenge: 2,
+      breite: 1,
+    });
+  });
+
+  it('lehnt belegte und überstehende Ziele ab und lässt den Inhalt unverändert', () => {
+    const { inhalt, a, b, c } = aufgebaut();
+    expect(pruefePlatzierung(inhalt, c, 1, 2)).toBe('belegt');
+    expect(pruefePlatzierung(inhalt, a, 3, 1)).toBe('ausserhalb'); // zwei Plätze lang
+    expect(pruefePlatzierung(inhalt, b, 1, 3)).toBe('ausserhalb');
+    expect(pruefePlatzierung(inhalt, 'x', 1, 1)).toBe('unbekannt');
+    expect(wagenAufPlatz(inhalt, c, 1, 2)).toBe(inhalt);
+    expect(wagenAufPlatz(inhalt, a, 3, 1)).toBe(inhalt);
+  });
+
+  it('liefert nach dem Setzen immer einen gültigen Inhalt', () => {
+    const { inhalt, c } = aufgebaut();
+    expect(istBeladungInhalt(wagenAufPlatz(inhalt, c, 3, 1))).toBe(true);
   });
 });

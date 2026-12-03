@@ -75,3 +75,51 @@ describe('WagenListe', () => {
     expect(hinzugefuegt).toEqual(['Küche']);
   });
 });
+
+describe('WagenListe: Ziehen', () => {
+  const TYP = 'application/x-stationwizard-wagen';
+  const ereignis = (art: string, wagenId: string | null) => {
+    const ablage = new Map<string, string>();
+    if (wagenId) ablage.set(TYP, wagenId);
+    const e = new Event(art, { bubbles: true, cancelable: true });
+    Object.defineProperty(e, 'dataTransfer', {
+      value: {
+        types: wagenId ? [TYP] : [],
+        setData: (t: string, v: string) => ablage.set(t, v),
+        getData: (t: string) => ablage.get(t) ?? '',
+        dropEffect: 'none',
+        effectAllowed: 'none',
+      },
+    });
+    return e;
+  };
+
+  it('sortiert um, wenn ein Wagen auf eine andere Zeile fällt', () => {
+    const { fixture, element } = erzeuge([wagen(1), wagen(2), wagen(3)]);
+    const verschoben: unknown[] = [];
+    fixture.componentInstance.verschoben.subscribe((v) => verschoben.push(v));
+    const zeilen = element.querySelectorAll<HTMLElement>('.zeile');
+    expect(zeilen[0].getAttribute('draggable')).toBe('true');
+    const darueber = ereignis('dragover', id(1));
+    zeilen[2].dispatchEvent(darueber);
+    fixture.detectChanges();
+    expect(darueber.defaultPrevented).toBe(true);
+    expect(zeilen[2].classList.contains('ziel')).toBe(true);
+    zeilen[2].dispatchEvent(ereignis('drop', id(1)));
+    zeilen[0].dispatchEvent(ereignis('drop', id(3)));
+    expect(verschoben).toEqual([
+      { id: id(1), schritt: 2 },
+      { id: id(3), schritt: -2 },
+    ]);
+  });
+
+  it('tut nichts bei der eigenen Zeile und bei Fremdem', () => {
+    const { fixture, element } = erzeuge([wagen(1), wagen(2)]);
+    const verschoben: unknown[] = [];
+    fixture.componentInstance.verschoben.subscribe((v) => verschoben.push(v));
+    const zeilen = element.querySelectorAll<HTMLElement>('.zeile');
+    zeilen[0].dispatchEvent(ereignis('drop', id(1)));
+    zeilen[1].dispatchEvent(ereignis('drop', null));
+    expect(verschoben).toEqual([]);
+  });
+});

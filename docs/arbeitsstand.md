@@ -3990,3 +3990,13 @@ Nachtrag zum PR „Beladung“ (siehe `docs/konzept-beladung.md`, Abschnitt 11).
   des Wagen-Zettels mit pdfmake erzeugt und angesehen. Nicht geprüft: echter Worker mit D1, Direktdruck im Browser.
 - **Hinweis zur Migration:** Es sind keine Schemaänderungen nötig; Material und Herkunft liegen im JSON-Inhalt. Die
   bereits eingespielte `0032` genügt.
+
+### Beladung: Herkunft für Kisten und Drag and drop (03.12.2026)
+
+- **Herkunft auch an Kisten im Aufbau:** Worker-Prüfung (`herkunft` an `art: 'kiste'`, Schutz der Beladung wie bei Artikeln),
+  Client (Prüfung, Ändern, Zettelgruppe, Prüfhinweis, Auswahl im `EinheitDetail`), Kistenschild und Packzettel nennen den
+  Pfad statt des Heimatlagers.
+- **Drag and drop im Beladungs-Editor:** Wagen aus der Liste oder dem Grundriss auf einen freien Stellplatz ziehen, Wagen in
+  der Liste umsortieren. Im Chromium-Lauf gegen die nachgebildete API (echte Mausereignisse) sind beide Wege geprüft;
+  Touch wird nicht unterstützt.
+- **Geprüft:** `worker:check`, `worker:test`, `ng test` für Beladung und Einsatz, `ng build`.

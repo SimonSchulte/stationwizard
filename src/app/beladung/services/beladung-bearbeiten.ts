@@ -285,3 +285,55 @@ export function materialEntfernen(
       : wagen,
   );
 }
+
+export type Platzierung = 'ok' | 'unbekannt' | 'ausserhalb' | 'belegt';
+
+/**
+ * Passt der Wagen mit seiner Größe (ohne Platz: ein Stellplatz) so auf Zeile und Spalte? Er darf nicht über das
+ * Raster hinausragen und keinen Stellplatz eines anderen Wagens belegen; sein eigener alter Platz zählt nicht.
+ */
+export function pruefePlatzierung(
+  inhalt: BeladungInhalt,
+  wagenId: string,
+  zeile: number,
+  spalte: number,
+): Platzierung {
+  const wagen = inhalt.wagen.find((w) => w.id === wagenId);
+  if (!wagen) return 'unbekannt';
+  const laenge = wagen.platz?.laenge ?? 1;
+  const breite = wagen.platz?.breite ?? 1;
+  const { spalten, zeilen } = inhalt.ladeflaeche;
+  if (zeile < 1 || spalte < 1 || zeile - 1 + laenge > zeilen || spalte - 1 + breite > spalten) {
+    return 'ausserhalb';
+  }
+  const belegt = new Set<string>();
+  for (const andere of inhalt.wagen) {
+    if (andere.id === wagenId || !andere.platz) continue;
+    for (let z = andere.platz.zeile; z < andere.platz.zeile + andere.platz.laenge; z++) {
+      for (let s = andere.platz.spalte; s < andere.platz.spalte + andere.platz.breite; s++) {
+        belegt.add(`${z}/${s}`);
+      }
+    }
+  }
+  for (let z = zeile; z < zeile + laenge; z++) {
+    for (let s = spalte; s < spalte + breite; s++) if (belegt.has(`${z}/${s}`)) return 'belegt';
+  }
+  return 'ok';
+}
+
+/** Setzt den Wagen mit unveränderter Größe auf Zeile und Spalte; passt er nicht, bleibt der Inhalt unverändert. */
+export function wagenAufPlatz(
+  inhalt: BeladungInhalt,
+  wagenId: string,
+  zeile: number,
+  spalte: number,
+): BeladungInhalt {
+  if (pruefePlatzierung(inhalt, wagenId, zeile, spalte) !== 'ok') return inhalt;
+  const platz = inhalt.wagen.find((w) => w.id === wagenId)?.platz;
+  return wagenPlatzSetzen(inhalt, wagenId, {
+    zeile,
+    spalte,
+    laenge: platz?.laenge ?? 1,
+    breite: platz?.breite ?? 1,
+  });
+}

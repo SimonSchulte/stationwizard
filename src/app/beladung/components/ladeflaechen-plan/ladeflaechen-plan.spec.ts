@@ -74,3 +74,65 @@ describe('LadeflaechenPlan', () => {
     expect(element.querySelectorAll('.feld.ueberschneidung')).toHaveLength(2);
   });
 });
+
+describe('LadeflaechenPlan: Ziehen', () => {
+  const TYP = 'application/x-stationwizard-wagen';
+  const ereignis = (art: string, wagenId: string | null) => {
+    const ablage = new Map<string, string>();
+    if (wagenId) ablage.set(TYP, wagenId);
+    const e = new Event(art, { bubbles: true, cancelable: true });
+    Object.defineProperty(e, 'dataTransfer', {
+      value: {
+        types: wagenId ? [TYP] : [],
+        setData: (t: string, v: string) => ablage.set(t, v),
+        getData: (t: string) => ablage.get(t) ?? '',
+        dropEffect: 'none',
+        effectAllowed: 'none',
+      },
+    });
+    return e;
+  };
+
+  it('legt beim Ziehen eines Wagenfelds die Wagen-Id ab', () => {
+    const { element } = erzeuge(inhalt());
+    const feld = element.querySelector<HTMLElement>('.feld.wagen')!;
+    expect(feld.getAttribute('draggable')).toBe('true');
+    const start = ereignis('dragstart', null);
+    feld.dispatchEvent(start);
+    expect(
+      (start as unknown as { dataTransfer: { getData(t: string): string } }).dataTransfer.getData(
+        TYP,
+      ),
+    ).toBe(id(1));
+  });
+
+  it('meldet einen Wagen, der auf einen freien Stellplatz fällt, und hebt das Ziel hervor', () => {
+    const { fixture, element } = erzeuge(inhalt());
+    const gemeldet: unknown[] = [];
+    fixture.componentInstance.wagenPlatziert.subscribe((p) => gemeldet.push(p));
+    const frei = element.querySelector<HTMLElement>('.feld.frei')!;
+    const darueber = ereignis('dragover', id(2));
+    frei.dispatchEvent(darueber);
+    fixture.detectChanges();
+    expect(darueber.defaultPrevented).toBe(true);
+    expect(frei.classList.contains('ziel')).toBe(true);
+    frei.dispatchEvent(ereignis('drop', id(2)));
+    fixture.detectChanges();
+    expect(frei.classList.contains('ziel')).toBe(false);
+    // Freie Felder sind die Stellplätze, die kein Wagen belegt; hier Zeile 1, Spalte 2.
+    expect(gemeldet).toEqual([{ wagenId: id(2), zeile: 1, spalte: 2 }]);
+  });
+
+  it('ignoriert Dinge, die kein Wagen sind, und Ablagen auf einem belegten Feld', () => {
+    const { fixture, element } = erzeuge(inhalt());
+    const gemeldet: unknown[] = [];
+    fixture.componentInstance.wagenPlatziert.subscribe((p) => gemeldet.push(p));
+    const frei = element.querySelector<HTMLElement>('.feld.frei')!;
+    const fremd = ereignis('dragover', null);
+    frei.dispatchEvent(fremd);
+    expect(fremd.defaultPrevented).toBe(false);
+    frei.dispatchEvent(ereignis('drop', null));
+    element.querySelector<HTMLElement>('.feld.wagen')!.dispatchEvent(ereignis('drop', id(2)));
+    expect(gemeldet).toEqual([]);
+  });
+});

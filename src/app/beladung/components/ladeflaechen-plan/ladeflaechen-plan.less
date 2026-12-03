@@ -39,13 +39,18 @@
 
 .frei {
   border: 1px dashed var(--border-medium);
+
+  &.ziel {
+    border-color: var(--drop-target-border);
+    background: var(--drop-target-bg);
+  }
 }
 
 .wagen {
   border: 1.5px solid var(--ci-dark-blue);
   background: var(--surface-primary);
   color: var(--ci-dark-blue);
-  cursor: pointer;
+  cursor: grab;
 
   strong {
     font-size: 1.25rem;
@@ -83,4 +88,8 @@
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
   text-align: center;
+}
+
+.ziehhinweis {
+  padding-top: 0;
 }

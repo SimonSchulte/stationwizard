@@ -11,12 +11,14 @@
           class="feld wagen"
           role="button"
           tabindex="0"
+          draggable="true"
           [class.gewaehlt]="gewaehlt() === wagenId"
           [class.ueberschneidung]="ueberschneidend().has(wagenId)"
           [style.grid-row]="feld.zeile + ' / span ' + feld.laenge"
           [style.grid-column]="feld.spalte + ' / span ' + feld.breite"
           [attr.aria-label]="'Wagen ' + feld.nummer + ', ' + feld.name"
           [attr.aria-pressed]="gewaehlt() === wagenId"
+          (dragstart)="ziehen($event, wagenId)"
           (click)="wagenGewaehlt.emit(wagenId)"
           (keydown.enter)="wagenGewaehlt.emit(wagenId)"
           (keydown.space)="$event.preventDefault(); wagenGewaehlt.emit(wagenId)"
@@ -28,6 +30,10 @@
         <div
           class="feld frei"
           aria-hidden="true"
+          [class.ziel]="zielFeld() === feld.zeile + '/' + feld.spalte"
+          (dragover)="darueber($event, feld.zeile, feld.spalte)"
+          (dragleave)="verlassen(feld.zeile, feld.spalte)"
+          (drop)="ablegen($event, feld.zeile, feld.spalte)"
           [style.grid-row]="feld.zeile"
           [style.grid-column]="feld.spalte"
         ></div>
@@ -35,4 +41,5 @@
     }
   </div>
   <p class="hinweis">Ein Stellplatz entspricht einer Europalette.</p>
+  <p class="hinweis ziehhinweis">Wagen lassen sich auf einen freien Stellplatz ziehen.</p>
 </div>

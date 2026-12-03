@@ -253,10 +253,12 @@ Auf Wunsch des Betreibers (02.12.2026):
   unter den Kisten in derselben Liste. Das Feld ist Pflicht (es gab noch keine gespeicherten Beladungen).
 - **Lagerpfad Fahrzeug › Wagen › Kiste im Aufbau.** Ein loser Artikel im Aufbau nennt als Quelle entweder ein Lager oder
   eine Herkunft aus einer Beladung (Wagen, optional Kiste). Der Pfad steht auf dem Laufzettel als eigene Gruppe hinter den
-  Lagern. Nicht erfasst ist die Herkunft einer **Kiste** im Aufbau; sie behält Heimatlager und Platz.
+  Lagern. Dieselbe Herkunft kann auch eine **Kiste** im Aufbau nennen (Entscheidung vom 03.12.2026); auf ihrem Schild und Packzettel steht dann der Pfad statt des Heimatlagers.
 - **Schutz.** Eine Beladung, ein Wagen oder eine Kiste auf einem Wagen, die ein Aufbau oder eine Aufbau-Vorlage als
   Herkunft nennt, lässt sich nicht löschen oder entfernen; ein Katalogartikel auf einem Wagen sperrt das Löschen des
   Artikels.
-- **Offen.** Ob Kisten im Aufbau ebenfalls eine Herkunft bekommen sollen, ob die Herkunft eines Artikels auf dem Zettel
+- **Offen.** Ob die Herkunft eines Artikels auf dem Zettel
   einen eigenen Platz im Laufweg verdient (heute: hinter den Lagern) und ob die Menge an Material auf einem Wagen im
   LKW-Zettel gezählt werden soll, ist nicht entschieden.
+- **Drag and drop (03.12.2026).** Im Editor lässt sich ein Wagen aus der Wagenliste oder dem Grundriss auf einen freien
+  Stellplatz ziehen und in der Liste umsortieren (natives Ziehen, nur Desktop; die Auswahlfelder bleiben).

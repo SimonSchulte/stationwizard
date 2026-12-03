@@ -6,6 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BeladungWagen } from '../../models/beladung.model';
 import { kistenSumme } from '../../services/beladung-bearbeiten';
+import { beginneZiehen, gezogenerWagen, zieht } from '../../services/beladung-drag';
 
 /** Die Wagen einer Beladung in ihrer Reihenfolge (= Nummer). Rein darstellend, Änderungen als Ausgänge. */
 @Component({
@@ -27,7 +28,37 @@ export class WagenListe {
   readonly entfernt = output<string>();
 
   protected readonly neuerName = signal('');
+  /** Wagen, über dem gerade ein anderer schwebt (Ziel des Umsortierens). */
+  protected readonly zielId = signal<string | null>(null);
   protected readonly kistenSumme = kistenSumme;
+
+  protected ziehen(ereignis: DragEvent, wagenId: string): void {
+    beginneZiehen(ereignis, wagenId);
+  }
+
+  protected darueber(ereignis: DragEvent, wagenId: string): void {
+    if (!zieht(ereignis)) return;
+    ereignis.preventDefault();
+    if (ereignis.dataTransfer) ereignis.dataTransfer.dropEffect = 'move';
+    this.zielId.set(wagenId);
+  }
+
+  protected verlassen(wagenId: string): void {
+    if (this.zielId() === wagenId) this.zielId.set(null);
+  }
+
+  /** Legt ein gezogener Wagen auf eine Zeile ab, nimmt er deren Platz in der Reihenfolge ein. */
+  protected ablegen(ereignis: DragEvent, zielWagenId: string): void {
+    this.zielId.set(null);
+    const quelleId = gezogenerWagen(ereignis);
+    if (!quelleId) return;
+    ereignis.preventDefault();
+    const liste = this.wagen();
+    const von = liste.findIndex((w) => w.id === quelleId);
+    const nach = liste.findIndex((w) => w.id === zielWagenId);
+    if (von >= 0 && nach >= 0 && von !== nach)
+      this.verschoben.emit({ id: quelleId, schritt: nach - von });
+  }
 
   protected hinzufuegen(): void {
     const name = this.neuerName().trim();

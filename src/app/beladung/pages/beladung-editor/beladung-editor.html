@@ -109,6 +109,7 @@
         [inhalt]="entwurf.inhalt"
         [gewaehlt]="aktiverWagen()?.wagen?.id ?? null"
         (wagenGewaehlt)="gewaehltId.set($event)"
+        (wagenPlatziert)="wagenPlatziert($event)"
       />
     </section>
 

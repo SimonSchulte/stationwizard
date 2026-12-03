@@ -42,6 +42,8 @@ import {
   materialEntfernen,
   materialFreiHinzufuegen,
   type MaterialAenderung,
+  pruefePlatzierung,
+  wagenAufPlatz,
   wagenAendern,
   wagenEntfernen,
   wagenHinzufuegen,
@@ -237,6 +239,23 @@ export class BeladungEditor {
 
   protected materialWeg(materialId: string): void {
     this.aufAktivem((inhalt, id) => materialEntfernen(inhalt, id, materialId));
+  }
+
+  /** Ein Wagen wurde auf einen freien Stellplatz gezogen: er behält seine Größe und wird gewählt. */
+  protected wagenPlatziert(ereignis: { wagenId: string; zeile: number; spalte: number }): void {
+    const inhalt = this.store.inhalt();
+    if (!inhalt) return;
+    const ergebnis = pruefePlatzierung(inhalt, ereignis.wagenId, ereignis.zeile, ereignis.spalte);
+    if (ergebnis === 'ok') {
+      this.store.aendern(wagenAufPlatz(inhalt, ereignis.wagenId, ereignis.zeile, ereignis.spalte));
+      this.gewaehltId.set(ereignis.wagenId);
+    } else if (ergebnis !== 'unbekannt') {
+      this.meldungen.warnung(
+        ergebnis === 'belegt'
+          ? 'Der Wagen passt dort nicht hin: ein Stellplatz ist schon belegt.'
+          : 'Der Wagen passt dort nicht hin: er ragt über die Ladefläche hinaus.',
+      );
+    }
   }
 
   protected kisteWeg(kisteId: string): void {

@@ -6,7 +6,16 @@
     let erster = $first;
     let letzter = $last
   ) {
-    <li class="zeile" [class.gewaehlt]="gewaehlt() === eintrag.id">
+    <li
+      class="zeile"
+      draggable="true"
+      [class.gewaehlt]="gewaehlt() === eintrag.id"
+      [class.ziel]="zielId() === eintrag.id"
+      (dragstart)="ziehen($event, eintrag.id)"
+      (dragover)="darueber($event, eintrag.id)"
+      (dragleave)="verlassen(eintrag.id)"
+      (drop)="ablegen($event, eintrag.id)"
+    >
       <div
         class="kopf"
         role="button"
@@ -16,6 +25,7 @@
         (keydown.enter)="wagenGewaehlt.emit(eintrag.id)"
         (keydown.space)="$event.preventDefault(); wagenGewaehlt.emit(eintrag.id)"
       >
+        <mat-icon class="griff" aria-hidden="true" fontIcon="drag_indicator" />
         <strong class="nummer">{{ i + 1 }}</strong>
         <span class="name">
           {{ eintrag.name }}
