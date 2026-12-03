@@ -506,7 +506,7 @@ export function eintragAendern(
       const { standardInhalt: _alt, ...ohneStandard } = x;
       const standard = aenderung.standardInhalt ?? _alt === true;
       return {
-        ...mitLagerUndPlatz(ohneStandard, aenderung),
+        ...mitHerkunft(mitLagerUndPlatz(ohneStandard, aenderung), aenderung),
         ...(standard && x.inhalt.length === 0 && { standardInhalt: true }),
         ...(aenderung.name !== undefined &&
           aenderung.name.trim() !== '' && { name: aenderung.name.trim().replace(/\s+/g, ' ') }),

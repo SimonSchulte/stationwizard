@@ -185,3 +185,32 @@ describe('pruefeAufbau: Herkunft aus einer Beladung', () => {
     ).toEqual([]);
   });
 });
+
+describe('pruefeAufbau: Herkunft einer Kiste', () => {
+  it('meldet eine entfallene Herkunft auch an einer Kiste', () => {
+    const e = testEinheit({ foto: 'x' });
+    const inhalt = testAufbauInhalt([
+      {
+        ...e,
+        inhalt: [
+          {
+            art: 'kiste',
+            id: testId(61),
+            kisteId: null,
+            name: 'Geschirrkiste',
+            lagerId: null,
+            anzahl: 1,
+            inhalt: [],
+            standardInhalt: true,
+            herkunft: { beladungId: testId(999), wagenId: testId(301), kisteId: null },
+            phase: null,
+          } as never,
+        ],
+      },
+    ]);
+    const probleme = pruefeAufbau(inhalt, { ...DATEN, beladungen: [] });
+    expect(probleme.find((p) => p.art === 'herkunft-entfallen')).toMatchObject({
+      eintragId: testId(61),
+    });
+  });
+});

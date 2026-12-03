@@ -83,6 +83,8 @@ export interface AufbauKistenEintrag {
   lagerId: string | null;
   /** Platz im Lager (`lagerId`); fehlt, wenn keiner gewählt ist. Nur zusammen mit einem Lager. */
   platzId?: string;
+  /** Herkunft der Kiste aus einer Beladung statt eines Heimatlagers; schließt `lagerId` und `platzId` aus. */
+  herkunft?: AufbauHerkunft;
   anzahl: number;
   inhalt: AufbauKistenPosition[];
   /**
@@ -342,6 +344,7 @@ function pruefeEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): AufbauEi
         'name',
         'lagerId',
         'platzId',
+        'herkunft',
         'anzahl',
         'inhalt',
         'standardInhalt',
@@ -356,9 +359,14 @@ function pruefeEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): AufbauEi
     const inhalt = pruefeKistenPositionen(wert['inhalt']);
     const standard = wert['standardInhalt'];
     const platzId = pruefeEintragsPlatz(wert['platzId'], wert['lagerId']);
+    const herkunft =
+      platzId === undefined
+        ? undefined
+        : pruefeHerkunft(wert['herkunft'], wert['lagerId'], platzId);
     if (
       !id ||
       platzId === undefined ||
+      herkunft === undefined ||
       (standard !== undefined && typeof standard !== 'boolean') ||
       !istUuidOderNull(wert['kisteId']) ||
       !istNichtleererText(wert['name']) ||
@@ -380,6 +388,7 @@ function pruefeEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): AufbauEi
       name: wert['name'].trim().replace(/\s+/g, ' '),
       lagerId: kleinOderNull(wert['lagerId']),
       ...(platzId !== null && { platzId }),
+      ...(herkunft !== null && { herkunft }),
       anzahl,
       inhalt,
       // Nur bei leerem Inhalt und nur als `true` gespeichert; so bleibt Altbestand unverändert.
@@ -528,7 +537,7 @@ export function sammleVerweise(inhalt: AufbauInhalt): AufbauVerweise {
   const herkuenfte: AufbauHerkunft[] = [];
   for (const einheit of alleEinheiten(inhalt)) {
     for (const eintrag of einheit.inhalt) {
-      if ((eintrag.art === 'artikel' || eintrag.art === 'frei') && eintrag.herkunft) {
+      if (eintrag.art !== 'wagen' && eintrag.herkunft) {
         herkuenfte.push(eintrag.herkunft);
       }
       if (eintrag.art === 'artikel') {

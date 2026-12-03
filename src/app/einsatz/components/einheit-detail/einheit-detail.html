@@ -190,11 +190,7 @@
               ) {
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="klein">
                   <mat-select
-                    [attr.aria-label]="
-                      zeile.eintrag.art === 'kiste'
-                        ? 'Lager'
-                        : 'Lager oder Herkunft aus einer Beladung'
-                    "
+                    aria-label="Lager oder Herkunft aus einer Beladung"
                     placeholder="Kein Lager"
                     panelWidth="auto"
                     [value]="zeile.herkunftWert ?? zeile.eintrag.lagerId"
@@ -204,10 +200,7 @@
                     @for (l of lager(); track l.id) {
                       <mat-option [value]="l.id">{{ l.name }}</mat-option>
                     }
-                    @if (
-                      zeile.eintrag.art !== 'kiste' &&
-                      (herkunftsziele().length > 0 || zeile.herkunftWert)
-                    ) {
+                    @if (herkunftsziele().length > 0 || zeile.herkunftWert) {
                       <mat-optgroup label="Aus einer Beladung">
                         @if (zeile.herkunftFehlt && zeile.herkunftWert) {
                           <mat-option [value]="zeile.herkunftWert">(Herkunft fehlt)</mat-option>

@@ -121,3 +121,35 @@ describe('Prüfung der Herkunft aus einer Beladung', () => {
     expect(istAufbauInhalt(testAufbauInhalt([testEinheit({}, [frei])]))).toBe(true);
   });
 });
+
+describe('Prüfung der Herkunft an einer Kiste', () => {
+  const herkunft = { beladungId: testId(401), wagenId: testId(301), kisteId: null };
+  const kisteMit = (extra: Record<string, unknown>) =>
+    ({
+      art: 'kiste',
+      id: crypto.randomUUID(),
+      kisteId: null,
+      name: 'Geschirrkiste',
+      lagerId: null,
+      anzahl: 1,
+      inhalt: [],
+      phase: null,
+      ...extra,
+    }) as unknown as AufbauEintrag;
+
+  it('nimmt eine Herkunft ohne Lager an, lehnt sie mit Lager oder Platz ab', () => {
+    expect(istAufbauInhalt(testAufbauInhalt([testEinheit({}, [kisteMit({ herkunft })])]))).toBe(
+      true,
+    );
+    expect(
+      istAufbauInhalt(
+        testAufbauInhalt([testEinheit({}, [kisteMit({ herkunft, lagerId: testId(1) })])]),
+      ),
+    ).toBe(false);
+    expect(
+      istAufbauInhalt(
+        testAufbauInhalt([testEinheit({}, [kisteMit({ herkunft, platzId: testId(5) })])]),
+      ),
+    ).toBe(false);
+  });
+});

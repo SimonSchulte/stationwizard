@@ -81,6 +81,8 @@ export interface AufbauKistenEintrag {
   lagerId: string | null;
   /** Platz im Lager (`lagerId`); fehlt, wenn keiner gewählt ist. Nur zusammen mit einem Lager. */
   platzId?: string;
+  /** Herkunft der Kiste aus einer Beladung statt eines Heimatlagers; schließt `lagerId` und `platzId` aus. */
+  herkunft?: AufbauHerkunft;
   anzahl: number;
   inhalt: AufbauKistenPosition[];
   /**

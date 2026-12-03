@@ -84,14 +84,14 @@ export function pruefeAufbau(inhalt: AufbauInhalt, daten: AufbauStammdaten): Auf
     for (const eintrag of e.inhalt) {
       if (
         daten.beladungen &&
-        (eintrag.art === 'artikel' || eintrag.art === 'frei') &&
+        eintrag.art !== 'wagen' &&
         eintrag.herkunft &&
         herkunftText(eintrag.herkunft, daten.beladungen, kistenName) === null
       ) {
         probleme.push({
           schwere: 'fehler',
           art: 'herkunft-entfallen',
-          text: `Die Herkunft eines Artikels in ${e.name} gibt es in der Beladung nicht mehr; er steht unter „(Herkunft fehlt)“.`,
+          text: `Die Herkunft eines Eintrags in ${e.name} gibt es in der Beladung nicht mehr; er steht unter „(Herkunft fehlt)“.`,
           einheitId: e.id,
           eintragId: eintrag.id,
         });

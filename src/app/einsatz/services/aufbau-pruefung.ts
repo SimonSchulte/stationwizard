@@ -138,6 +138,7 @@ function istEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): wert is Auf
         'name',
         'lagerId',
         'platzId',
+        'herkunft',
         'anzahl',
         'inhalt',
         'standardInhalt',
@@ -148,6 +149,7 @@ function istEintrag(wert: unknown, z: Zaehler, inFahrzeug: boolean): wert is Auf
       istTextBis(wert['name'], AUFBAU_GRENZEN.name, 1) &&
       istUuidOderNull(wert['lagerId']) &&
       istPlatzFeld(wert) &&
+      istHerkunftFeld(wert) &&
       (wert['standardInhalt'] === undefined || typeof wert['standardInhalt'] === 'boolean') &&
       istGanzzahlAb(wert['anzahl'], 1) &&
       (wert['anzahl'] as number) <= AUFBAU_GRENZEN.kistenAnzahl &&

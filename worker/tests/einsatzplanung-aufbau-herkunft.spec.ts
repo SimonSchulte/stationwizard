@@ -155,6 +155,55 @@ describe('Aufbau: Herkunft aus einer Beladung', () => {
     expect((await senden(db, 'PUT', AUFBAU, aufbau([artikel]), NEU)).status).toBe(201);
   });
 
+  it('nimmt eine Herkunft auch an einer Kiste im Aufbau an und lehnt sie zusammen mit einem Lager ab', async () => {
+    const db = await vorbereiten();
+    const kisteImAufbau = (zusatz: Record<string, unknown> = {}) => ({
+      art: 'kiste',
+      id: id(31),
+      kisteId: null,
+      name: 'Geschirrkiste',
+      lagerId: null,
+      anzahl: 2,
+      inhalt: [],
+      herkunft: herkunft({ kisteId: null }),
+      phase: null,
+      ...zusatz,
+    });
+    expect(
+      (await senden(db, 'PUT', AUFBAU, aufbau([kisteImAufbau({ standardInhalt: true })]), NEU))
+        .status,
+    ).toBe(201);
+    const gelesen = await (await senden(db, 'GET', AUFBAU)).json();
+    expect(gelesen.inhalt.einheiten[0].inhalt[0].herkunft).toEqual(herkunft({ kisteId: null }));
+    expect(
+      (
+        await senden(db, 'PUT', AUFBAU, aufbau([kisteImAufbau({ lagerId: id(1) })]), {
+          'If-Match': '"1"',
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await senden(
+          db,
+          'PUT',
+          AUFBAU,
+          aufbau([kisteImAufbau({ herkunft: herkunft({ wagenId: id(999), kisteId: null }) })]),
+          { 'If-Match': '"1"' },
+        )
+      ).status,
+    ).toBe(400);
+    // Der Wagen ist als Herkunft genannt und lässt sich nicht aus der Beladung nehmen.
+    const entfernen = await senden(
+      db,
+      'PUT',
+      `${BELADUNGEN}/${BELADUNG}`,
+      beladung([wagen(2, [])]),
+      { 'If-Match': '"1"' },
+    );
+    expect(entfernen.status).toBe(409);
+  });
+
   it.each([
     ['unbekannte Beladung', herkunft({ beladungId: id(999) })],
     ['unbekannter Wagen', herkunft({ wagenId: id(999) })],

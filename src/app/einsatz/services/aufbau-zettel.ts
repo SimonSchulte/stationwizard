@@ -188,7 +188,7 @@ function zettelFuer(
 
   for (const eintrag of einheit.inhalt) {
     if (eintrag.art === 'kiste') {
-      gruppe(eintrag.phase, eintrag.lagerId).zeilen.push(
+      gruppe(eintrag.phase, eintrag.lagerId, false, eintrag.herkunft).zeilen.push(
         platzMarke(
           {
             art: 'zeile',
