@@ -1,0 +1,233 @@
+<section class="block" [attr.aria-label]="(istFach() ? 'Fach ' : 'Wagen ') + nummer()">
+  <h3>{{ istFach() ? 'Fach' : 'Wagen' }} {{ nummer() }}</h3>
+  <div class="felder">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Name</mat-label>
+      <input
+        matInput
+        [attr.maxlength]="grenzen.wagenName"
+        [value]="wagen().name"
+        (change)="textGeaendert.emit({ name: $any($event.target).value })"
+      />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Untertitel</mat-label>
+      <input
+        matInput
+        [attr.maxlength]="grenzen.wagenName"
+        [value]="wagen().untertitel"
+        (change)="textGeaendert.emit({ untertitel: $any($event.target).value })"
+      />
+    </mat-form-field>
+  </div>
+</section>
+
+@if (!istFach()) {
+  <section class="block" aria-label="Platz im LKW">
+    <h3>Platz im LKW</h3>
+    <div class="felder">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Zeile (vorn nach hinten)</mat-label>
+        <mat-select [value]="platz()?.zeile ?? 0" (valueChange)="platzWaehlen($event)">
+          <mat-option [value]="0">ohne Platz</mat-option>
+          @for (n of zeilenWahl(); track n) {
+            <mat-option [value]="n">{{ n }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (platz(); as platz) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Spalte (links nach rechts)</mat-label>
+          <mat-select [value]="platz.spalte" (valueChange)="platzFeld('spalte', $event)">
+            @for (n of spaltenWahl(); track n) {
+              <mat-option [value]="n">{{ n }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Länge (Stellplätze)</mat-label>
+          <mat-select [value]="platz.laenge" (valueChange)="platzFeld('laenge', $event)">
+            @for (n of laengeWahl(); track n) {
+              <mat-option [value]="n">{{ n }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Breite (Stellplätze)</mat-label>
+          <mat-select [value]="platz.breite" (valueChange)="platzFeld('breite', $event)">
+            @for (n of breiteWahl(); track n) {
+              <mat-option [value]="n">{{ n }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+    <p class="platztext">Auf dem Zettel: {{ platzBeschreibung() }}</p>
+  </section>
+}
+
+<section class="block" [attr.aria-label]="istFach() ? 'Kisten des Fachs' : 'Kisten des Wagens'">
+  <h3>Kisten</h3>
+  @if (wagen().kisten.length === 0) {
+    <p class="leer">Noch keine Kisten {{ istFach() ? 'in diesem Fach' : 'auf diesem Wagen' }}.</p>
+  } @else {
+    <ul class="kisten">
+      @for (zeile of wagen().kisten; track zeile.kisteId) {
+        <li>
+          <span class="kistenname">{{ kistenName().get(zeile.kisteId) ?? '(Kiste fehlt)' }}</span>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="anzahl">
+            <mat-label>Anzahl</mat-label>
+            <input
+              matInput
+              type="number"
+              min="1"
+              [max]="grenzen.anzahlMax"
+              [value]="zeile.anzahl"
+              (change)="anzahlSetzen(zeile.kisteId, $event)"
+            />
+          </mat-form-field>
+          <button
+            matIconButton
+            type="button"
+            aria-label="Kiste entfernen"
+            [matTooltip]="istFach() ? 'Kiste aus dem Fach nehmen' : 'Kiste vom Wagen nehmen'"
+            (click)="kisteEntfernt.emit(zeile.kisteId)"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="hinzufuegen">
+    <mat-label>Kiste hinzufügen</mat-label>
+    <mat-select
+      [value]="null"
+      [disabled]="verfuegbar().length === 0 || wagen().kisten.length >= grenzen.kistenzeilenJeWagen"
+      (valueChange)="$event && kisteHinzugefuegt.emit($event)"
+    >
+      @for (kiste of verfuegbar(); track kiste.id) {
+        <mat-option [value]="kiste.id">{{ kiste.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</section>
+
+<section
+  class="block"
+  [attr.aria-label]="istFach() ? 'Einzelnes Material im Fach' : 'Einzelnes Material auf dem Wagen'"
+>
+  <h3>Einzelnes Material</h3>
+  @if (wagen().material.length === 0) {
+    <p class="leer">
+      Noch kein loses Material {{ istFach() ? 'in diesem Fach' : 'auf diesem Wagen' }}.
+    </p>
+  } @else {
+    <ul class="material">
+      @for (zeile of wagen().material; track zeile.id) {
+        <li>
+          @if (zeile.art === 'frei') {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="materialname">
+              <mat-label>Name</mat-label>
+              <input
+                matInput
+                [attr.maxlength]="grenzen.materialName"
+                [value]="zeile.name"
+                (change)="materialGeaendert.emit({ id: zeile.id, name: $any($event.target).value })"
+              />
+            </mat-form-field>
+          } @else {
+            <span class="kistenname">{{
+              artikelName().get(zeile.artikelId)?.name ?? '(Artikel fehlt)'
+            }}</span>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="menge">
+            <mat-label>Menge</mat-label>
+            <input
+              matInput
+              inputmode="decimal"
+              [value]="zeile.menge"
+              (change)="mengeSetzen(zeile.id, zeile.menge, $event)"
+            />
+          </mat-form-field>
+          @if (zeile.art === 'frei') {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="einheit">
+              <mat-label>Einheit</mat-label>
+              <input
+                matInput
+                [attr.maxlength]="grenzen.materialEinheit"
+                [value]="zeile.einheit"
+                (change)="
+                  materialGeaendert.emit({ id: zeile.id, einheit: $any($event.target).value })
+                "
+              />
+            </mat-form-field>
+          } @else {
+            <span class="einheit-text">{{
+              artikelName().get(zeile.artikelId)?.einheit ?? ''
+            }}</span>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="bemerkung">
+            <mat-label>Bemerkung</mat-label>
+            <input
+              matInput
+              [attr.maxlength]="grenzen.materialBemerkung"
+              [value]="zeile.bemerkung"
+              (change)="
+                materialGeaendert.emit({ id: zeile.id, bemerkung: $any($event.target).value })
+              "
+            />
+          </mat-form-field>
+          <button
+            matIconButton
+            type="button"
+            aria-label="Material entfernen"
+            [matTooltip]="istFach() ? 'Material aus dem Fach nehmen' : 'Material vom Wagen nehmen'"
+            (click)="materialEntfernt.emit(zeile.id)"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  <div class="materialneu">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="hinzufuegen">
+      <mat-label>Artikel aus dem Katalog</mat-label>
+      <input
+        matInput
+        [matAutocomplete]="artikelAuswahl"
+        [disabled]="wagen().material.length >= grenzen.materialJeWagen"
+        [value]="artikelSuche()"
+        (input)="artikelSuche.set($any($event.target).value)"
+      />
+      <mat-autocomplete
+        #artikelAuswahl="matAutocomplete"
+        (optionSelected)="artikelGewaehlt($event.option.value)"
+      >
+        @for (artikel of artikelTreffer(); track artikel.id) {
+          <mat-option [value]="artikel.id">{{ artikel.name }} ({{ artikel.einheit }})</mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+    <form class="frei" (submit)="$event.preventDefault(); freiHinzufuegen()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="hinzufuegen">
+        <mat-label>Freier Artikel</mat-label>
+        <input
+          matInput
+          [attr.maxlength]="grenzen.materialName"
+          [value]="freierName()"
+          (input)="freierName.set($any($event.target).value)"
+        />
+      </mat-form-field>
+      <button
+        matButton="outlined"
+        type="submit"
+        [disabled]="!freierName().trim() || wagen().material.length >= grenzen.materialJeWagen"
+      >
+        <mat-icon>add</mat-icon>
+        Frei hinzufügen
+      </button>
+    </form>
+  </div>
+</section>

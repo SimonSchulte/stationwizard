@@ -1,0 +1,188 @@
+<app-seitenkopf
+  icon="view_quilt"
+  [titel]="kopfTitel()"
+  zurueck="/beladung"
+  zurueckText="Zurück zur Beladungsliste"
+>
+  <button
+    matIconButton
+    type="button"
+    aria-label="Rückgängig"
+    matTooltip="Rückgängig"
+    [disabled]="!store.kannRueckgaengig()"
+    (click)="store.rueckgaengig()"
+  >
+    <mat-icon>undo</mat-icon>
+  </button>
+  <button
+    matButton="outlined"
+    type="button"
+    [disabled]="!kannDrucken()"
+    matTooltip="Gedruckt wird der gespeicherte Stand"
+    (click)="zettelErstellen()"
+  >
+    <mat-icon>print</mat-icon>
+    Zettel erstellen…
+  </button>
+  <button matButton="filled" type="button" [disabled]="!kannSpeichern()" (click)="speichern()">
+    <mat-icon>save</mat-icon>
+    {{ store.speichertGerade() ? 'Speichert …' : 'Speichern' }}
+  </button>
+  <button
+    matIconButton
+    type="button"
+    aria-label="Weitere Aktionen"
+    matTooltip="Weitere Aktionen"
+    [disabled]="!store.entwurf()"
+    [matMenuTriggerFor]="menue"
+  >
+    <mat-icon>more_vert</mat-icon>
+  </button>
+  <mat-menu #menue="matMenu">
+    @if (!store.istNeu()) {
+      <button mat-menu-item type="button" (click)="neuLaden()">
+        <mat-icon>refresh</mat-icon>
+        <span>Gespeicherten Stand neu laden…</span>
+      </button>
+      <button mat-menu-item type="button" (click)="loeschen()">
+        <mat-icon>delete</mat-icon>
+        <span>Beladung löschen…</span>
+      </button>
+    }
+  </mat-menu>
+</app-seitenkopf>
+
+@if (store.laedt()) {
+  <app-ladeanzeige text="Beladung wird geladen …" />
+}
+@if (store.ladeFehler()) {
+  <app-meldung art="fehler">{{ store.ladeFehler() }}</app-meldung>
+}
+@if (store.konflikt()) {
+  <app-meldung art="fehler">
+    {{ store.speicherFehler() }}
+    <button matButton meldungAktion type="button" (click)="neuLaden()">Neu laden</button>
+  </app-meldung>
+} @else if (store.speicherFehler()) {
+  <app-meldung art="fehler">{{ store.speicherFehler() }}</app-meldung>
+}
+@if (warnungUeberschneidung()) {
+  <app-meldung art="warnung"
+    >{{ warnungUeberschneidung() }} Speichern ist gesperrt, bis sich keine Wagen mehr
+    überschneiden.</app-meldung
+  >
+}
+
+@if (store.entwurf(); as entwurf) {
+  <div class="seite">
+    <section class="spalte" aria-label="Fahrzeugtyp und Ladefläche">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Name (Fahrzeugtyp)</mat-label>
+        <input
+          matInput
+          placeholder="z. B. 72 GW BT02"
+          [attr.maxlength]="grenzen.titel"
+          [value]="entwurf.titel"
+          (input)="titelAendern($event)"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Fahrzeuge dieses Typs</mat-label>
+        <mat-select
+          multiple
+          [value]="entwurf.fahrzeugIds"
+          (valueChange)="store.fahrzeugeSetzen($event)"
+        >
+          @for (fahrzeug of fahrzeugWahl(); track fahrzeug.id) {
+            <mat-option [value]="fahrzeug.id">{{ fahrzeug.text }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <h2>Ladefläche</h2>
+      <app-raster-einrichtung
+        [flaeche]="entwurf.inhalt.ladeflaeche"
+        (geaendert)="rasterAendern($event)"
+      />
+      <app-ladeflaechen-plan
+        [inhalt]="entwurf.inhalt"
+        [gewaehlt]="aktiverWagen()?.wagen?.id ?? null"
+        (wagenGewaehlt)="gewaehltId.set($event)"
+        (wagenPlatziert)="wagenPlatziert($event)"
+      />
+    </section>
+
+    <section class="spalte" aria-label="Wagen">
+      <h2>Wagen</h2>
+      <app-wagen-liste
+        [wagen]="entwurf.inhalt.wagen"
+        [gewaehlt]="aktiverWagen()?.wagen?.id ?? null"
+        [voll]="voll()"
+        (wagenGewaehlt)="gewaehltId.set($event)"
+        (hinzugefuegt)="wagenNeu($event)"
+        (verschoben)="wagenVerschoben($event)"
+        (entfernt)="wagenEntfernt($event)"
+      />
+      @if (aktiverWagen(); as aktiv) {
+        <app-wagen-editor
+          [wagen]="aktiv.wagen"
+          [nummer]="aktiv.nummer"
+          [flaeche]="entwurf.inhalt.ladeflaeche"
+          [kisten]="stammdaten.kisten()"
+          [artikel]="stammdaten.artikel()"
+          (textGeaendert)="wagenText($event)"
+          (platzGeaendert)="wagenPlatz($event)"
+          (kisteHinzugefuegt)="kisteDazu($event)"
+          (anzahlGeaendert)="kisteAnzahl($event)"
+          (kisteEntfernt)="kisteWeg($event)"
+          (materialArtikelHinzugefuegt)="materialArtikel($event)"
+          (materialFreiHinzugefuegt)="materialFrei($event)"
+          (materialGeaendert)="materialGeaendert($event)"
+          (materialEntfernt)="materialWeg($event)"
+        />
+      } @else {
+        <app-leerzustand icon="local_shipping" titel="Noch kein Wagen" kompakt>
+          Fügen Sie oben den ersten Wagen hinzu.
+        </app-leerzustand>
+      }
+    </section>
+
+    <section class="spalte faecher" aria-label="Fächer">
+      <h2>Fächer des Fahrzeugs</h2>
+      <p class="hinweis">
+        Fest eingebaute Fächer ohne Platz im Raster; wie ein Wagen mit Kisten und losem Material.
+      </p>
+      <app-wagen-liste
+        art="fach"
+        [wagen]="entwurf.inhalt.faecher"
+        [gewaehlt]="aktivesFach()?.fach?.id ?? null"
+        [voll]="fachVoll()"
+        (wagenGewaehlt)="gewaehltFachId.set($event)"
+        (hinzugefuegt)="fachNeu($event)"
+        (verschoben)="fachVerschoben($event)"
+        (entfernt)="fachEntfernt($event)"
+      />
+      @if (aktivesFach(); as aktiv) {
+        <app-wagen-editor
+          art="fach"
+          [wagen]="aktiv.fach"
+          [nummer]="aktiv.nummer"
+          [flaeche]="entwurf.inhalt.ladeflaeche"
+          [kisten]="stammdaten.kisten()"
+          [artikel]="stammdaten.artikel()"
+          (textGeaendert)="fachText($event)"
+          (kisteHinzugefuegt)="fachKisteDazu($event)"
+          (anzahlGeaendert)="fachKisteAnzahl($event)"
+          (kisteEntfernt)="fachKisteWeg($event)"
+          (materialArtikelHinzugefuegt)="fachMaterialArtikel($event)"
+          (materialFreiHinzugefuegt)="fachMaterialFrei($event)"
+          (materialGeaendert)="fachMaterialGeaendert($event)"
+          (materialEntfernt)="fachMaterialWeg($event)"
+        />
+      }
+    </section>
+  </div>
+} @else if (store.nichtGefunden()) {
+  <app-leerzustand icon="search_off" titel="Beladung nicht gefunden" />
+}

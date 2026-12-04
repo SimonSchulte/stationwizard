@@ -3,6 +3,12 @@
   zurueck="/fahrzeuge/liste"
   zurueckText="Zurück zur Fahrzeugliste"
 >
+  @if (!store.istNeu() && store.entwurf(); as fahrzeug) {
+    <a matButton="outlined" [routerLink]="['/beladung/fahrzeug', fahrzeug.id]">
+      <mat-icon>view_quilt</mat-icon>
+      Beladung
+    </a>
+  }
   <button matButton="filled" (click)="speichern()" [disabled]="!kannSpeichern()">
     <mat-icon>save</mat-icon>
     {{ store.speichertGerade() ? 'Speichert …' : 'Speichern' }}

@@ -1,0 +1,90 @@
+<h2 mat-dialog-title>Zettel erstellen</h2>
+<mat-dialog-content>
+  <p class="nachricht">
+    Die Zettel werden aus der gespeicherten Beladung und den Kisten-Stammdaten erzeugt. Der Stand
+    steht auf jedem Zettel.
+  </p>
+
+  <div class="felder">
+    <mat-form-field appearance="outline">
+      <mat-label>Stand</mat-label>
+      <input
+        matInput
+        placeholder="TT.MM.JJJJ"
+        [matDatepicker]="standPicker"
+        [value]="standDatum()"
+        (dateChange)="standGewaehlt($event)"
+      />
+      <mat-datepicker-toggle matSuffix [for]="standPicker" />
+      <mat-datepicker #standPicker />
+    </mat-form-field>
+
+    @if (daten.fahrzeuge.length > 0) {
+      <mat-form-field appearance="outline">
+        <mat-label>Fahrzeug</mat-label>
+        <mat-select [value]="fahrzeugId()" (valueChange)="fahrzeugId.set($event)">
+          <mat-option [value]="null">ohne Fahrzeugangabe</mat-option>
+          @for (fahrzeug of daten.fahrzeuge; track fahrzeug.id) {
+            <mat-option [value]="fahrzeug.id">
+              {{ fahrzeug.funkrufname || 'ohne Funkrufname' }},
+              {{ fahrzeug.kennzeichen || 'ohne Kennzeichen' }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <div class="arten" role="group" aria-label="Zettelarten">
+      <span class="beschriftung">Zettelarten</span>
+      <mat-chip-listbox multiple aria-label="Zettelarten">
+        <mat-chip-option
+          [selected]="arten().has('lkw')"
+          (selectionChange)="artUmschalten('lkw', $event.selected)"
+        >
+          LKW-Zettel
+        </mat-chip-option>
+        <mat-chip-option
+          [selected]="arten().has('wagen')"
+          (selectionChange)="artUmschalten('wagen', $event.selected)"
+        >
+          Wagen-Zettel
+        </mat-chip-option>
+        @if (daten.inhalt.faecher.length > 0) {
+          <mat-chip-option
+            [selected]="arten().has('faecher')"
+            (selectionChange)="artUmschalten('faecher', $event.selected)"
+          >
+            Fach-Zettel
+          </mat-chip-option>
+        }
+        <mat-chip-option
+          [selected]="arten().has('kisten')"
+          (selectionChange)="artUmschalten('kisten', $event.selected)"
+        >
+          Kisten-Zettel
+        </mat-chip-option>
+      </mat-chip-listbox>
+    </div>
+
+    @if (wagenWahl().length > 1) {
+      <mat-form-field appearance="outline">
+        <mat-label>Wagen (leer: alle)</mat-label>
+        <mat-select multiple [value]="wagenIds()" (valueChange)="wagenIds.set($event)">
+          @for (wagen of wagenWahl(); track wagen.id) {
+            <mat-option [value]="wagen.id">{{ wagen.text }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </div>
+
+  @if (daten.inhalt.wagen.length === 0 && daten.inhalt.faecher.length === 0) {
+    <p class="hinweis">Die Beladung hat noch keine Wagen oder Fächer.</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton [mat-dialog-close]="undefined">Abbrechen</button>
+  <button matButton="filled" [disabled]="!kannDrucken()" (click)="bestaetigen()">
+    Zettel drucken
+  </button>
+</mat-dialog-actions>

@@ -1,10 +1,16 @@
 import {
+  BeladungFuerPfad,
+  FEHLENDE_HERKUNFT,
+  herkunftText,
+} from '../../beladung/services/beladung-pfad';
+import {
   AufbauEinheit,
+  AufbauHerkunft,
   AufbauInhalt,
   AufbauKistenPosition,
   istStandardKiste,
 } from '../models/aufbau.model';
-import { Artikel, Lager } from '../models/stammdaten.model';
+import { Artikel, Kiste, Lager } from '../models/stammdaten.model';
 import { DruckAbschnitt, DruckLaufzettel, DruckPosition } from '../models/druck.model';
 import { Kistenschild, mengeText, schildZeile } from './kisten-pdf-definition';
 import { abschnittFarbeHex } from './zettel-pdf-definition';
@@ -21,6 +27,9 @@ export const STANDARD_INHALT = 'Standardbestückung – nach Kistenbeschriftung 
 export interface KistenschildStammdaten {
   lager: readonly Lager[];
   artikel: readonly Artikel[];
+  /** Kisten der Stammdaten und Beladungen: lösen die Herkunft einer Kiste (Fahrzeug › Wagen › Kiste) auf. */
+  kisten?: readonly Pick<Kiste, 'id' | 'name'>[];
+  beladungen?: readonly BeladungFuerPfad[];
 }
 
 function positionsZeile(p: AufbauKistenPosition, artikel: ReadonlyMap<string, Artikel>): string {
@@ -32,6 +41,16 @@ function positionsZeile(p: AufbauKistenPosition, artikel: ReadonlyMap<string, Ar
     menge: p.menge,
     bemerkung: p.bemerkung,
   });
+}
+
+/** Pfad der Herkunft einer Kiste aus einer Beladung („72 GW BT02 › Wagen 2, Küche“), sonst leer. */
+function herkunftPfad(herkunft: AufbauHerkunft | undefined, daten: KistenschildStammdaten): string {
+  if (!herkunft) return '';
+  const namen = new Map((daten.kisten ?? []).map((k) => [k.id, k.name]));
+  return (
+    herkunftText(herkunft, daten.beladungen ?? [], (id) => namen.get(id) ?? '(Kiste fehlt)') ??
+    FEHLENDE_HERKUNFT
+  );
 }
 
 /** „Kaltlager · Regal“: Lager mit Platz, soweit der Platz im Lager noch geführt wird. */
@@ -60,7 +79,9 @@ export function schilderAusAufbau(
       } else if (eintrag.art === 'kiste') {
         const schild: Kistenschild = {
           titel: eintrag.name,
-          heimatlager: lagerMitPlatz(lager, eintrag.lagerId, eintrag.platzId),
+          heimatlager:
+            herkunftPfad(eintrag.herkunft, daten) ||
+            lagerMitPlatz(lager, eintrag.lagerId, eintrag.platzId),
           zeilen: eintrag.inhalt.map((p) => positionsZeile(p, artikel)),
           rahmenFarbe,
         };
@@ -139,7 +160,9 @@ export function kistenzettelAusAufbau(
           id,
           herkunftId: null,
           ueberschrift: `${eintrag.name} packen`,
-          lagerort: lagerMitPlatz(lager, eintrag.lagerId, eintrag.platzId),
+          lagerort:
+            herkunftPfad(eintrag.herkunft, daten) ||
+            lagerMitPlatz(lager, eintrag.lagerId, eintrag.platzId),
           transportMit: ziel,
           auftraggeber: '',
           fachgruppe: null,

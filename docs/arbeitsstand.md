@@ -3942,3 +3942,67 @@ Ausgenommen: die öffentlichen Erfassungsseiten (`oeffentlich/`) behalten die Sy
 vorgegeben ist; die älteren PDFs (Aufbau, Fahrzeugbogen) nutzen weiter die pdfmake-Standardschrift; die Unterschriftsschriften bleiben.
 Geprüft: Build, Specs, Chromium (Schrift geladen, Kalender-Jahresraster auf Desktop und Mobil). **Nicht geprüft:** alle übrigen Seiten einzeln
 auf Umbrüche (Maven Pro ist etwas breiter als Roboto).
+
+## Beladung (Fahrzeug-Zettel)
+
+Konzept `docs/konzept-beladung.md`, Mockup `docs/entwuerfe/fahrzeug-beladung-zettel.html`. Alle drei Stufen sind
+umgesetzt, aber **nicht deployt**. Die Migration `0032_beladung.sql` ist am 02.12.2026 in
+`EINSATZPLANUNG_DB` eingespielt und in `d1_migrations` vermerkt (`docs/einrichtung.md`, Punkt 5a); der Worker mit der
+Beladung wartet auf das Deployment.
+
+- **Worker (Stufe 1):** Tabellen `beladungen` und `beladung_fahrzeuge`, Endpunkte
+  `/api/einsatzplanung/beladungen` (GET/POST) und `…/<UUID>` (GET/PUT/DELETE), strenge Prüfung (Raster,
+  Platz im Raster, keine Überschneidung, Kisten je Wagen einmal, Grenzen), Titel und Fahrzeug eindeutig,
+  Zuordnung in einer `db.batch()` an die Version gebunden, Löschschutz der Kiste. Tests gegen echtes SQLite und die
+  echten Migrationen (`worker/tests/einsatzplanung-beladung.spec.ts`, 29 Tests, darunter 412 ohne Nebenwirkung auf die
+  Zuordnung, Primärschlüsselkollision aus einem Rennen und Löschschutz).
+- **Frontend (Stufe 2):** Modul `src/app/beladung/` mit Modell, Prüfung (Spiegel des Workers), Platzberechnung,
+  Bearbeiten, Store mit Entwurf/Rückgängig/Konflikt, Speicher-Adapter mit Abruf-Puffer, Liste, Editor,
+  Fahrzeug-Seite und Menüeintrag unter Fahrzeuge; im Fahrzeug-Detail der Knopf „Beladung“ (Route, kein Import).
+- **Druck (Stufe 3):** drei A5-Querzettel im Rahmen der Vorlage „Kistenbezeichnung“, zwei je A4-Blatt, Dialog
+  „Zettel erstellen“ (Stand, Fahrzeug, Zettelarten, Wagen). Das Layout wurde mit der echten pdfmake-Bibliothek erzeugt
+  und als PDF-Raster angesehen (LKW-, Wagen-, Kisten-Zettel).
+- **Geprüft:** `npm run worker:check`, `npm run worker:test` (1077 Tests), `ng test` (2022 bestanden), `ng build`,
+  `prettier --check`. Browser (Chromium, Desktop und 390 px) gegen eine **nachgebildete** API (Liste, Editor mit Wagen,
+  Platz über mehrere Stellplätze, Überschneidung sperrt „Speichern“, Speichern mit Anlage und anschließender Route,
+  Zettel-Dialog, Fahrzeug-Seite, Verlassen-Schutz). Nicht geprüft: echter Worker mit D1, Direktdruck im Browser,
+  `npm run test:spa`, `npm run deploy:dry-run`.
+- **Bekannte Grenzen:** Der Editor ist eine Desktop-Bedienung (Raster und Plätze); „Zettel erstellen“ funktioniert
+  überall. Eine tote Fahrzeugzuordnung nach dem Löschen eines Fahrzeugs bleibt liegen und wird ignoriert. Die Zettel
+  lesen Kisten live aus den Stammdaten (Entscheidung des Betreibers).
+- **Vorher bestehend, nicht Teil dieser Arbeit:** Zwei Tests in
+  `hiorg-veranstaltungen-quelle.service.spec.ts` schlagen seit Dezember 2026 fehl, weil sie ein festes Fenster
+  (`monat=2026-05`) gegen das Datum von heute erwarten.
+
+### Beladung: einzelnes Material und Herkunft im Aufbau
+
+Nachtrag zum PR „Beladung“ (siehe `docs/konzept-beladung.md`, Abschnitt 11).
+
+- **Material auf dem Wagen:** `wagen[].material` im Worker (Prüfung, Verweisprüfung der Katalogartikel, Löschschutz des
+  Artikels), im Client (Modell, Prüfung, reine Änderungen, `WagenEditor` mit Artikelsuche und freiem Artikel) und auf dem
+  Wagen-Zettel.
+- **Herkunft im Aufbau:** `herkunft` an Katalog- und freiem Artikel (Worker-Prüfung gegen `beladungen`, Schutz der
+  Beladung, Wagen und Kisten), Pfad-Auflösung `beladung-pfad.ts`, eigene Gruppe auf dem Laufzettel, Auswahl in der
+  „Lager“-Spalte des `EinheitDetail` („Aus einer Beladung“), Prüfhinweis `herkunft-entfallen`.
+- **Geprüft:** `worker:check`, `worker:test` (neue Tests: Material 6, Herkunft 16), `ng test` (neue Tests in Pfad,
+  Bearbeiten, Prüfung, Zettel, Abgleich, `EinheitDetail`, `WagenEditor`), `ng build`, Browser (Chromium) gegen eine
+  nachgebildete API: Material im Editor (Desktop und 390 px), Herkunftsauswahl und „(Herkunft fehlt)“ im Aufbau, PDF
+  des Wagen-Zettels mit pdfmake erzeugt und angesehen. Nicht geprüft: echter Worker mit D1, Direktdruck im Browser.
+- **Hinweis zur Migration:** Es sind keine Schemaänderungen nötig; Material und Herkunft liegen im JSON-Inhalt. Die
+  bereits eingespielte `0032` genügt.
+
+### Beladung: Herkunft für Kisten und Drag and drop (03.12.2026)
+
+- **Herkunft auch an Kisten im Aufbau:** Worker-Prüfung (`herkunft` an `art: 'kiste'`, Schutz der Beladung wie bei Artikeln),
+  Client (Prüfung, Ändern, Zettelgruppe, Prüfhinweis, Auswahl im `EinheitDetail`), Kistenschild und Packzettel nennen den
+  Pfad statt des Heimatlagers.
+- **Drag and drop im Beladungs-Editor:** Wagen aus der Liste oder dem Grundriss auf einen freien Stellplatz ziehen, Wagen in
+  der Liste umsortieren. Im Chromium-Lauf gegen die nachgebildete API (echte Mausereignisse) sind beide Wege geprüft;
+  Touch wird nicht unterstützt.
+- **Geprüft:** `worker:check`, `worker:test`, `ng test` für Beladung und Einsatz, `ng build`.
+
+## Beladung: Fächer (04.12.2026)
+
+Fächer im Fahrzeugtyp (Worker-Prüfung, Editor, Fach-Zettel). Geprüft: Worker-Tests (1105), Angular-Tests der Beladung (104), `ng build`, PDF-Sichtprüfung der Zettel, Browser (Chromium, Mock-API) Fach anlegen und Speichern. Nicht geprüft: echter Worker mit D1; Herkunft im Aufbau kennt Fächer nicht.
+
+Nachtrag: Fächer sind als Herkunft im Aufbau wählbar (`herkuenfteGibtEs()`, Löschschutz für Fächer und ihre Kisten, `beladung-pfad.ts`). Geprüft: `npm run worker:test` (1107 Tests), Angular-Suite (nur die zwei bekannten datumsabhängigen Fehler in `hiorg-veranstaltungen-quelle`), `tsc` für App und Spec. Im Browser (Chromium, 1280 und 390 px, gemockte API) geprüft: Auswahl und Anzeige der Fach-Herkunft im Aufbau. Nicht geprüft: echter Worker mit D1.

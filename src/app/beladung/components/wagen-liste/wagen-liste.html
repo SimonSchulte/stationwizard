@@ -1,0 +1,93 @@
+<ol class="liste" [attr.aria-label]="istFach() ? 'Fächer' : 'Wagen'">
+  @for (
+    eintrag of wagen();
+    track eintrag.id;
+    let i = $index;
+    let erster = $first;
+    let letzter = $last
+  ) {
+    <li
+      class="zeile"
+      draggable="true"
+      [class.gewaehlt]="gewaehlt() === eintrag.id"
+      [class.ziel]="zielId() === eintrag.id"
+      (dragstart)="ziehen($event, eintrag.id)"
+      (dragover)="darueber($event, eintrag.id)"
+      (dragleave)="verlassen(eintrag.id)"
+      (drop)="ablegen($event, eintrag.id)"
+    >
+      <div
+        class="kopf"
+        role="button"
+        tabindex="0"
+        [attr.aria-pressed]="gewaehlt() === eintrag.id"
+        (click)="wagenGewaehlt.emit(eintrag.id)"
+        (keydown.enter)="wagenGewaehlt.emit(eintrag.id)"
+        (keydown.space)="$event.preventDefault(); wagenGewaehlt.emit(eintrag.id)"
+      >
+        <mat-icon class="griff" aria-hidden="true" fontIcon="drag_indicator" />
+        <strong class="nummer">{{ istFach() ? 'F' : '' }}{{ i + 1 }}</strong>
+        <span class="name">
+          {{ eintrag.name }}
+          @if (eintrag.untertitel) {
+            <small>{{ eintrag.untertitel }}</small>
+          }
+        </span>
+        <span class="kisten"
+          >{{ kistenSumme(eintrag) }} Kisten{{ ohnePlatz(eintrag) ? ', ohne Platz' : '' }}</span
+        >
+      </div>
+      <button
+        matIconButton
+        type="button"
+        aria-label="Nach oben"
+        [matTooltip]="
+          istFach() ? 'Nach oben (Fachnummer kleiner)' : 'Nach oben (Wagennummer kleiner)'
+        "
+        [disabled]="erster"
+        (click)="verschoben.emit({ id: eintrag.id, schritt: -1 })"
+      >
+        <mat-icon>arrow_upward</mat-icon>
+      </button>
+      <button
+        matIconButton
+        type="button"
+        aria-label="Nach unten"
+        [matTooltip]="
+          istFach() ? 'Nach unten (Fachnummer größer)' : 'Nach unten (Wagennummer größer)'
+        "
+        [disabled]="letzter"
+        (click)="verschoben.emit({ id: eintrag.id, schritt: 1 })"
+      >
+        <mat-icon>arrow_downward</mat-icon>
+      </button>
+      <button
+        matIconButton
+        type="button"
+        [attr.aria-label]="istFach() ? 'Fach entfernen' : 'Wagen entfernen'"
+        [matTooltip]="istFach() ? 'Fach entfernen' : 'Wagen entfernen'"
+        (click)="entfernt.emit(eintrag.id)"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    </li>
+  }
+</ol>
+<form class="neu" (submit)="$event.preventDefault(); hinzufuegen()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ istFach() ? 'Neues Fach' : 'Neuer Wagen' }}</mat-label>
+    <input
+      matInput
+      maxlength="60"
+      [value]="neuerName()"
+      (input)="neuerName.set($any($event.target).value)"
+    />
+  </mat-form-field>
+  <button matButton="outlined" type="submit" [disabled]="voll() || !neuerName().trim()">
+    <mat-icon>add</mat-icon>
+    {{ istFach() ? 'Fach hinzufügen' : 'Wagen hinzufügen' }}
+  </button>
+</form>
+@if (voll()) {
+  <p class="hinweis">Mehr {{ istFach() ? 'Fächer' : 'Wagen' }} sind nicht möglich.</p>
+}

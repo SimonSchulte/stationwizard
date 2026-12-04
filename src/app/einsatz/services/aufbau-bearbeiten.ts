@@ -4,6 +4,7 @@ import {
   AufbauEinheit,
   AufbauEintrag,
   AufbauFreierEintrag,
+  AufbauHerkunft,
   AufbauInhalt,
   AufbauKistenEintrag,
   AufbauKistenPosition,
@@ -433,6 +434,24 @@ function mitLagerUndPlatz<T extends { lagerId: string | null; platzId?: string }
   return { ...rest, lagerId, ...(lagerId && platzId && { platzId }) } as T;
 }
 
+/**
+ * Übernimmt eine Herkunft aus einer Beladung (`null` entfernt sie). Eine Herkunft ersetzt Lager und Platz; wählt die
+ * Person danach wieder ein Lager, fällt die Herkunft weg.
+ */
+function mitHerkunft<
+  T extends { lagerId: string | null; platzId?: string; herkunft?: AufbauHerkunft },
+>(eintrag: T, aenderung: { lagerId?: string | null; herkunft?: AufbauHerkunft | null }): T {
+  if (aenderung.herkunft) {
+    const { platzId: _platz, ...rest } = eintrag;
+    return { ...rest, lagerId: null, herkunft: aenderung.herkunft } as T;
+  }
+  if (aenderung.herkunft === null || (aenderung.lagerId !== undefined && eintrag.herkunft)) {
+    const { herkunft: _herkunft, ...rest } = eintrag;
+    return rest as T;
+  }
+  return eintrag;
+}
+
 /** Platz bei der Übernahme eines freien Artikels in den Katalog: bleibt, solange das Quelllager bleibt. */
 function platzFuerVerknuepfung(
   frei: { lagerId: string | null; platzId?: string },
@@ -455,6 +474,8 @@ export function eintragAendern(
     lagerId?: string | null;
     /** Platz im (neuen) Lager; ohne Angabe fällt der Platz weg, sobald das Lager wechselt. */
     platzId?: string | null;
+    /** Herkunft aus einer Beladung statt eines Lagers; `null` entfernt sie. */
+    herkunft?: AufbauHerkunft | null;
     phase?: AufbauPhase | null;
     /** Standard-Kiste an- oder abschalten; angeschaltet wird nur bei leerem Inhalt. */
     standardInhalt?: boolean;
@@ -466,7 +487,7 @@ export function eintragAendern(
       if (x.id !== eintragId || x.art === 'wagen') return x;
       if (x.art === 'frei') {
         return {
-          ...mitLagerUndPlatz(x, aenderung),
+          ...mitHerkunft(mitLagerUndPlatz(x, aenderung), aenderung),
           ...(aenderung.name !== undefined &&
             aenderung.name.trim() !== '' && { name: aenderung.name.trim().replace(/\s+/g, ' ') }),
           ...(aenderung.menge !== undefined && { menge: aenderung.menge }),
@@ -476,7 +497,7 @@ export function eintragAendern(
       }
       if (x.art === 'artikel') {
         return {
-          ...mitLagerUndPlatz(x, aenderung),
+          ...mitHerkunft(mitLagerUndPlatz(x, aenderung), aenderung),
           ...(aenderung.menge !== undefined && { menge: aenderung.menge }),
           ...(aenderung.bemerkung !== undefined && { bemerkung: aenderung.bemerkung }),
           ...(aenderung.phase !== undefined && { phase: aenderung.phase }),
@@ -485,7 +506,7 @@ export function eintragAendern(
       const { standardInhalt: _alt, ...ohneStandard } = x;
       const standard = aenderung.standardInhalt ?? _alt === true;
       return {
-        ...mitLagerUndPlatz(ohneStandard, aenderung),
+        ...mitHerkunft(mitLagerUndPlatz(ohneStandard, aenderung), aenderung),
         ...(standard && x.inhalt.length === 0 && { standardInhalt: true }),
         ...(aenderung.name !== undefined &&
           aenderung.name.trim() !== '' && { name: aenderung.name.trim().replace(/\s+/g, ' ') }),

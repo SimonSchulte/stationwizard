@@ -795,6 +795,9 @@ class FakeStatement {
     if (this.query.startsWith('SELECT COUNT(*) AS n FROM kisten WHERE lager_id = ?')) {
       return als({ n: [...this.db.kisten.values()].filter((z) => z.lager_id === w[0]).length });
     }
+    if (this.query.startsWith('SELECT COUNT(*) AS n FROM beladungen WHERE inhalt LIKE ?')) {
+      return als({ n: 0 });
+    }
     if (this.query.startsWith('SELECT COUNT(*) AS n FROM kisten WHERE inhalt LIKE ?')) {
       const muster = (w[0] as string).replace(/^%|%$/g, '');
       return als({

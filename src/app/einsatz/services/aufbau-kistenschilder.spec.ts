@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  testId,
   testAufbauInhalt,
   testArtikelStamm,
   testEinheit,
@@ -104,5 +105,46 @@ describe('kistenzettelAusAufbau', () => {
 
   it('lässt Einheiten ohne Kiste aus', () => {
     expect(kistenzettelAusAufbau(testAufbauInhalt([testEinheit()]), daten)).toEqual([]);
+  });
+});
+
+describe('Kiste mit Herkunft aus einer Beladung', () => {
+  const herkunft = { beladungId: testId(401), wagenId: testId(301), kisteId: null };
+  const beladungen = [
+    {
+      id: testId(401),
+      titel: '72 GW BT02',
+      inhalt: {
+        ladeflaeche: { spalten: 1, zeilen: 1 },
+        faecher: [],
+        wagen: [
+          { id: testId(301), name: 'Küche', untertitel: '', platz: null, kisten: [], material: [] },
+        ],
+      },
+    },
+  ];
+  const inhaltMitHerkunft = () => {
+    const e = testEinheit({ id: testId(70) });
+    const inhalt = kisteHinzufuegen(testAufbauInhalt([e]), e.id, stamm, 1);
+    const eintragId = inhalt.einheiten[0]!.inhalt[0]!.id;
+    return eintragAendern(inhalt, e.id, eintragId, { herkunft });
+  };
+
+  it('nennt auf dem Schild und dem Packzettel den Pfad statt des Heimatlagers', () => {
+    const inhalt = inhaltMitHerkunft();
+    expect(inhalt.einheiten[0]!.inhalt[0]).toMatchObject({ lagerId: null, herkunft });
+    const mitBeladung = { ...daten, kisten: [], beladungen };
+    expect(schilderAusAufbau(inhalt, mitBeladung)[0]!.heimatlager).toBe(
+      '72 GW BT02 › Wagen 1, Küche',
+    );
+    const zettel = kistenzettelAusAufbau(inhalt, mitBeladung);
+    expect(zettel[0]!.laufzettel[0]!.lagerort).toBe('72 GW BT02 › Wagen 1, Küche');
+  });
+
+  it('nennt eine fehlende Herkunft „(Herkunft fehlt)“ und fällt ohne Herkunft auf das Lager zurück', () => {
+    expect(schilderAusAufbau(inhaltMitHerkunft(), daten)[0]!.heimatlager).toBe('(Herkunft fehlt)');
+    const e = testEinheit({ id: testId(71) });
+    const ohne = kisteHinzufuegen(testAufbauInhalt([e]), e.id, stamm, 1);
+    expect(schilderAusAufbau(ohne, daten)[0]!.heimatlager).toBe('Halle A');
   });
 });

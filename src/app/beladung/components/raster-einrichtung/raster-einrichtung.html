@@ -1,0 +1,21 @@
+<div class="felder">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Spalten</mat-label>
+    <mat-select [value]="flaeche().spalten" (valueChange)="spaltenSetzen($event)">
+      @for (n of spaltenWahl; track n) {
+        <mat-option [value]="n">{{ n }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Zeilen</mat-label>
+    <mat-select [value]="flaeche().zeilen" (valueChange)="zeilenSetzen($event)">
+      @for (n of zeilenWahl; track n) {
+        <mat-option [value]="n">{{ n }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+<p class="hinweis">
+  Spalten laufen von links nach rechts, Zeilen von vorn (Fahrerhaus) nach hinten.
+</p>

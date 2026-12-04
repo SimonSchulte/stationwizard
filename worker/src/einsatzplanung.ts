@@ -19,6 +19,13 @@ import {
   listeAufbauVorlagen,
   loescheAufbauVorlage,
 } from './einsatzplanung-aufbau-vorlagen';
+import {
+  aktualisiereBeladung,
+  legeBeladungAn,
+  leseBeladung,
+  listeBeladungen,
+  loescheBeladung,
+} from './einsatzplanung-beladungen';
 import { leseAufbau, loescheAufbau, schreibeAufbau } from './einsatzplanung-aufbauten';
 import { type EinsatzplanungKonfiguration } from './einsatzplanung-gemeinsam';
 import { aktualisiereKiste, legeKisteAn, listeKisten, loescheKiste } from './einsatzplanung-kisten';
@@ -61,6 +68,8 @@ const ARTIKEL_LISTE_PFAD = '/api/einsatzplanung/artikel';
 const ARTIKEL_PFAD = new RegExp(`^/api/einsatzplanung/artikel/(${UUID_MUSTER})$`, 'i');
 const KISTEN_LISTE_PFAD = '/api/einsatzplanung/kisten';
 const KISTE_PFAD = new RegExp(`^/api/einsatzplanung/kisten/(${UUID_MUSTER})$`, 'i');
+const BELADUNGEN_LISTE_PFAD = '/api/einsatzplanung/beladungen';
+const BELADUNG_PFAD = new RegExp(`^/api/einsatzplanung/beladungen/(${UUID_MUSTER})$`, 'i');
 
 function nichtErlaubt(erlaubt: string): Response {
   return fehlerAntwort('METHODE_NICHT_ERLAUBT', 'Methode nicht erlaubt.', 405, { Allow: erlaubt });
@@ -195,6 +204,20 @@ export async function verarbeiteEinsatzplanung(
       if (methode === 'PUT') return await aktualisiereKiste(anfrage, db, kisteId, identitaet);
       if (methode === 'DELETE') return await loescheKiste(anfrage, db, kisteId);
       return nichtErlaubt('PUT, DELETE');
+    }
+
+    if (url.pathname === BELADUNGEN_LISTE_PFAD) {
+      if (methode === 'GET') return await listeBeladungen(db);
+      if (methode === 'POST') return await legeBeladungAn(anfrage, db, identitaet);
+      return nichtErlaubt('GET, POST');
+    }
+
+    const beladungId = BELADUNG_PFAD.exec(url.pathname)?.[1]?.toLowerCase();
+    if (beladungId) {
+      if (methode === 'GET') return await leseBeladung(db, beladungId);
+      if (methode === 'PUT') return await aktualisiereBeladung(anfrage, db, beladungId, identitaet);
+      if (methode === 'DELETE') return await loescheBeladung(anfrage, db, beladungId);
+      return nichtErlaubt('GET, PUT, DELETE');
     }
 
     return pfadUngueltig();

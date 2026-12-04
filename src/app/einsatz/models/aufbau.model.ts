@@ -23,6 +23,17 @@ export const AUFBAU_GRENZEN = {
   foto: 100_000,
 } as const;
 
+/**
+ * Herkunft eines losen Artikels aus einer Beladung (Fahrzeugtyp, Wagen, optional eine Kiste auf dem Wagen). Sie
+ * ersetzt das Quelllager: dann ist `lagerId` `null` und `platzId` fehlt. Der Pfad („72 GW BT02 › Wagen 2, Küche ›
+ * Gewürzkiste“) wird beim Anzeigen und Drucken aus der Beladung gelesen.
+ */
+export interface AufbauHerkunft {
+  beladungId: string;
+  wagenId: string;
+  kisteId: string | null;
+}
+
 export interface AufbauArtikelEintrag {
   art: 'artikel';
   id: string;
@@ -33,6 +44,8 @@ export interface AufbauArtikelEintrag {
   lagerId: string | null;
   /** Platz im Lager (`lagerId`); fehlt, wenn keiner gewählt ist. Nur zusammen mit einem Lager. */
   platzId?: string;
+  /** Herkunft aus einer Beladung statt eines Lagers; schließt `lagerId` und `platzId` aus. */
+  herkunft?: AufbauHerkunft;
   phase: AufbauPhase | null;
 }
 
@@ -48,6 +61,8 @@ export interface AufbauFreierEintrag {
   lagerId: string | null;
   /** Platz im Lager (`lagerId`); fehlt, wenn keiner gewählt ist. Nur zusammen mit einem Lager. */
   platzId?: string;
+  /** Herkunft aus einer Beladung statt eines Lagers; schließt `lagerId` und `platzId` aus. */
+  herkunft?: AufbauHerkunft;
   phase: AufbauPhase | null;
 }
 
@@ -66,6 +81,8 @@ export interface AufbauKistenEintrag {
   lagerId: string | null;
   /** Platz im Lager (`lagerId`); fehlt, wenn keiner gewählt ist. Nur zusammen mit einem Lager. */
   platzId?: string;
+  /** Herkunft der Kiste aus einer Beladung statt eines Heimatlagers; schließt `lagerId` und `platzId` aus. */
+  herkunft?: AufbauHerkunft;
   anzahl: number;
   inhalt: AufbauKistenPosition[];
   /**

@@ -234,3 +234,88 @@ describe('sortiereAushang', () => {
     expect(zeilen[2]!.zusatz).not.toContain('Regal');
   });
 });
+
+const testInhalt = (eintraege: AufbauEintrag[]) => ({
+  anweisungen: '',
+  einheiten: [einheit(20, eintraege)],
+});
+
+describe('Zettel: Herkunft aus einer Beladung', () => {
+  const herkunft = (wagen: number, kiste: number | null) => ({
+    beladungId: id(401),
+    wagenId: id(300 + wagen),
+    kisteId: kiste === null ? null : id(kiste),
+  });
+  const beladungen = [
+    {
+      id: id(401),
+      titel: '72 GW BT02',
+      inhalt: {
+        ladeflaeche: { spalten: 1, zeilen: 1 },
+        faecher: [],
+        wagen: [
+          {
+            id: id(301),
+            name: 'Küche',
+            untertitel: '',
+            platz: null,
+            kisten: [{ kisteId: id(101), anzahl: 1 }],
+            material: [],
+          },
+          { id: id(302), name: 'Zelt', untertitel: '', platz: null, kisten: [], material: [] },
+        ],
+      },
+    },
+  ];
+  const daten = { ...DATEN, kisten: [{ id: id(101), name: 'Geschirrkiste' }], beladungen };
+
+  it('gruppiert nach dem Pfad hinter den Lagern, vor „Ohne Heimatlager“', () => {
+    const zettel = leiteZettelAb(
+      testInhalt([
+        art(40, 11, null, { herkunft: herkunft(2, null) }),
+        art(41, 12, null),
+        art(42, 11, 1),
+        art(43, 12, null, { herkunft: herkunft(1, 101) }),
+      ]),
+      daten,
+    )[0];
+    const trenner = zettel.posten.filter((p) => p.art === 'trenner').map((p) => p.text);
+    expect(trenner).toEqual([
+      'Halle A',
+      '72 GW BT02 › Wagen 1, Küche › Geschirrkiste',
+      '72 GW BT02 › Wagen 2, Zelt',
+      'Ohne Heimatlager',
+    ]);
+    expect(zettel.von).toBe('Halle A');
+  });
+
+  it('fasst Artikel mit gleicher Herkunft in einer Gruppe zusammen', () => {
+    const zettel = leiteZettelAb(
+      testInhalt([
+        art(40, 11, null, { herkunft: herkunft(1, null) }),
+        art(41, 12, null, { herkunft: herkunft(1, null) }),
+      ]),
+      daten,
+    )[0];
+    expect(zettel.posten.filter((p) => p.art === 'trenner')).toHaveLength(1);
+    expect(zettel.posten.filter((p) => p.art === 'zeile')).toHaveLength(2);
+  });
+
+  it('nennt eine Herkunft, die es nicht mehr gibt, „(Herkunft fehlt)“', () => {
+    const zettel = leiteZettelAb(
+      testInhalt([
+        art(40, 11, null, { herkunft: { beladungId: id(999), wagenId: id(301), kisteId: null } }),
+      ]),
+      daten,
+    )[0];
+    expect(zettel.posten[0]).toMatchObject({ art: 'trenner', text: '(Herkunft fehlt)' });
+  });
+
+  it('ohne geladene Beladungen steht der Pfad als fehlend, nichts bricht', () => {
+    const zettel = leiteZettelAb(
+      testInhalt([art(40, 11, null, { herkunft: herkunft(1, null) })]),
+      DATEN,
+    )[0];
+    expect(zettel.posten[0]).toMatchObject({ text: '(Herkunft fehlt)' });
+  });
+});

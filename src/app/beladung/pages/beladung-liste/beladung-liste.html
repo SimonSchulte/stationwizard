@@ -1,0 +1,59 @@
+<app-seitenkopf
+  titel="Beladung"
+  icon="view_quilt"
+  zurueck="/fahrzeuge"
+  zurueckText="Zurück zu den Fahrzeugen"
+>
+  <a matButton="filled" routerLink="/beladung/neu">
+    <mat-icon>add</mat-icon>
+    Beladung anlegen
+  </a>
+</app-seitenkopf>
+
+<div class="inhalt">
+  @if (store.laedt()) {
+    <app-ladeanzeige text="Beladungen werden geladen …" />
+  }
+  @if (store.ladeFehler()) {
+    <app-meldung art="fehler">{{ store.ladeFehler() }}</app-meldung>
+  }
+
+  <p class="beschreibung">
+    Je Fahrzeugtyp eine Beladung: welche Wagen wo auf der Ladefläche stehen und welche Kisten auf
+    welchem Wagen. Daraus entstehen drei Zettel: Wagenliste, Kistenliste und Inhalt.
+  </p>
+
+  @if (zeilen().length > 0) {
+    <ul class="liste">
+      @for (zeile of zeilen(); track zeile.beladung.id) {
+        <li class="zeile">
+          <a class="name" [routerLink]="['/beladung', zeile.beladung.id]">
+            <strong>{{ zeile.beladung.titel }}</strong>
+            <span class="zusatz">
+              {{ zeile.beladung.wagen }} Wagen, {{ zeile.beladung.kisten }} Kisten
+              @if (zeile.fahrzeuge.length > 0) {
+                · {{ zeile.fahrzeuge.join(', ') }}
+              } @else {
+                · kein Fahrzeug zugeordnet
+              }
+            </span>
+          </a>
+          <button
+            matButton="outlined"
+            type="button"
+            [disabled]="zeile.beladung.wagen === 0"
+            (click)="erstellen(zeile.beladung)"
+          >
+            <mat-icon>print</mat-icon>
+            Zettel erstellen…
+          </button>
+        </li>
+      }
+    </ul>
+  } @else if (!store.laedt() && !store.ladeFehler()) {
+    <app-leerzustand icon="view_quilt" titel="Noch keine Beladung">
+      Legen Sie die erste Beladung für einen Fahrzeugtyp an.
+      <a matButton="filled" leerAktion routerLink="/beladung/neu">Beladung anlegen</a>
+    </app-leerzustand>
+  }
+</div>
