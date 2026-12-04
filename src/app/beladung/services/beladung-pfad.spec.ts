@@ -42,6 +42,23 @@ describe('Pfad einer Herkunft', () => {
     expect(new Set(ziele.map((z) => z.schluessel)).size).toBe(ziele.length);
   });
 
+  it('listet und löst Fächer mit eigener Nummer auf', () => {
+    const fach = { ...inhalt.wagen[0], id: id(501), name: 'Fach vorn' };
+    const mitFach = [{ id: id(403), titel: 'Typ', inhalt: { ...inhalt, faecher: [fach] } }];
+    expect(herkunftsZiele(mitFach, kistenName).map((z) => z.text)).toEqual([
+      'Typ › Wagen 1, Küche',
+      'Typ › Wagen 1, Küche › Geschirrkiste',
+      'Typ › Wagen 2, Zelt',
+      'Typ › Fach 1, Fach vorn',
+      'Typ › Fach 1, Fach vorn › Geschirrkiste',
+    ]);
+    const nenne = (kisteId: string | null) =>
+      herkunftText({ beladungId: id(403), wagenId: id(501), kisteId }, mitFach, kistenName);
+    expect(nenne(null)).toBe('Typ › Fach 1, Fach vorn');
+    expect(nenne(id(101))).toBe('Typ › Fach 1, Fach vorn › Geschirrkiste');
+    expect(nenne(id(102))).toBeNull();
+  });
+
   it('löst eine Herkunft zum Pfadtext auf', () => {
     expect(
       herkunftText(

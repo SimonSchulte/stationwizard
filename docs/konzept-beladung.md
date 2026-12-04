@@ -269,4 +269,4 @@ Die Zettel folgen dem fotografierten Original: Titel mittig im Kopfband (Pfad kl
 
 ## Nachtrag: Fächer
 
-Ein Fahrzeugtyp hat neben den Wagen **Fächer** (`inhalt.faecher`): fest eingebaut, ohne Platz im Raster, mit Kisten und losem Material wie ein Wagen. Eigener Fach-Zettel im Layout des Wagen-Zettels ohne Grundriss; der LKW-Zettel nennt sie unter den Wagen („F1“). Nicht umgesetzt: Fächer als Herkunft im Aufbau.
+Ein Fahrzeugtyp hat neben den Wagen **Fächer** (`inhalt.faecher`): fest eingebaut, ohne Platz im Raster, mit Kisten und losem Material wie ein Wagen. Eigener Fach-Zettel im Layout des Wagen-Zettels ohne Grundriss; der LKW-Zettel nennt sie unter den Wagen („F1“). Auch als Herkunft im Aufbau wählbar: `herkunft.wagenId` darf eine Fach-Id nennen, Prüfung und Löschschutz im Worker gelten gleich, der Pfad lautet „Typ › Fach n, Name › Kiste“.

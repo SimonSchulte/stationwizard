@@ -3,7 +3,7 @@ import {
   type AufbauInhalt,
   sammleVerweise,
 } from './einsatzplanung-aufbau-pruefung';
-import { type BeladungInhalt } from './einsatzplanung-beladung-pruefung';
+import { leseBeladungInhalt, type BeladungInhalt } from './einsatzplanung-beladung-pruefung';
 import { ungueltig } from './einsatzplanung-gemeinsam';
 import { leseGespeichertePlaetze } from './einsatzplanung-stammdaten';
 
@@ -48,7 +48,7 @@ async function plaetzeGehoeren(db: D1Database, schluessel: string[]): Promise<bo
   return schluessel.every((k) => vorhanden.has(k));
 }
 
-/** Gibt es zu jeder Herkunft die Beladung, den Wagen darin und – falls genannt – die Kiste auf dem Wagen? */
+/** Gibt es zu jeder Herkunft die Beladung, den Wagen oder das Fach darin und – falls genannt – die Kiste auf dem Wagen? */
 async function herkuenfteGibtEs(db: D1Database, herkuenfte: AufbauHerkunft[]): Promise<boolean> {
   const beladungIds = [...new Set(herkuenfte.map((h) => h.beladungId))];
   const inhalte = new Map<string, BeladungInhalt>();
@@ -59,11 +59,14 @@ async function herkuenfteGibtEs(db: D1Database, herkuenfte: AufbauHerkunft[]): P
       .bind(...teil)
       .all<{ id: string; inhalt: string }>();
     // In der Spalte liegt bereits geprüftes JSON aus einem früheren Schreibvorgang.
-    for (const zeile of zeilen.results)
-      inhalte.set(zeile.id, JSON.parse(zeile.inhalt) as BeladungInhalt);
+    for (const zeile of zeilen.results) inhalte.set(zeile.id, leseBeladungInhalt(zeile.inhalt));
   }
   return herkuenfte.every((h) => {
-    const wagen = inhalte.get(h.beladungId)?.wagen.find((w) => w.id === h.wagenId);
+    // `wagenId` nennt einen Wagen oder ein Fach; die Kennungen sind im Inhalt eindeutig.
+    const inhalt = inhalte.get(h.beladungId);
+    const wagen = [...(inhalt?.wagen ?? []), ...(inhalt?.faecher ?? [])].find(
+      (w) => w.id === h.wagenId,
+    );
     return !!wagen && (h.kisteId === null || wagen.kisten.some((k) => k.kisteId === h.kisteId));
   });
 }

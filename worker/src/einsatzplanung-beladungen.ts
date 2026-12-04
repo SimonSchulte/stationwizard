@@ -285,8 +285,10 @@ export async function aktualisiereBeladung(
     .first<{ inhalt: string }>();
   if (gespeichert) {
     const alt = leseBeladungInhalt(gespeichert.inhalt);
-    const neuerInhalt = new Map(eingabe.inhalt.wagen.map((w) => [w.id, w]));
-    for (const wagen of alt.wagen) {
+    const neuerInhalt = new Map(
+      [...eingabe.inhalt.wagen, ...eingabe.inhalt.faecher].map((w) => [w.id, w]),
+    );
+    for (const wagen of [...alt.wagen, ...alt.faecher]) {
       const neu = neuerInhalt.get(wagen.id);
       const entfallen = neu
         ? wagen.kisten
@@ -300,7 +302,7 @@ export async function aktualisiereBeladung(
         ).some(Boolean)
       ) {
         return stammdatenInNutzung(
-          'Ein Wagen oder eine Kiste dieser Beladung wird in einem Aufbau als Herkunft verwendet.',
+          'Ein Wagen, ein Fach oder eine Kiste dieser Beladung wird in einem Aufbau als Herkunft verwendet.',
         );
       }
     }

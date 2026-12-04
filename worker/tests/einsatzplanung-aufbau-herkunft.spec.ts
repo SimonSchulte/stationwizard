@@ -37,11 +37,11 @@ function senden(
 
 const diagnose = (a: Response) => a.headers.get('X-Stationwizard-Diagnose');
 
-function beladung(wagen: unknown[]) {
+function beladung(wagen: unknown[], faecher: unknown[] = []) {
   return {
     id: BELADUNG,
     titel: '72 GW BT02',
-    inhalt: { ladeflaeche: { spalten: 2, zeilen: 3 }, wagen },
+    inhalt: { ladeflaeche: { spalten: 2, zeilen: 3 }, wagen, faecher },
     fahrzeugIds: [],
   };
 }
@@ -54,6 +54,12 @@ const wagen = (n: number, kisten: string[]) => ({
   kisten: kisten.map((kisteId) => ({ kisteId, anzahl: 1 })),
   material: [],
 });
+
+const FACH = id(701);
+const fach = (kisten: string[]) => {
+  const { platz: _platz, ...rest } = wagen(1, kisten);
+  return { ...rest, id: FACH, name: 'Fach 1' };
+};
 
 async function vorbereiten() {
   const db = new SqliteD1(['einsatzplanung']);
@@ -240,6 +246,43 @@ describe('Aufbau: Herkunft aus einer Beladung', () => {
       inhalt: aufbau([frei(22, { herkunft: herkunft({ beladungId: id(999) }) })]).inhalt,
     };
     expect((await senden(db, 'POST', VORLAGEN, unbekannt, NEU)).status).toBe(400);
+  });
+});
+
+describe('Herkunft aus einem Fach der Beladung', () => {
+  const aendern = (db: SqliteD1, version: string, wagenListe: unknown[], faecher: unknown[]) =>
+    senden(db, 'PUT', `${BELADUNGEN}/${BELADUNG}`, beladung(wagenListe, faecher), {
+      'If-Match': version,
+    });
+
+  it('nimmt ein Fach (mit und ohne Kiste) als Herkunft an, ein unbekanntes nicht', async () => {
+    const db = await vorbereiten();
+    expect((await aendern(db, '"1"', [wagen(1, [KISTE])], [fach([KISTE])])).status).toBe(200);
+    const ok = aufbau([
+      frei(21, { herkunft: herkunft({ wagenId: FACH }) }),
+      frei(22, { herkunft: herkunft({ wagenId: FACH, kisteId: null }) }),
+    ]);
+    expect((await senden(db, 'PUT', AUFBAU, ok, NEU)).status).toBe(201);
+    const falsch = aufbau([frei(23, { herkunft: herkunft({ wagenId: id(799), kisteId: null }) })]);
+    expect((await senden(db, 'PUT', AUFBAU, falsch, { 'If-Match': '"1"' })).status).toBe(400);
+  });
+
+  it('sperrt das Entfernen eines genannten Fachs oder seiner Kiste, nicht anderer', async () => {
+    const db = await vorbereiten();
+    await aendern(db, '"1"', [wagen(1, [KISTE])], [fach([KISTE, KISTE_2])]);
+    await senden(
+      db,
+      'PUT',
+      AUFBAU,
+      aufbau([frei(21, { herkunft: herkunft({ wagenId: FACH }) })]),
+      NEU,
+    );
+    const wagenListe = [wagen(1, [KISTE])];
+    const ohneKiste = await aendern(db, '"2"', wagenListe, [fach([KISTE_2])]);
+    expect(ohneKiste.status).toBe(409);
+    expect(diagnose(ohneKiste)).toBe('EINSATZPLANUNG_STAMMDATEN_IN_NUTZUNG');
+    expect((await aendern(db, '"2"', wagenListe, [])).status).toBe(409);
+    expect((await aendern(db, '"2"', wagenListe, [fach([KISTE])])).status).toBe(200);
   });
 });
 
