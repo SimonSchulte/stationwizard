@@ -605,3 +605,60 @@ describe('Beladung: einzelnes Material auf dem Wagen', () => {
     ).toBe(204);
   });
 });
+
+describe('Beladung: Fächer', () => {
+  const fach = (n: number, zusatz: Record<string, unknown> = {}) => ({
+    id: id(500 + n),
+    name: `Fach ${n}`,
+    untertitel: '',
+    kisten: [{ kisteId: KISTE_B, anzahl: 2 }],
+    material: [],
+    ...zusatz,
+  });
+  const mitFaechern = (faecher: unknown) => ({
+    ...beladung(),
+    inhalt: { ...beladung().inhalt, faecher },
+  });
+
+  it('nimmt Fächer an, zählt ihre Kisten mit und gibt sie wieder heraus', async () => {
+    const db = await mitKisten();
+    const angelegt = await senden(db, 'POST', BELADUNGEN, mitFaechern([fach(1)]), NEU);
+    expect(angelegt.status).toBe(201);
+    const einzeln = await (await verarbeiten(db, `${BELADUNGEN}/${id(401)}`)).json();
+    expect(einzeln.inhalt.faecher).toHaveLength(1);
+    expect(einzeln.kisten).toBe(8);
+  });
+
+  it('liest Bestand ohne Fächer als leere Liste und lässt ein fehlendes Feld beim Schreiben zu', async () => {
+    const db = await mitKisten();
+    expect((await senden(db, 'POST', BELADUNGEN, beladung(), NEU)).status).toBe(201);
+    const einzeln = await (await verarbeiten(db, `${BELADUNGEN}/${id(401)}`)).json();
+    expect(einzeln.inhalt.faecher).toEqual([]);
+  });
+
+  it('lehnt eine unbekannte Kiste, doppelte Ids und Platzangaben im Fach ab', async () => {
+    const db = await mitKisten();
+    const unbekannt = fach(1, { kisten: [{ kisteId: id(999), anzahl: 1 }] });
+    expect((await senden(db, 'POST', BELADUNGEN, mitFaechern([unbekannt]), NEU)).status).toBe(400);
+    const gleicheId = fach(1, { id: id(301) });
+    expect((await senden(db, 'POST', BELADUNGEN, mitFaechern([gleicheId]), NEU)).status).toBe(400);
+    const mitPlatz = fach(1, { platz: { zeile: 1, spalte: 1, laenge: 1, breite: 1 } });
+    expect((await senden(db, 'POST', BELADUNGEN, mitFaechern([mitPlatz]), NEU)).status).toBe(400);
+  });
+
+  it('sperrt das Löschen einer Kiste, die ein Fach nennt', async () => {
+    const db = await mitKisten();
+    expect((await senden(db, 'POST', BELADUNGEN, mitFaechern([fach(1)]), NEU)).status).toBe(201);
+    const antwort = await verarbeiten(db, `${KISTEN}/${KISTE_B}`, {
+      method: 'DELETE',
+      headers: { 'If-Match': '"1"' },
+    });
+    expect(antwort.status).toBe(409);
+  });
+
+  it('prüft die Grenze von 30 Fächern', () => {
+    const viele = Array.from({ length: 31 }, (_, i) => fach(i + 1, { kisten: [] }));
+    expect(pruefeBeladung(mitFaechern(viele))).toBeNull();
+    expect(pruefeBeladung(mitFaechern(viele.slice(0, 30)))).not.toBeNull();
+  });
+});

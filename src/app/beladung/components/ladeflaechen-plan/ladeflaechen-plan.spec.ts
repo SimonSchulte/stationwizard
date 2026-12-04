@@ -8,6 +8,7 @@ const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')
 function inhalt(): BeladungInhalt {
   return {
     ladeflaeche: { spalten: 2, zeilen: 3 },
+    faecher: [],
     wagen: [
       {
         id: id(1),

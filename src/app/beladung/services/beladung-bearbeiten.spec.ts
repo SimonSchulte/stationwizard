@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { BELADUNG_GRENZEN, BeladungInhalt, LEERE_BELADUNG_INHALT } from '../models/beladung.model';
 import {
+  fachAendern,
+  fachEntfernen,
+  fachHinzufuegen,
+  fachVerschieben,
   flaecheSetzen,
   kisteAnzahlSetzen,
   kisteEntfernen,
@@ -231,5 +235,42 @@ describe('Wagen auf einen Platz setzen (Drag and drop)', () => {
   it('liefert nach dem Setzen immer einen gültigen Inhalt', () => {
     const { inhalt, c } = aufgebaut();
     expect(istBeladungInhalt(wagenAufPlatz(inhalt, c, 3, 1))).toBe(true);
+  });
+});
+
+describe('Fächer', () => {
+  it('legt Fächer an, benennt, ordnet und entfernt sie', () => {
+    let inhalt = fachHinzufuegen(fachHinzufuegen(leer(), 'Werkzeug'), 'Kabel');
+    expect(inhalt.faecher.map((f) => f.name)).toEqual(['Werkzeug', 'Kabel']);
+    const [a, b] = inhalt.faecher.map((f) => f.id);
+    inhalt = fachVerschieben(inhalt, b, -1);
+    expect(inhalt.faecher.map((f) => f.id)).toEqual([b, a]);
+    inhalt = fachAendern(inhalt, a, { name: ' Schrauben ', untertitel: 'links' });
+    expect(inhalt.faecher[1]).toMatchObject({ name: 'Schrauben', untertitel: 'links' });
+    expect(fachAendern(inhalt, a, { name: '  ' })).toBe(inhalt);
+    inhalt = fachEntfernen(inhalt, a);
+    expect(inhalt.faecher).toHaveLength(1);
+    expect(istBeladungInhalt(inhalt)).toBe(true);
+  });
+
+  it('Kisten und Material arbeiten auf einem Fach wie auf einem Wagen', () => {
+    let inhalt = fachHinzufuegen(leer(), 'Werkzeug');
+    const fach = inhalt.faecher[0].id;
+    inhalt = kisteHinzufuegen(inhalt, fach, KISTE);
+    inhalt = kisteAnzahlSetzen(inhalt, fach, KISTE, 3);
+    inhalt = materialFreiHinzufuegen(inhalt, fach, 'Gaffa');
+    expect(inhalt.faecher[0].kisten).toEqual([{ kisteId: KISTE, anzahl: 3 }]);
+    expect(inhalt.faecher[0].material).toHaveLength(1);
+    expect(kistenSumme(inhalt.faecher[0])).toBe(3);
+    expect(istBeladungInhalt(inhalt)).toBe(true);
+    inhalt = kisteEntfernen(inhalt, fach, KISTE);
+    expect(inhalt.faecher[0].kisten).toEqual([]);
+  });
+
+  it('beachtet die Grenze für Fächer', () => {
+    let inhalt = leer();
+    for (let i = 0; i < BELADUNG_GRENZEN.faecher + 2; i++)
+      inhalt = fachHinzufuegen(inhalt, `F${i}`);
+    expect(inhalt.faecher).toHaveLength(BELADUNG_GRENZEN.faecher);
   });
 });

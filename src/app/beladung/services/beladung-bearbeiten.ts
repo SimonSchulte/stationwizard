@@ -1,5 +1,6 @@
 import {
   BELADUNG_GRENZEN,
+  BeladungFach,
   BeladungInhalt,
   BeladungPlatz,
   BeladungWagen,
@@ -12,6 +13,25 @@ import { klemmeAnRaster } from './beladung-platz';
  * Reine Änderungen am Inhalt einer Beladung. Jede Funktion liefert einen neuen Inhalt oder – wenn nichts
  * zu ändern ist oder eine Grenze erreicht wäre – denselben unveränderten Inhalt zurück.
  */
+
+/** Eine Einheit ist ein Wagen oder ein Fach; Kisten und Material arbeiten auf beiden gleich. Ids sind eindeutig. */
+function ersetzeEinheit(
+  inhalt: BeladungInhalt,
+  id: string,
+  aendern: <T extends BeladungFach>(einheit: T) => T,
+): BeladungInhalt {
+  const wagenIndex = inhalt.wagen.findIndex((w) => w.id === id);
+  if (wagenIndex >= 0) {
+    const neu = aendern(inhalt.wagen[wagenIndex]);
+    if (neu === inhalt.wagen[wagenIndex]) return inhalt;
+    return { ...inhalt, wagen: inhalt.wagen.map((w, i) => (i === wagenIndex ? neu : w)) };
+  }
+  const fachIndex = inhalt.faecher.findIndex((f) => f.id === id);
+  if (fachIndex < 0) return inhalt;
+  const neu = aendern(inhalt.faecher[fachIndex]);
+  if (neu === inhalt.faecher[fachIndex]) return inhalt;
+  return { ...inhalt, faecher: inhalt.faecher.map((f, i) => (i === fachIndex ? neu : f)) };
+}
 
 function ersetzeWagen(
   inhalt: BeladungInhalt,
@@ -115,7 +135,7 @@ export function kisteHinzufuegen(
   wagenId: string,
   kisteId: string,
 ): BeladungInhalt {
-  return ersetzeWagen(inhalt, wagenId, (wagen) => {
+  return ersetzeEinheit(inhalt, wagenId, (wagen) => {
     const vorhanden = wagen.kisten.find((k) => k.kisteId === kisteId);
     if (vorhanden) {
       if (vorhanden.anzahl >= BELADUNG_GRENZEN.anzahlMax) return wagen;
@@ -137,7 +157,7 @@ export function kisteAnzahlSetzen(
 ): BeladungInhalt {
   const neu = Math.trunc(anzahl);
   if (!Number.isFinite(neu) || neu < 1 || neu > BELADUNG_GRENZEN.anzahlMax) return inhalt;
-  return ersetzeWagen(inhalt, wagenId, (wagen) => {
+  return ersetzeEinheit(inhalt, wagenId, (wagen) => {
     const zeile = wagen.kisten.find((k) => k.kisteId === kisteId);
     if (!zeile || zeile.anzahl === neu) return wagen;
     return { ...wagen, kisten: wagen.kisten.map((k) => (k === zeile ? { ...k, anzahl: neu } : k)) };
@@ -149,7 +169,7 @@ export function kisteEntfernen(
   wagenId: string,
   kisteId: string,
 ): BeladungInhalt {
-  return ersetzeWagen(inhalt, wagenId, (wagen) =>
+  return ersetzeEinheit(inhalt, wagenId, (wagen) =>
     wagen.kisten.some((k) => k.kisteId === kisteId)
       ? { ...wagen, kisten: wagen.kisten.filter((k) => k.kisteId !== kisteId) }
       : wagen,
@@ -157,7 +177,7 @@ export function kisteEntfernen(
 }
 
 /** Zahl der Kisten (mit Anzahl) und der Kistenzeilen eines Wagens. */
-export function kistenSumme(wagen: BeladungWagen): number {
+export function kistenSumme(wagen: BeladungFach): number {
   return wagen.kisten.reduce((summe, k) => summe + k.anzahl, 0);
 }
 
@@ -165,7 +185,10 @@ export function kistenSumme(wagen: BeladungWagen): number {
 export function zaehle(inhalt: BeladungInhalt): { wagen: number; kisten: number } {
   return {
     wagen: inhalt.wagen.length,
-    kisten: inhalt.wagen.reduce((summe, wagen) => summe + kistenSumme(wagen), 0),
+    kisten: [...inhalt.wagen, ...inhalt.faecher].reduce(
+      (summe, einheit) => summe + kistenSumme(einheit),
+      0,
+    ),
   };
 }
 
@@ -175,7 +198,7 @@ export function materialArtikelHinzufuegen(
   wagenId: string,
   artikelId: string,
 ): BeladungInhalt {
-  return ersetzeWagen(inhalt, wagenId, (wagen) => {
+  return ersetzeEinheit(inhalt, wagenId, (wagen) => {
     const vorhanden = wagen.material.find((m) => m.art === 'artikel' && m.artikelId === artikelId);
     if (vorhanden) {
       const menge = Math.round((vorhanden.menge + 1) * 1000) / 1000;
@@ -204,7 +227,7 @@ export function materialFreiHinzufuegen(
 ): BeladungInhalt {
   const bereinigt = name.trim().replace(/\s+/g, ' ');
   if (bereinigt === '') return inhalt;
-  return ersetzeWagen(inhalt, wagenId, (wagen) =>
+  return ersetzeEinheit(inhalt, wagenId, (wagen) =>
     wagen.material.length >= BELADUNG_GRENZEN.materialJeWagen
       ? wagen
       : {
@@ -240,7 +263,7 @@ export function materialAendern(
   id: string,
   aenderung: MaterialAenderung,
 ): BeladungInhalt {
-  return ersetzeWagen(inhalt, wagenId, (wagen) => {
+  return ersetzeEinheit(inhalt, wagenId, (wagen) => {
     const index = wagen.material.findIndex((m) => m.id === id);
     if (index < 0) return wagen;
     const alt = wagen.material[index];
@@ -279,7 +302,7 @@ export function materialEntfernen(
   wagenId: string,
   id: string,
 ): BeladungInhalt {
-  return ersetzeWagen(inhalt, wagenId, (wagen) =>
+  return ersetzeEinheit(inhalt, wagenId, (wagen) =>
     wagen.material.some((m) => m.id === id)
       ? { ...wagen, material: wagen.material.filter((m) => m.id !== id) }
       : wagen,
@@ -336,4 +359,56 @@ export function wagenAufPlatz(
     laenge: platz?.laenge ?? 1,
     breite: platz?.breite ?? 1,
   });
+}
+
+/** Neues Fach am Ende der Liste; die Reihenfolge ist die Fachnummer. */
+export function fachHinzufuegen(inhalt: BeladungInhalt, name: string): BeladungInhalt {
+  const bereinigt = name.trim();
+  if (bereinigt === '' || inhalt.faecher.length >= BELADUNG_GRENZEN.faecher) return inhalt;
+  const fach: BeladungFach = {
+    id: crypto.randomUUID(),
+    name: bereinigt.slice(0, BELADUNG_GRENZEN.wagenName),
+    untertitel: '',
+    kisten: [],
+    material: [],
+  };
+  return { ...inhalt, faecher: [...inhalt.faecher, fach] };
+}
+
+export function fachAendern(
+  inhalt: BeladungInhalt,
+  id: string,
+  aenderung: Partial<Pick<BeladungFach, 'name' | 'untertitel'>>,
+): BeladungInhalt {
+  return ersetzeEinheit(inhalt, id, (fach) => {
+    const name = (aenderung.name ?? fach.name).trim().slice(0, BELADUNG_GRENZEN.wagenName);
+    const untertitel = (aenderung.untertitel ?? fach.untertitel)
+      .trim()
+      .slice(0, BELADUNG_GRENZEN.wagenName);
+    const neuerName = name === '' ? fach.name : name;
+    return neuerName === fach.name && untertitel === fach.untertitel
+      ? fach
+      : { ...fach, name: neuerName, untertitel };
+  });
+}
+
+export function fachEntfernen(inhalt: BeladungInhalt, id: string): BeladungInhalt {
+  return inhalt.faecher.some((f) => f.id === id)
+    ? { ...inhalt, faecher: inhalt.faecher.filter((f) => f.id !== id) }
+    : inhalt;
+}
+
+/** Verschiebt ein Fach in der Reihenfolge um `schritt` Plätze. */
+export function fachVerschieben(
+  inhalt: BeladungInhalt,
+  id: string,
+  schritt: number,
+): BeladungInhalt {
+  const von = inhalt.faecher.findIndex((f) => f.id === id);
+  const nach = von + schritt;
+  if (von < 0 || nach < 0 || nach >= inhalt.faecher.length || nach === von) return inhalt;
+  const faecher = [...inhalt.faecher];
+  const [fach] = faecher.splice(von, 1);
+  faecher.splice(nach, 0, fach);
+  return { ...inhalt, faecher };
 }

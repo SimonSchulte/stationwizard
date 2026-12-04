@@ -28,12 +28,12 @@ export interface ZettelDialogDaten {
 export interface ZettelAuswahl {
   stand: string;
   fahrzeug: FahrzeugKurz | null;
-  arten: { lkw: boolean; wagen: boolean; kisten: boolean };
+  arten: { lkw: boolean; wagen: boolean; kisten: boolean; faecher: boolean };
   /** `null`: alle Wagen. */
   wagenIds: string[] | null;
 }
 
-type Art = 'lkw' | 'wagen' | 'kisten';
+type Art = 'lkw' | 'wagen' | 'faecher' | 'kisten';
 
 /** Auswahl für „Zettel erstellen“: Stand (Datum), Fahrzeug, Zettelarten und Wagen. */
 @Component({
@@ -62,7 +62,9 @@ export class ZettelDialog {
     this.daten.fahrzeugId ??
       (this.daten.fahrzeuge.length === 1 ? this.daten.fahrzeuge[0].id : null),
   );
-  protected readonly arten = signal<ReadonlySet<Art>>(new Set<Art>(['lkw', 'wagen', 'kisten']));
+  protected readonly arten = signal<ReadonlySet<Art>>(
+    new Set<Art>(['lkw', 'wagen', 'faecher', 'kisten']),
+  );
   protected readonly wagenIds = signal<string[]>([]);
 
   protected readonly standDatum = computed(() => isoZuLokalesDatum(this.stand()));
@@ -70,7 +72,10 @@ export class ZettelDialog {
     this.daten.inhalt.wagen.map((w, i) => ({ id: w.id, text: `${i + 1} ${w.name}` })),
   );
   protected readonly kannDrucken = computed(
-    () => this.arten().size > 0 && this.stand() !== '' && this.daten.inhalt.wagen.length > 0,
+    () =>
+      this.arten().size > 0 &&
+      this.stand() !== '' &&
+      (this.daten.inhalt.wagen.length > 0 || this.daten.inhalt.faecher.length > 0),
   );
 
   protected standGewaehlt(ereignis: MatDatepickerInputEvent<Date>): void {
@@ -92,7 +97,12 @@ export class ZettelDialog {
     this.dialogRef.close({
       stand: this.stand(),
       fahrzeug: this.daten.fahrzeuge.find((f) => f.id === this.fahrzeugId()) ?? null,
-      arten: { lkw: arten.has('lkw'), wagen: arten.has('wagen'), kisten: arten.has('kisten') },
+      arten: {
+        lkw: arten.has('lkw'),
+        wagen: arten.has('wagen'),
+        kisten: arten.has('kisten'),
+        faecher: arten.has('faecher'),
+      },
       wagenIds: this.wagenIds().length > 0 ? this.wagenIds() : null,
     });
   }

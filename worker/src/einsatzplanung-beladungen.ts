@@ -7,6 +7,7 @@ import {
   zaehleBeladung,
   type BeladungEingabe,
   type BeladungInhalt,
+  leseBeladungInhalt,
 } from './einsatzplanung-beladung-pruefung';
 import { aufbauVerweistAuf, aufbauHerkunftVerweistAuf } from './einsatzplanung-aufbau-verweise';
 import { pruefeBeladungVerweise } from './einsatzplanung-beladung-verweise';
@@ -128,11 +129,7 @@ export async function listeBeladungen(db: D1Database): Promise<Response> {
   return jsonAntwort({
     beladungen: zeilen.results.map((zeile) =>
       // In der Spalte liegt bereits geprüftes JSON aus einem früheren Schreibvorgang.
-      beladungJson(
-        zeile,
-        JSON.parse(zeile.inhalt) as BeladungInhalt,
-        nachBeladung.get(zeile.id) ?? [],
-      ),
+      beladungJson(zeile, leseBeladungInhalt(zeile.inhalt), nachBeladung.get(zeile.id) ?? []),
     ),
   });
 }
@@ -153,7 +150,7 @@ export async function leseBeladung(db: D1Database, id: string): Promise<Response
   return jsonAntwort(
     beladungJson(
       zeile,
-      JSON.parse(zeile.inhalt) as BeladungInhalt,
+      leseBeladungInhalt(zeile.inhalt),
       (gruppiere(zuordnungen.results).get(id) ?? []).slice(),
     ),
     200,
@@ -287,7 +284,7 @@ export async function aktualisiereBeladung(
     .bind(id)
     .first<{ inhalt: string }>();
   if (gespeichert) {
-    const alt = JSON.parse(gespeichert.inhalt) as BeladungInhalt;
+    const alt = leseBeladungInhalt(gespeichert.inhalt);
     const neuerInhalt = new Map(eingabe.inhalt.wagen.map((w) => [w.id, w]));
     for (const wagen of alt.wagen) {
       const neu = neuerInhalt.get(wagen.id);

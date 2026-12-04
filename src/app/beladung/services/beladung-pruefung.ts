@@ -3,6 +3,7 @@ import { istObjekt, istText } from '../../kern/text/pruefung';
 import {
   BELADUNG_GRENZEN,
   Beladung,
+  BeladungFach,
   BeladungInhalt,
   BeladungKistenzeile,
   BeladungMaterial,
@@ -76,10 +77,15 @@ function istMaterial(wert: unknown): wert is BeladungMaterial {
   return false;
 }
 
-function istWagen(wert: unknown, spalten: number, zeilen: number): wert is BeladungWagen {
+function istFachOderWagen(wert: unknown, mitPlatz: boolean): wert is BeladungFach {
   if (
     !istObjekt(wert) ||
-    !hatNur(wert, ['id', 'name', 'untertitel', 'platz', 'kisten', 'material'])
+    !hatNur(
+      wert,
+      mitPlatz
+        ? ['id', 'name', 'untertitel', 'platz', 'kisten', 'material']
+        : ['id', 'name', 'untertitel', 'kisten', 'material'],
+    )
   ) {
     return false;
   }
@@ -89,7 +95,6 @@ function istWagen(wert: unknown, spalten: number, zeilen: number): wert is Belad
     return false;
   const untertitel = wert['untertitel'];
   if (!istText(untertitel) || untertitel.length > BELADUNG_GRENZEN.wagenName) return false;
-  if (wert['platz'] !== null && !istBeladungPlatz(wert['platz'], spalten, zeilen)) return false;
   const kisten = wert['kisten'];
   if (!Array.isArray(kisten) || kisten.length > BELADUNG_GRENZEN.kistenzeilenJeWagen) return false;
   if (!kisten.every(istKistenzeile)) return false;
@@ -103,6 +108,12 @@ function istWagen(wert: unknown, spalten: number, zeilen: number): wert is Belad
     m.art === 'artikel' ? [m.artikelId.toLowerCase()] : [],
   );
   return new Set(artikel).size === artikel.length;
+}
+
+function istWagen(wert: unknown, spalten: number, zeilen: number): wert is BeladungWagen {
+  if (!istFachOderWagen(wert, true)) return false;
+  const platz = (wert as unknown as Record<string, unknown>)['platz'];
+  return platz === null || istBeladungPlatz(platz, spalten, zeilen);
 }
 
 /** Belegen zwei Wagen denselben Stellplatz? Wagen ohne Platz belegen nichts. */
@@ -129,7 +140,7 @@ export function ueberschneidungen(wagen: readonly BeladungWagen[]): [string, str
 }
 
 export function istBeladungInhalt(wert: unknown): wert is BeladungInhalt {
-  if (!istObjekt(wert) || !hatNur(wert, ['ladeflaeche', 'wagen'])) return false;
+  if (!istObjekt(wert) || !hatNur(wert, ['ladeflaeche', 'wagen', 'faecher'])) return false;
   const flaeche = wert['ladeflaeche'];
   if (!istObjekt(flaeche) || !hatNur(flaeche, ['spalten', 'zeilen'])) return false;
   const { spalten, zeilen } = flaeche;
@@ -139,8 +150,11 @@ export function istBeladungInhalt(wert: unknown): wert is BeladungInhalt {
   if (!Array.isArray(wagen) || wagen.length > BELADUNG_GRENZEN.wagen) return false;
   if (!wagen.every((w) => istWagen(w, spalten, zeilen))) return false;
   const typisiert = wagen as BeladungWagen[];
-  // Alle Ids im Inhalt (Wagen und Material) sind eindeutig, wie im Worker.
-  const ids = typisiert.flatMap((w) =>
+  const faecher = wert['faecher'];
+  if (!Array.isArray(faecher) || faecher.length > BELADUNG_GRENZEN.faecher) return false;
+  if (!faecher.every((f) => istFachOderWagen(f, false))) return false;
+  // Alle Ids im Inhalt (Wagen, Fächer und Material) sind eindeutig, wie im Worker.
+  const ids = [...typisiert, ...(faecher as BeladungFach[])].flatMap((w) =>
     [w.id, ...w.material.map((m) => m.id)].map((i) => i.toLowerCase()),
   );
   if (new Set(ids).size !== ids.length) return false;

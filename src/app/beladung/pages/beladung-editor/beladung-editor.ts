@@ -33,6 +33,10 @@ import { WagenEditor } from '../../components/wagen-editor/wagen-editor';
 import { WagenListe } from '../../components/wagen-liste/wagen-liste';
 import { BELADUNG_GRENZEN, BeladungPlatz, Ladeflaeche } from '../../models/beladung.model';
 import {
+  fachAendern,
+  fachEntfernen,
+  fachHinzufuegen,
+  fachVerschieben,
   flaecheSetzen,
   kisteAnzahlSetzen,
   kisteEntfernen,
@@ -98,6 +102,7 @@ export class BeladungEditor {
 
   protected readonly grenzen = BELADUNG_GRENZEN;
   protected readonly gewaehltId = signal<string | null>(null);
+  protected readonly gewaehltFachId = signal<string | null>(null);
 
   protected readonly kopfTitel = computed(
     () =>
@@ -114,6 +119,20 @@ export class BeladungEditor {
     const wagen = inhalt.wagen[index];
     return wagen ? { wagen, nummer: index + 1 } : null;
   });
+  /** Gewähltes Fach; ohne (oder bei verschwundener) Wahl das erste. */
+  protected readonly aktivesFach = computed(() => {
+    const inhalt = this.store.inhalt();
+    if (!inhalt) return null;
+    const index = Math.max(
+      0,
+      inhalt.faecher.findIndex((f) => f.id === this.gewaehltFachId()),
+    );
+    const fach = inhalt.faecher[index];
+    return fach ? { fach, nummer: index + 1 } : null;
+  });
+  protected readonly fachVoll = computed(
+    () => (this.store.inhalt()?.faecher.length ?? 0) >= BELADUNG_GRENZEN.faecher,
+  );
   protected readonly voll = computed(
     () => (this.store.inhalt()?.wagen.length ?? 0) >= BELADUNG_GRENZEN.wagen,
   );
@@ -122,7 +141,10 @@ export class BeladungEditor {
   );
   /** Gedruckt wird der gespeicherte Stand, deshalb erst nach dem Speichern. */
   protected readonly kannDrucken = computed(
-    () => !this.store.istNeu() && !this.store.geaendert() && !!this.store.inhalt()?.wagen.length,
+    () =>
+      !this.store.istNeu() &&
+      !this.store.geaendert() &&
+      !!(this.store.inhalt()?.wagen.length || this.store.inhalt()?.faecher.length),
   );
   protected readonly warnungUeberschneidung = computed(() => {
     const inhalt = this.store.inhalt();
@@ -167,6 +189,7 @@ export class BeladungEditor {
     if (id !== 'neu' && this.store.entwurf()?.id === id) return;
     await this.store.oeffne(id);
     this.gewaehltId.set(this.store.inhalt()?.wagen[0]?.id ?? null);
+    this.gewaehltFachId.set(this.store.inhalt()?.faecher[0]?.id ?? null);
   }
 
   protected titelAendern(ereignis: Event): void {
@@ -258,6 +281,78 @@ export class BeladungEditor {
     }
   }
 
+  protected fachNeu(name: string): void {
+    const inhalt = this.store.inhalt();
+    if (!inhalt) return;
+    const neu = fachHinzufuegen(inhalt, name);
+    this.store.aendern(neu);
+    this.gewaehltFachId.set(neu.faecher.at(-1)?.id ?? null);
+  }
+
+  protected fachVerschoben(ereignis: { id: string; schritt: number }): void {
+    const inhalt = this.store.inhalt();
+    if (inhalt) this.store.aendern(fachVerschieben(inhalt, ereignis.id, ereignis.schritt));
+  }
+
+  protected async fachEntfernt(id: string): Promise<void> {
+    const inhalt = this.store.inhalt();
+    const fach = inhalt?.faecher.find((f) => f.id === id);
+    if (!inhalt || !fach) return;
+    if (fach.kisten.length > 0 || fach.material.length > 0) {
+      const ok = await this.dialog.bestaetigen(
+        `„${fach.name}“ hat Kisten oder Material. Sie gehen mit dem Fach verloren; „Rückgängig“ holt sie zurück.`,
+        'Fach entfernen',
+        'Fach entfernen',
+      );
+      if (!ok) return;
+    }
+    this.store.aendern(fachEntfernen(inhalt, id));
+  }
+
+  protected fachText(aenderung: { name?: string; untertitel?: string }): void {
+    this.aufFach((inhalt, id) => fachAendern(inhalt, id, aenderung));
+  }
+
+  protected fachKisteDazu(kisteId: string): void {
+    this.aufFach((inhalt, id) => kisteHinzufuegen(inhalt, id, kisteId));
+  }
+
+  protected fachKisteAnzahl(ereignis: { kisteId: string; anzahl: number }): void {
+    this.aufFach((inhalt, id) => kisteAnzahlSetzen(inhalt, id, ereignis.kisteId, ereignis.anzahl));
+  }
+
+  protected fachKisteWeg(kisteId: string): void {
+    this.aufFach((inhalt, id) => kisteEntfernen(inhalt, id, kisteId));
+  }
+
+  protected fachMaterialArtikel(artikelId: string): void {
+    this.aufFach((inhalt, id) => materialArtikelHinzufuegen(inhalt, id, artikelId));
+  }
+
+  protected fachMaterialFrei(name: string): void {
+    this.aufFach((inhalt, id) => materialFreiHinzufuegen(inhalt, id, name));
+  }
+
+  protected fachMaterialGeaendert(aenderung: { id: string } & MaterialAenderung): void {
+    const { id: materialId, ...rest } = aenderung;
+    this.aufFach((inhalt, id) => materialAendern(inhalt, id, materialId, rest));
+  }
+
+  protected fachMaterialWeg(materialId: string): void {
+    this.aufFach((inhalt, id) => materialEntfernen(inhalt, id, materialId));
+  }
+
+  private aufFach(
+    aendern: (
+      inhalt: NonNullable<ReturnType<BeladungStoreService['inhalt']>>,
+      id: string,
+    ) => ReturnType<typeof wagenAendern>,
+  ): void {
+    const inhalt = this.store.inhalt();
+    const aktiv = this.aktivesFach();
+    if (inhalt && aktiv) this.store.aendern(aendern(inhalt, aktiv.fach.id));
+  }
+
   protected kisteWeg(kisteId: string): void {
     this.aufAktivem((inhalt, id) => kisteEntfernen(inhalt, id, kisteId));
   }
@@ -294,6 +389,7 @@ export class BeladungEditor {
     }
     await this.store.neuLaden();
     this.gewaehltId.set(this.store.inhalt()?.wagen[0]?.id ?? null);
+    this.gewaehltFachId.set(this.store.inhalt()?.faecher[0]?.id ?? null);
   }
 
   protected async loeschen(): Promise<void> {

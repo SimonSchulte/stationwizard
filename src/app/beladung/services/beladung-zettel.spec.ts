@@ -39,6 +39,7 @@ const daten: ZettelDaten = {
 
 const inhalt: BeladungInhalt = {
   ladeflaeche: { spalten: 2, zeilen: 3 },
+  faecher: [],
   wagen: [
     {
       id: id(301),
@@ -162,6 +163,7 @@ describe('Zettel: einzelnes Material', () => {
   const mitMaterial: ZettelDaten = daten;
   const inhaltMitMaterial: BeladungInhalt = {
     ladeflaeche: { spalten: 1, zeilen: 1 },
+    faecher: [],
     wagen: [
       {
         id: id(301),
@@ -211,5 +213,48 @@ describe('Zettel: einzelnes Material', () => {
     expect(JSON.stringify(lkw.art === 'lkw' ? lkw.wagen : null)).not.toContain('Gaffa-Tape');
     expect(JSON.stringify(kiste)).not.toContain('Gaffa-Tape');
     expect(zettel[0].art === 'lkw' && zettel[0].kistenGesamt).toBe(1);
+  });
+});
+
+describe('Fach-Zettel', () => {
+  it('leitet je Fach einen Zettel und je Kiste im Fach einen Kistenzettel ab; der LKW-Zettel nennt die Fächer', () => {
+    const daten: ZettelDaten = {
+      artikel: new Map(),
+      lager: new Map(),
+      kisten: new Map([
+        [
+          '00000000-0000-4000-8000-000000000101',
+          { name: 'Gewürzkiste', lagerId: null, inhalt: [] },
+        ],
+      ]),
+    };
+    const inhalt = {
+      ladeflaeche: { spalten: 1, zeilen: 1 },
+      wagen: [],
+      faecher: [
+        {
+          id: '00000000-0000-4000-8000-000000000501',
+          name: 'Werkzeug',
+          untertitel: '',
+          kisten: [{ kisteId: '00000000-0000-4000-8000-000000000101', anzahl: 2 }],
+          material: [],
+        },
+      ],
+    };
+    const zettel = leiteZettelAb({ titel: 'GW', inhalt }, daten, {
+      stand: '2026-12-01',
+      arten: { lkw: true, wagen: true, faecher: true, kisten: true },
+    });
+    expect(zettel.map((z) => z.art)).toEqual(['lkw', 'fach', 'kiste', 'kiste']);
+    expect(zettel[0]).toMatchObject({
+      faecher: [{ nummer: 1, name: 'Werkzeug', kisten: 2 }],
+      kistenGesamt: 2,
+    });
+    expect(zettel[2]).toMatchObject({ pfad: 'GW › Fach 1, Werkzeug', titel: 'Gewürzkiste' });
+    const ohne = leiteZettelAb({ titel: 'GW', inhalt }, daten, {
+      stand: '2026-12-01',
+      arten: { lkw: false, wagen: false, faecher: false, kisten: false },
+    });
+    expect(ohne).toEqual([]);
   });
 });

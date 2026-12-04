@@ -1,4 +1,4 @@
-<ol class="liste" aria-label="Wagen">
+<ol class="liste" [attr.aria-label]="istFach() ? 'Fächer' : 'Wagen'">
   @for (
     eintrag of wagen();
     track eintrag.id;
@@ -26,7 +26,7 @@
         (keydown.space)="$event.preventDefault(); wagenGewaehlt.emit(eintrag.id)"
       >
         <mat-icon class="griff" aria-hidden="true" fontIcon="drag_indicator" />
-        <strong class="nummer">{{ i + 1 }}</strong>
+        <strong class="nummer">{{ istFach() ? 'F' : '' }}{{ i + 1 }}</strong>
         <span class="name">
           {{ eintrag.name }}
           @if (eintrag.untertitel) {
@@ -34,14 +34,16 @@
           }
         </span>
         <span class="kisten"
-          >{{ kistenSumme(eintrag) }} Kisten{{ eintrag.platz ? '' : ', ohne Platz' }}</span
+          >{{ kistenSumme(eintrag) }} Kisten{{ ohnePlatz(eintrag) ? ', ohne Platz' : '' }}</span
         >
       </div>
       <button
         matIconButton
         type="button"
         aria-label="Nach oben"
-        matTooltip="Nach oben (Wagennummer kleiner)"
+        [matTooltip]="
+          istFach() ? 'Nach oben (Fachnummer kleiner)' : 'Nach oben (Wagennummer kleiner)'
+        "
         [disabled]="erster"
         (click)="verschoben.emit({ id: eintrag.id, schritt: -1 })"
       >
@@ -51,7 +53,9 @@
         matIconButton
         type="button"
         aria-label="Nach unten"
-        matTooltip="Nach unten (Wagennummer größer)"
+        [matTooltip]="
+          istFach() ? 'Nach unten (Fachnummer größer)' : 'Nach unten (Wagennummer größer)'
+        "
         [disabled]="letzter"
         (click)="verschoben.emit({ id: eintrag.id, schritt: 1 })"
       >
@@ -60,8 +64,8 @@
       <button
         matIconButton
         type="button"
-        aria-label="Wagen entfernen"
-        matTooltip="Wagen entfernen"
+        [attr.aria-label]="istFach() ? 'Fach entfernen' : 'Wagen entfernen'"
+        [matTooltip]="istFach() ? 'Fach entfernen' : 'Wagen entfernen'"
         (click)="entfernt.emit(eintrag.id)"
       >
         <mat-icon>delete</mat-icon>
@@ -71,7 +75,7 @@
 </ol>
 <form class="neu" (submit)="$event.preventDefault(); hinzufuegen()">
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Neuer Wagen</mat-label>
+    <mat-label>{{ istFach() ? 'Neues Fach' : 'Neuer Wagen' }}</mat-label>
     <input
       matInput
       maxlength="60"
@@ -81,9 +85,9 @@
   </mat-form-field>
   <button matButton="outlined" type="submit" [disabled]="voll() || !neuerName().trim()">
     <mat-icon>add</mat-icon>
-    Wagen hinzufügen
+    {{ istFach() ? 'Fach hinzufügen' : 'Wagen hinzufügen' }}
   </button>
 </form>
 @if (voll()) {
-  <p class="hinweis">Mehr Wagen sind nicht möglich.</p>
+  <p class="hinweis">Mehr {{ istFach() ? 'Fächer' : 'Wagen' }} sind nicht möglich.</p>
 }

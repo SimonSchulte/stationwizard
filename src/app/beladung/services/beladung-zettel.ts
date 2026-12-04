@@ -5,7 +5,7 @@ import {
   kistenZeile,
   mengeText,
 } from '../../einsatz/services/kisten-pdf-definition';
-import { Beladung, BeladungInhalt } from '../models/beladung.model';
+import { Beladung, BeladungFach, BeladungInhalt } from '../models/beladung.model';
 import { kistenSumme } from './beladung-bearbeiten';
 import { platzText } from './beladung-platz';
 
@@ -24,6 +24,8 @@ export interface LkwZettel {
   stand: string;
   inhalt: BeladungInhalt;
   wagen: { nummer: number; name: string; kisten: number }[];
+  /** Fächer des Fahrzeugs, nach den Wagen gelistet. */
+  faecher: { nummer: number; name: string; kisten: number }[];
   kistenGesamt: number;
 }
 
@@ -44,6 +46,19 @@ export interface WagenZettel {
   kistenGesamt: number;
 }
 
+/** Zettel eines Fachs: Kisten und loses Material, ohne Grundriss. */
+export interface FachZettel {
+  art: 'fach';
+  fahrzeugtyp: string;
+  nummer: number;
+  anzahlFaecher: number;
+  name: string;
+  stand: string;
+  kisten: { anzahl: number; name: string }[];
+  material: { menge: string; name: string; zusatz: string }[];
+  kistenGesamt: number;
+}
+
 export interface KistenZettel {
   art: 'kiste';
   /** „72 GW BT02 › Wagen 2, Küche“ */
@@ -56,7 +71,7 @@ export interface KistenZettel {
   ohneInhalt: boolean;
 }
 
-export type BeladungsZettel = LkwZettel | WagenZettel | KistenZettel;
+export type BeladungsZettel = LkwZettel | WagenZettel | FachZettel | KistenZettel;
 
 export interface ZettelDaten extends KistenDruckDaten {
   kisten: ReadonlyMap<string, Pick<Kiste, 'name' | 'lagerId' | 'inhalt'>>;
@@ -66,7 +81,7 @@ export interface ZettelOptionen {
   /** Aufgedrucktes Datum (ISO-Tag). */
   stand: string;
   fahrzeug?: { funkrufname: string; kennzeichen: string } | null;
-  arten: { lkw: boolean; wagen: boolean; kisten: boolean };
+  arten: { lkw: boolean; wagen: boolean; kisten: boolean; faecher?: boolean };
   /** Nur diese Wagen; ohne Angabe alle. Der LKW-Zettel nennt immer alle Wagen. */
   wagenIds?: readonly string[] | null;
 }
@@ -89,6 +104,33 @@ function fahrzeugText(fahrzeug: ZettelOptionen['fahrzeug']): string {
   ]
     .filter((teil) => teil !== '')
     .join(', ');
+}
+
+function kistenZeilen(
+  einheit: BeladungFach,
+  daten: ZettelDaten,
+): { anzahl: number; name: string }[] {
+  return einheit.kisten.map((zeile) => ({
+    anzahl: zeile.anzahl,
+    name: daten.kisten.get(zeile.kisteId)?.name ?? FEHLENDE_KISTE,
+  }));
+}
+
+function materialZeilen(
+  einheit: BeladungFach,
+  daten: ZettelDaten,
+): { menge: string; name: string; zusatz: string }[] {
+  return einheit.material.map((m) => {
+    const artikel = m.art === 'artikel' ? daten.artikel.get(m.artikelId) : undefined;
+    return {
+      menge: mengeText(m.menge),
+      name: m.art === 'artikel' ? (artikel?.name ?? FEHLENDER_ARTIKEL) : m.name,
+      zusatz: materialZusatz(
+        m.art === 'artikel' ? (artikel?.einheit ?? '') : m.einheit,
+        m.bemerkung,
+      ),
+    };
+  });
 }
 
 /**
@@ -119,7 +161,15 @@ export function leiteZettelAb(
         name: wagen.name,
         kisten: kistenSumme(wagen),
       })),
-      kistenGesamt: inhalt.wagen.reduce((summe, wagen) => summe + kistenSumme(wagen), 0),
+      faecher: inhalt.faecher.map((fach, index) => ({
+        nummer: index + 1,
+        name: fach.name,
+        kisten: kistenSumme(fach),
+      })),
+      kistenGesamt: [...inhalt.wagen, ...inhalt.faecher].reduce(
+        (summe, einheit) => summe + kistenSumme(einheit),
+        0,
+      ),
     });
   }
 
@@ -135,34 +185,47 @@ export function leiteZettelAb(
         stand: optionen.stand,
         inhalt,
         wagenId: wagen.id,
-        kisten: wagen.kisten.map((zeile) => ({
-          anzahl: zeile.anzahl,
-          name: daten.kisten.get(zeile.kisteId)?.name ?? FEHLENDE_KISTE,
-        })),
-        material: wagen.material.map((m) => {
-          const artikel = m.art === 'artikel' ? daten.artikel.get(m.artikelId) : undefined;
-          return {
-            menge: mengeText(m.menge),
-            name: m.art === 'artikel' ? (artikel?.name ?? FEHLENDER_ARTIKEL) : m.name,
-            zusatz: materialZusatz(
-              m.art === 'artikel' ? (artikel?.einheit ?? '') : m.einheit,
-              m.bemerkung,
-            ),
-          };
-        }),
+        kisten: kistenZeilen(wagen, daten),
+        material: materialZeilen(wagen, daten),
         kistenGesamt: kistenSumme(wagen),
       });
     }
   }
 
+  if (optionen.arten.faecher ?? true) {
+    inhalt.faecher.forEach((fach, index) => {
+      zettel.push({
+        art: 'fach',
+        fahrzeugtyp: titel,
+        nummer: index + 1,
+        anzahlFaecher: inhalt.faecher.length,
+        name: fach.name,
+        stand: optionen.stand,
+        kisten: kistenZeilen(fach, daten),
+        material: materialZeilen(fach, daten),
+        kistenGesamt: kistenSumme(fach),
+      });
+    });
+  }
+
   if (optionen.arten.kisten) {
-    for (const { wagen, nummer } of gewaehlt) {
+    const einheiten = [
+      ...gewaehlt.map(({ wagen, nummer }) => ({
+        einheit: wagen,
+        pfad: `${titel} › Wagen ${nummer}, ${wagen.name}`,
+      })),
+      ...inhalt.faecher.map((fach, index) => ({
+        einheit: fach,
+        pfad: `${titel} › Fach ${index + 1}, ${fach.name}`,
+      })),
+    ];
+    for (const { einheit: wagen, pfad } of einheiten) {
       for (const zeile of wagen.kisten) {
         const kiste = daten.kisten.get(zeile.kisteId);
         const positionen = kiste?.inhalt ?? [];
         const einzel: KistenZettel = {
           art: 'kiste',
-          pfad: `${titel} › Wagen ${nummer}, ${wagen.name}`,
+          pfad,
           titel: kiste?.name ?? FEHLENDE_KISTE,
           stand: optionen.stand,
           zeilen:

@@ -116,6 +116,7 @@ describe('Kiste mit Herkunft aus einer Beladung', () => {
       titel: '72 GW BT02',
       inhalt: {
         ladeflaeche: { spalten: 1, zeilen: 1 },
+        faecher: [],
         wagen: [
           { id: testId(301), name: 'Küche', untertitel: '', platz: null, kisten: [], material: [] },
         ],

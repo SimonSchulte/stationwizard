@@ -19,6 +19,7 @@ describe('BeladungZettelDienst', () => {
   });
   const inhalt: BeladungInhalt = {
     ladeflaeche: { spalten: 1, zeilen: 1 },
+    faecher: [],
     wagen: [
       {
         id: 'a0000000-0000-4000-8000-000000000001',
@@ -38,7 +39,7 @@ describe('BeladungZettelDienst', () => {
     auswahl = {
       stand: '2026-12-01',
       fahrzeug: { id: 'f', funkrufname: 'GW 1', kennzeichen: 'XY-1' },
-      arten: { lkw: true, wagen: true, kisten: true },
+      arten: { lkw: true, wagen: true, kisten: true, faecher: true },
       wagenIds: null,
     };
     const stammdaten = new InMemoryStammdatenStorage();

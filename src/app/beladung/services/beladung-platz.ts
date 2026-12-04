@@ -55,6 +55,7 @@ export function platzZahl(platz: BeladungPlatz | null): number {
 /** Klemmt alle Plätze auf ein neues Raster (kleiner gewordene Flächen schneiden Wagen ab). */
 export function klemmeAnRaster(inhalt: BeladungInhalt, flaeche: Ladeflaeche): BeladungInhalt {
   return {
+    ...inhalt,
     ladeflaeche: flaeche,
     wagen: inhalt.wagen.map((wagen) => {
       const platz = wagen.platz;

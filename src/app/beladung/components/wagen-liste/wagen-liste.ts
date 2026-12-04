@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { BeladungWagen } from '../../models/beladung.model';
+import { BeladungFach } from '../../models/beladung.model';
 import { kistenSumme } from '../../services/beladung-bearbeiten';
 import { beginneZiehen, gezogenerWagen, zieht } from '../../services/beladung-drag';
 
@@ -17,7 +17,9 @@ import { beginneZiehen, gezogenerWagen, zieht } from '../../services/beladung-dr
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WagenListe {
-  readonly wagen = input.required<readonly BeladungWagen[]>();
+  readonly wagen = input.required<readonly BeladungFach[]>();
+  /** Die Liste zeigt Wagen oder Fächer des Fahrzeugs; Fächer haben keinen Platz im Raster. */
+  readonly art = input<'wagen' | 'fach'>('wagen');
   readonly gewaehlt = input<string | null>(null);
   /** Weitere Wagen sind nicht mehr möglich. */
   readonly voll = input(false);
@@ -31,6 +33,11 @@ export class WagenListe {
   /** Wagen, über dem gerade ein anderer schwebt (Ziel des Umsortierens). */
   protected readonly zielId = signal<string | null>(null);
   protected readonly kistenSumme = kistenSumme;
+  protected readonly istFach = computed(() => this.art() === 'fach');
+
+  protected ohnePlatz(eintrag: BeladungFach): boolean {
+    return !this.istFach() && !('platz' in eintrag && eintrag.platz);
+  }
 
   protected ziehen(ereignis: DragEvent, wagenId: string): void {
     beginneZiehen(ereignis, wagenId);

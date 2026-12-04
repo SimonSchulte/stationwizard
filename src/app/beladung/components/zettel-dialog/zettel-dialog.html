@@ -49,6 +49,14 @@
         >
           Wagen-Zettel
         </mat-chip-option>
+        @if (daten.inhalt.faecher.length > 0) {
+          <mat-chip-option
+            [selected]="arten().has('faecher')"
+            (selectionChange)="artUmschalten('faecher', $event.selected)"
+          >
+            Fach-Zettel
+          </mat-chip-option>
+        }
         <mat-chip-option
           [selected]="arten().has('kisten')"
           (selectionChange)="artUmschalten('kisten', $event.selected)"
@@ -70,8 +78,8 @@
     }
   </div>
 
-  @if (daten.inhalt.wagen.length === 0) {
-    <p class="hinweis">Die Beladung hat noch keine Wagen.</p>
+  @if (daten.inhalt.wagen.length === 0 && daten.inhalt.faecher.length === 0) {
+    <p class="hinweis">Die Beladung hat noch keine Wagen oder Fächer.</p>
   }
 </mat-dialog-content>
 <mat-dialog-actions align="end">

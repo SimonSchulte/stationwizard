@@ -13,6 +13,7 @@ import { istNichtleererText, istObjekt } from './json-lesen';
 export const BELADUNG_KOERPER_GRENZE = 512 * 1024;
 export const MAX_BELADUNGEN = 50;
 export const MAX_WAGEN = 30;
+export const MAX_FAECHER = 30;
 export const MAX_KISTENZEILEN_JE_WAGEN = 50;
 export const MAX_MATERIAL_JE_WAGEN = 60;
 export const MAX_RASTER_SPALTEN = 4;
@@ -53,6 +54,15 @@ export interface BeladungMaterialFrei {
 
 export type BeladungMaterial = BeladungMaterialArtikel | BeladungMaterialFrei;
 
+/** Fach des Fahrzeugs: wie ein Wagen mit Kisten und Material, aber ohne Platz im Raster. */
+export interface BeladungFach {
+  id: string;
+  name: string;
+  untertitel: string;
+  kisten: BeladungKistenzeile[];
+  material: BeladungMaterial[];
+}
+
 export interface BeladungWagen {
   id: string;
   name: string;
@@ -65,6 +75,13 @@ export interface BeladungWagen {
 export interface BeladungInhalt {
   ladeflaeche: { spalten: number; zeilen: number };
   wagen: BeladungWagen[];
+  faecher: BeladungFach[];
+}
+
+/** Liest gespeicherten Inhalt; Bestand ohne `faecher` gilt als ohne Fächer. */
+export function leseBeladungInhalt(text: string): BeladungInhalt {
+  const inhalt = JSON.parse(text) as Omit<BeladungInhalt, 'faecher'> & { faecher?: BeladungFach[] };
+  return { ladeflaeche: inhalt.ladeflaeche, wagen: inhalt.wagen, faecher: inhalt.faecher ?? [] };
 }
 
 export interface BeladungEingabe {
@@ -171,7 +188,7 @@ export function platzUeberschneidung(wagen: readonly BeladungWagen[]): boolean {
 }
 
 export function pruefeBeladungInhalt(wert: unknown): BeladungInhalt | null {
-  if (!istObjekt(wert) || !hatNurFelder(wert, ['ladeflaeche', 'wagen'])) return null;
+  if (!istObjekt(wert) || !hatNurFelder(wert, ['ladeflaeche', 'wagen', 'faecher'])) return null;
   const flaeche = wert['ladeflaeche'];
   if (!istObjekt(flaeche) || !hatNurFelder(flaeche, ['spalten', 'zeilen'])) return null;
   const { spalten, zeilen } = flaeche;
@@ -217,8 +234,39 @@ export function pruefeBeladungInhalt(wert: unknown): BeladungInhalt | null {
     });
   }
   if (platzUeberschneidung(wagen)) return null;
+  // Fächer sind neu; fehlt die Liste (älterer Client), gilt sie als leer.
+  const rohFaecher = wert['faecher'] === undefined ? [] : wert['faecher'];
+  if (!Array.isArray(rohFaecher) || rohFaecher.length > MAX_FAECHER) return null;
+  const faecher: BeladungFach[] = [];
+  for (const eintrag of rohFaecher) {
+    if (
+      !istObjekt(eintrag) ||
+      !hatNurFelder(eintrag, ['id', 'name', 'untertitel', 'kisten', 'material'])
+    )
+      return null;
+    const id = eintrag['id'];
+    if (!istUuid(id) || ids.has(id.toLowerCase())) return null;
+    ids.add(id.toLowerCase());
+    const name = eintrag['name'];
+    if (!istNichtleererText(name)) return null;
+    const bereinigt = bereinigterName(name);
+    if (bereinigt === '' || bereinigt.length > WAGEN_NAME_MAX) return null;
+    const untertitel = eintrag['untertitel'];
+    if (!istText0bis(untertitel, WAGEN_NAME_MAX)) return null;
+    const kisten = pruefeKistenzeilen(eintrag['kisten']);
+    if (!kisten) return null;
+    const material = pruefeMaterial(eintrag['material'], ids);
+    if (!material) return null;
+    faecher.push({
+      id: id.toLowerCase(),
+      name: bereinigt,
+      untertitel: untertitel.trim(),
+      kisten,
+      material,
+    });
+  }
   // Schlüsselfolge fest: der Löschschutz sucht `"kisteId":"<id>"` im kompakten JSON.
-  return { ladeflaeche: { spalten, zeilen }, wagen };
+  return { ladeflaeche: { spalten, zeilen }, wagen, faecher };
 }
 
 export function pruefeBeladung(wert: unknown): BeladungEingabe | null {
@@ -244,11 +292,11 @@ export function pruefeBeladung(wert: unknown): BeladungEingabe | null {
   return { id: id.toLowerCase(), titel: bereinigt, inhalt, fahrzeugIds };
 }
 
-/** Kennzahlen, die ausschließlich der Worker setzt: Zahl der Wagen und Summe der Kisten. */
+/** Kennzahlen, die ausschließlich der Worker setzt: Zahl der Wagen und Summe der Kisten (Fächer zählen mit). */
 export function zaehleBeladung(inhalt: BeladungInhalt): { wagen: number; kisten: number } {
   return {
     wagen: inhalt.wagen.length,
-    kisten: inhalt.wagen.reduce(
+    kisten: [...inhalt.wagen, ...inhalt.faecher].reduce(
       (summe, w) => summe + w.kisten.reduce((s, k) => s + k.anzahl, 0),
       0,
     ),
@@ -259,7 +307,7 @@ export function zaehleBeladung(inhalt: BeladungInhalt): { wagen: number; kisten:
 export function sammleArtikelIds(inhalt: BeladungInhalt): string[] {
   return [
     ...new Set(
-      inhalt.wagen.flatMap((w) =>
+      [...inhalt.wagen, ...inhalt.faecher].flatMap((w) =>
         w.material.flatMap((m) => (m.art === 'artikel' ? [m.artikelId] : [])),
       ),
     ),
@@ -268,5 +316,7 @@ export function sammleArtikelIds(inhalt: BeladungInhalt): string[] {
 
 /** Alle Kisten-Ids, auf die der Inhalt verweist, ohne Wiederholung. */
 export function sammleKistenIds(inhalt: BeladungInhalt): string[] {
-  return [...new Set(inhalt.wagen.flatMap((w) => w.kisten.map((k) => k.kisteId)))];
+  return [
+    ...new Set([...inhalt.wagen, ...inhalt.faecher].flatMap((w) => w.kisten.map((k) => k.kisteId))),
+  ];
 }

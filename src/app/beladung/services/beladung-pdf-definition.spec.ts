@@ -30,6 +30,7 @@ const daten: ZettelDaten = {
 function inhaltMit(wagenAnzahl: number): BeladungInhalt {
   return {
     ladeflaeche: { spalten: 2, zeilen: 3 },
+    faecher: [],
     wagen: Array.from({ length: wagenAnzahl }, (_, i) => ({
       id: id(300 + i),
       name: `Wagen-Name ${i + 1}`,
@@ -165,5 +166,42 @@ describe('Beladung-PDF: einzelnes Material', () => {
     expect(text(beladungsSeiten(zettel))).toContain(
       'Noch keine Kisten oder Material auf diesem Wagen',
     );
+  });
+});
+
+describe('Beladung-PDF: Fächer', () => {
+  it('druckt Fach-Zettel mit Kisten und Material und nennt die Fächer auf dem LKW-Zettel', () => {
+    const inhalt: BeladungInhalt = {
+      ...inhaltMit(1),
+      faecher: [
+        {
+          id: id(500),
+          name: 'Werkzeugfach',
+          untertitel: '',
+          kisten: [{ kisteId: KISTE, anzahl: 2 }],
+          material: [
+            {
+              art: 'frei',
+              id: id(600),
+              name: 'Gaffa-Tape',
+              einheit: 'Rolle',
+              menge: 3,
+              bemerkung: '',
+            },
+          ],
+        },
+      ],
+    };
+    const zettel = leiteZettelAb({ titel: 'Typ', inhalt }, daten, {
+      stand: '2026-12-01',
+      arten: { lkw: true, wagen: false, faecher: true, kisten: false },
+    });
+    const pdf = text(beladungsSeiten(zettel));
+    expect(pdf).toContain('Fachliste');
+    expect(pdf).toContain('Werkzeugfach');
+    expect(pdf).toContain('Gaffa-Tape');
+    expect(pdf).toContain('Wagen und Fächer:');
+    expect(pdf).toContain('F1');
+    expect(pdf).toContain('1 Fächer');
   });
 });

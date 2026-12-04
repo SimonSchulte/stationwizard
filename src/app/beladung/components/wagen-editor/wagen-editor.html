@@ -1,5 +1,5 @@
-<section class="block" aria-label="Wagen {{ nummer() }}">
-  <h3>Wagen {{ nummer() }}</h3>
+<section class="block" [attr.aria-label]="(istFach() ? 'Fach ' : 'Wagen ') + nummer()">
+  <h3>{{ istFach() ? 'Fach' : 'Wagen' }} {{ nummer() }}</h3>
   <div class="felder">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Name</mat-label>
@@ -22,52 +22,54 @@
   </div>
 </section>
 
-<section class="block" aria-label="Platz im LKW">
-  <h3>Platz im LKW</h3>
-  <div class="felder">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Zeile (vorn nach hinten)</mat-label>
-      <mat-select [value]="wagen().platz?.zeile ?? 0" (valueChange)="platzWaehlen($event)">
-        <mat-option [value]="0">ohne Platz</mat-option>
-        @for (n of zeilenWahl(); track n) {
-          <mat-option [value]="n">{{ n }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    @if (wagen().platz; as platz) {
+@if (!istFach()) {
+  <section class="block" aria-label="Platz im LKW">
+    <h3>Platz im LKW</h3>
+    <div class="felder">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Spalte (links nach rechts)</mat-label>
-        <mat-select [value]="platz.spalte" (valueChange)="platzFeld('spalte', $event)">
-          @for (n of spaltenWahl(); track n) {
+        <mat-label>Zeile (vorn nach hinten)</mat-label>
+        <mat-select [value]="platz()?.zeile ?? 0" (valueChange)="platzWaehlen($event)">
+          <mat-option [value]="0">ohne Platz</mat-option>
+          @for (n of zeilenWahl(); track n) {
             <mat-option [value]="n">{{ n }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Länge (Stellplätze)</mat-label>
-        <mat-select [value]="platz.laenge" (valueChange)="platzFeld('laenge', $event)">
-          @for (n of laengeWahl(); track n) {
-            <mat-option [value]="n">{{ n }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Breite (Stellplätze)</mat-label>
-        <mat-select [value]="platz.breite" (valueChange)="platzFeld('breite', $event)">
-          @for (n of breiteWahl(); track n) {
-            <mat-option [value]="n">{{ n }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    }
-  </div>
-  <p class="platztext">Auf dem Zettel: {{ platzBeschreibung() }}</p>
-</section>
+      @if (platz(); as platz) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Spalte (links nach rechts)</mat-label>
+          <mat-select [value]="platz.spalte" (valueChange)="platzFeld('spalte', $event)">
+            @for (n of spaltenWahl(); track n) {
+              <mat-option [value]="n">{{ n }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Länge (Stellplätze)</mat-label>
+          <mat-select [value]="platz.laenge" (valueChange)="platzFeld('laenge', $event)">
+            @for (n of laengeWahl(); track n) {
+              <mat-option [value]="n">{{ n }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Breite (Stellplätze)</mat-label>
+          <mat-select [value]="platz.breite" (valueChange)="platzFeld('breite', $event)">
+            @for (n of breiteWahl(); track n) {
+              <mat-option [value]="n">{{ n }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+    <p class="platztext">Auf dem Zettel: {{ platzBeschreibung() }}</p>
+  </section>
+}
 
-<section class="block" aria-label="Kisten des Wagens">
+<section class="block" [attr.aria-label]="istFach() ? 'Kisten des Fachs' : 'Kisten des Wagens'">
   <h3>Kisten</h3>
   @if (wagen().kisten.length === 0) {
-    <p class="leer">Noch keine Kisten auf diesem Wagen.</p>
+    <p class="leer">Noch keine Kisten {{ istFach() ? 'in diesem Fach' : 'auf diesem Wagen' }}.</p>
   } @else {
     <ul class="kisten">
       @for (zeile of wagen().kisten; track zeile.kisteId) {
@@ -88,7 +90,7 @@
             matIconButton
             type="button"
             aria-label="Kiste entfernen"
-            matTooltip="Kiste vom Wagen nehmen"
+            [matTooltip]="istFach() ? 'Kiste aus dem Fach nehmen' : 'Kiste vom Wagen nehmen'"
             (click)="kisteEntfernt.emit(zeile.kisteId)"
           >
             <mat-icon>close</mat-icon>
@@ -111,10 +113,15 @@
   </mat-form-field>
 </section>
 
-<section class="block" aria-label="Einzelnes Material auf dem Wagen">
+<section
+  class="block"
+  [attr.aria-label]="istFach() ? 'Einzelnes Material im Fach' : 'Einzelnes Material auf dem Wagen'"
+>
   <h3>Einzelnes Material</h3>
   @if (wagen().material.length === 0) {
-    <p class="leer">Noch kein loses Material auf diesem Wagen.</p>
+    <p class="leer">
+      Noch kein loses Material {{ istFach() ? 'in diesem Fach' : 'auf diesem Wagen' }}.
+    </p>
   } @else {
     <ul class="material">
       @for (zeile of wagen().material; track zeile.id) {
@@ -175,7 +182,7 @@
             matIconButton
             type="button"
             aria-label="Material entfernen"
-            matTooltip="Material vom Wagen nehmen"
+            [matTooltip]="istFach() ? 'Material aus dem Fach nehmen' : 'Material vom Wagen nehmen'"
             (click)="materialEntfernt.emit(zeile.id)"
           >
             <mat-icon>close</mat-icon>

@@ -7,6 +7,7 @@ import { ZettelDialog, ZettelDialogDaten } from './zettel-dialog';
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const inhalt: BeladungInhalt = {
   ladeflaeche: { spalten: 2, zeilen: 3 },
+  faecher: [],
   wagen: [
     { id: id(1), name: 'Küche', untertitel: '', material: [], platz: null, kisten: [] },
     { id: id(2), name: 'Zelt', untertitel: '', material: [], platz: null, kisten: [] },
@@ -69,9 +70,10 @@ describe('ZettelDialog', () => {
   it('sperrt das Drucken ohne Zettelart und bei einer Beladung ohne Wagen', () => {
     const { fixture, element } = erzeuge();
     const dialog = fixture.componentInstance as unknown as {
-      artUmschalten(art: 'lkw' | 'wagen' | 'kisten', an: boolean): void;
+      artUmschalten(art: 'lkw' | 'wagen' | 'faecher' | 'kisten', an: boolean): void;
     };
-    for (const art of ['lkw', 'wagen', 'kisten'] as const) dialog.artUmschalten(art, false);
+    for (const art of ['lkw', 'wagen', 'faecher', 'kisten'] as const)
+      dialog.artUmschalten(art, false);
     fixture.detectChanges();
     expect(drucken(element).disabled).toBe(true);
     drucken(element).click();
@@ -80,6 +82,6 @@ describe('ZettelDialog', () => {
     TestBed.resetTestingModule();
     const { element: leer } = erzeuge({ inhalt: { ...inhalt, wagen: [] } });
     expect(drucken(leer).disabled).toBe(true);
-    expect(leer.textContent).toContain('Die Beladung hat noch keine Wagen.');
+    expect(leer.textContent).toContain('Die Beladung hat noch keine Wagen oder Fächer.');
   });
 });

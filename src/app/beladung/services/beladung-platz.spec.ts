@@ -45,6 +45,7 @@ describe('Platztext', () => {
 describe('Raster', () => {
   const inhalt: BeladungInhalt = {
     ladeflaeche: { spalten: 3, zeilen: 3 },
+    faecher: [],
     wagen: [wagen(1, { zeile: 2, spalte: 2, laenge: 2, breite: 2 }), wagen(2, null)],
   };
 
@@ -59,6 +60,7 @@ describe('Raster', () => {
   it('liefert ein Feld je Wagen mit Platz und je freiem Stellplatz', () => {
     const felder = planFelder({
       ladeflaeche: { spalten: 2, zeilen: 2 },
+      faecher: [],
       wagen: [wagen(1, { zeile: 1, spalte: 1, laenge: 2, breite: 1 })],
     });
     expect(felder.filter((f) => f.wagenId !== null)).toHaveLength(1);

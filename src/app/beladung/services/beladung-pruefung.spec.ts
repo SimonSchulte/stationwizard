@@ -23,7 +23,7 @@ function wagen(n: number, zusatz: Partial<BeladungWagen> = {}): BeladungWagen {
 }
 
 function inhalt(...w: BeladungWagen[]): BeladungInhalt {
-  return { ladeflaeche: { spalten: 2, zeilen: 3 }, wagen: w };
+  return { ladeflaeche: { spalten: 2, zeilen: 3 }, faecher: [], wagen: w };
 }
 
 describe('Beladung prüfen', () => {
@@ -47,7 +47,9 @@ describe('Beladung prüfen', () => {
     expect(
       istBeladungInhalt(inhalt(wagen(1, { platz: { zeile: 3, spalte: 1, laenge: 2, breite: 1 } }))),
     ).toBe(false);
-    expect(istBeladungInhalt({ ladeflaeche: { spalten: 5, zeilen: 1 }, wagen: [] })).toBe(false);
+    expect(
+      istBeladungInhalt({ ladeflaeche: { spalten: 5, zeilen: 1 }, faecher: [], wagen: [] }),
+    ).toBe(false);
     expect(
       istBeladungInhalt(
         inhalt(
@@ -146,6 +148,8 @@ describe('Material prüfen', () => {
   it('verlangt das Feld material', () => {
     const w = wagen(1) as unknown as Record<string, unknown>;
     delete w['material'];
-    expect(istBeladungInhalt({ ladeflaeche: { spalten: 2, zeilen: 3 }, wagen: [w] })).toBe(false);
+    expect(
+      istBeladungInhalt({ ladeflaeche: { spalten: 2, zeilen: 3 }, faecher: [], wagen: [w] }),
+    ).toBe(false);
   });
 });

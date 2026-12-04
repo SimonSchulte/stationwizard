@@ -10,6 +10,7 @@ export const BELADUNG_GRENZEN = {
   spaltenMax: 4,
   zeilenMax: 8,
   wagen: 30,
+  faecher: 30,
   kistenzeilenJeWagen: 50,
   materialJeWagen: 60,
   materialName: 100,
@@ -56,15 +57,19 @@ export interface BeladungMaterialFrei {
 
 export type BeladungMaterial = BeladungMaterialArtikel | BeladungMaterialFrei;
 
-export interface BeladungWagen {
+/** Fach des Fahrzeugs: Kisten und loses Material ohne Platz im Raster (fest eingebaut, nicht rollbar). */
+export interface BeladungFach {
   id: string;
   name: string;
   untertitel: string;
+  kisten: BeladungKistenzeile[];
+  /** Einzelnes Material, das lose im Fach liegt (nicht in einer Kiste). */
+  material: BeladungMaterial[];
+}
+
+export interface BeladungWagen extends BeladungFach {
   /** `null`: der Wagen hat noch keinen Platz im LKW. */
   platz: BeladungPlatz | null;
-  kisten: BeladungKistenzeile[];
-  /** Einzelnes Material, das lose auf dem Wagen liegt (nicht in einer Kiste). */
-  material: BeladungMaterial[];
 }
 
 /** Spalten laufen von links nach rechts, Zeilen von vorn (Fahrerhaus) nach hinten. */
@@ -77,6 +82,8 @@ export interface BeladungInhalt {
   ladeflaeche: Ladeflaeche;
   /** Die Reihenfolge ist die Wagennummer (ab 1). */
   wagen: BeladungWagen[];
+  /** Die Reihenfolge ist die Fachnummer (ab 1). */
+  faecher: BeladungFach[];
 }
 
 /** Was der Client schreibt. */
@@ -102,4 +109,5 @@ export interface GespeicherteBeladung extends Beladung {
 export const LEERE_BELADUNG_INHALT: BeladungInhalt = {
   ladeflaeche: { spalten: 2, zeilen: 3 },
   wagen: [],
+  faecher: [],
 };

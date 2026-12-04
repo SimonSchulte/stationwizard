@@ -9,6 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Artikel, Kiste } from '../../../einsatz/models/stammdaten.model';
 import {
   BELADUNG_GRENZEN,
+  BeladungFach,
   BeladungPlatz,
   BeladungWagen,
   Ladeflaeche,
@@ -42,7 +43,9 @@ const MAX_TREFFER = 30;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WagenEditor {
-  readonly wagen = input.required<BeladungWagen>();
+  readonly wagen = input.required<BeladungFach>();
+  /** Ein Fach hat keinen Platz im Raster; der Block „Platz im LKW“ entfällt. */
+  readonly art = input<'wagen' | 'fach'>('wagen');
   readonly nummer = input.required<number>();
   readonly flaeche = input.required<Ladeflaeche>();
   /** Alle Kisten der Stammdaten, aus denen der Wagen gefüllt wird. */
@@ -81,17 +84,22 @@ export class WagenEditor {
     const belegt = new Set(this.wagen().kisten.map((z) => z.kisteId));
     return this.kisten().filter((k) => !belegt.has(k.id));
   });
+  protected readonly istFach = computed(() => this.art() === 'fach');
+  protected readonly platz = computed<BeladungPlatz | null>(() => {
+    const einheit = this.wagen();
+    return 'platz' in einheit ? (einheit as BeladungWagen).platz : null;
+  });
   protected readonly platzBeschreibung = computed(
-    () => platzText(this.wagen().platz, this.flaeche()) ?? 'ohne Platz im LKW',
+    () => platzText(this.platz(), this.flaeche()) ?? 'ohne Platz im LKW',
   );
   protected readonly zeilenWahl = computed(() => zahlen(this.flaeche().zeilen));
   protected readonly spaltenWahl = computed(() => zahlen(this.flaeche().spalten));
   protected readonly laengeWahl = computed(() => {
-    const platz = this.wagen().platz;
+    const platz = this.platz();
     return platz ? zahlen(this.flaeche().zeilen - platz.zeile + 1) : [];
   });
   protected readonly breiteWahl = computed(() => {
-    const platz = this.wagen().platz;
+    const platz = this.platz();
     return platz ? zahlen(this.flaeche().spalten - platz.spalte + 1) : [];
   });
 
@@ -119,7 +127,7 @@ export class WagenEditor {
   }
 
   protected platzFeld(feld: keyof BeladungPlatz, wert: number): void {
-    const platz = this.wagen().platz;
+    const platz = this.platz();
     if (platz) this.platzGeaendert.emit({ ...platz, [feld]: wert });
   }
 

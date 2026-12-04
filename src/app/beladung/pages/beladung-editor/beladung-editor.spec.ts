@@ -107,6 +107,7 @@ describe('BeladungEditor', () => {
   async function mitZweiWagen() {
     const inhalt: BeladungInhalt = {
       ladeflaeche: { spalten: 2, zeilen: 3 },
+      faecher: [],
       wagen: [
         {
           id: 'a0000000-0000-4000-8000-000000000001',

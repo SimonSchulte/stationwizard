@@ -252,6 +252,7 @@ describe('Zettel: Herkunft aus einer Beladung', () => {
       titel: '72 GW BT02',
       inhalt: {
         ladeflaeche: { spalten: 1, zeilen: 1 },
+        faecher: [],
         wagen: [
           {
             id: id(301),

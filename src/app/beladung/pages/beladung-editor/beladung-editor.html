@@ -147,6 +147,41 @@
         </app-leerzustand>
       }
     </section>
+
+    <section class="spalte faecher" aria-label="Fächer">
+      <h2>Fächer des Fahrzeugs</h2>
+      <p class="hinweis">
+        Fest eingebaute Fächer ohne Platz im Raster; wie ein Wagen mit Kisten und losem Material.
+      </p>
+      <app-wagen-liste
+        art="fach"
+        [wagen]="entwurf.inhalt.faecher"
+        [gewaehlt]="aktivesFach()?.fach?.id ?? null"
+        [voll]="fachVoll()"
+        (wagenGewaehlt)="gewaehltFachId.set($event)"
+        (hinzugefuegt)="fachNeu($event)"
+        (verschoben)="fachVerschoben($event)"
+        (entfernt)="fachEntfernt($event)"
+      />
+      @if (aktivesFach(); as aktiv) {
+        <app-wagen-editor
+          art="fach"
+          [wagen]="aktiv.fach"
+          [nummer]="aktiv.nummer"
+          [flaeche]="entwurf.inhalt.ladeflaeche"
+          [kisten]="stammdaten.kisten()"
+          [artikel]="stammdaten.artikel()"
+          (textGeaendert)="fachText($event)"
+          (kisteHinzugefuegt)="fachKisteDazu($event)"
+          (anzahlGeaendert)="fachKisteAnzahl($event)"
+          (kisteEntfernt)="fachKisteWeg($event)"
+          (materialArtikelHinzugefuegt)="fachMaterialArtikel($event)"
+          (materialFreiHinzugefuegt)="fachMaterialFrei($event)"
+          (materialGeaendert)="fachMaterialGeaendert($event)"
+          (materialEntfernt)="fachMaterialWeg($event)"
+        />
+      }
+    </section>
   </div>
 } @else if (store.nichtGefunden()) {
   <app-leerzustand icon="search_off" titel="Beladung nicht gefunden" />

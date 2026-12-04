@@ -266,3 +266,7 @@ Auf Wunsch des Betreibers (02.12.2026):
 ## Nachtrag: Layout nach dem echten Kistenschild
 
 Die Zettel folgen dem fotografierten Original: Titel mittig im Kopfband (Pfad klein darüber), „Inhalt:“ beziehungsweise „Wagen:“ mit schlichter Liste ohne Hinterlegung und Linien, Stand-Datum rot rechts unten, Kistenzettel mit leerer Zeile „Gewicht: ___ kg“ (kein Gewichtsfeld in den Daten), Fußband mit zweizeilig fetter Zettelart links neben den Logos. Das Element „Material zur Ausgabe an Laien“ entfällt. Schrift ist durchgehend Roboto (Standard des PDF-Erzeugers).
+
+## Nachtrag: Fächer
+
+Ein Fahrzeugtyp hat neben den Wagen **Fächer** (`inhalt.faecher`): fest eingebaut, ohne Platz im Raster, mit Kisten und losem Material wie ein Wagen. Eigener Fach-Zettel im Layout des Wagen-Zettels ohne Grundriss; der LKW-Zettel nennt sie unter den Wagen („F1“). Nicht umgesetzt: Fächer als Herkunft im Aufbau.

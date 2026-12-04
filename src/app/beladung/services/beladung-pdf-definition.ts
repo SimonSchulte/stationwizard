@@ -12,7 +12,13 @@ import { formatiereDatum } from '../../kern/kalender/datum';
 import { PDF_FARBEN } from '../../kern/pdf/pdf-bibliothek';
 import { BeladungInhalt } from '../models/beladung.model';
 import { planFelder } from './beladung-platz';
-import { BeladungsZettel, KistenZettel, LkwZettel, WagenZettel } from './beladung-zettel';
+import {
+  BeladungsZettel,
+  FachZettel,
+  KistenZettel,
+  LkwZettel,
+  WagenZettel,
+} from './beladung-zettel';
 
 /**
  * PDF der Beladungszettel (Konzept `docs/konzept-beladung.md`, Abschnitt 6): A5 quer im Rahmen der Vorlage
@@ -360,16 +366,42 @@ function lkwZettel(z: LkwZettel, y0: number): Content[] {
       planB,
       y0,
     ),
-    beschriftung('Wagen:', RAND + planB + 22, INHALT_OBEN - 4, y0),
+    beschriftung(
+      z.faecher.length > 0 ? 'Wagen und Fächer:' : 'Wagen:',
+      RAND + planB + 22,
+      INHALT_OBEN - 4,
+      y0,
+    ),
     liste(
-      z.wagen.map((w) => ({ menge: String(w.nummer), name: w.name, zusatz: `${w.kisten} Kisten` })),
+      [
+        ...z.wagen.map((w) => ({
+          menge: String(w.nummer),
+          name: w.name,
+          zusatz: `${w.kisten} Kisten`,
+        })),
+        ...z.faecher.map((f) => ({
+          menge: `F${f.nummer}`,
+          name: f.name,
+          zusatz: `${f.kisten} Kisten`,
+        })),
+      ],
       RAND + planB + 22,
       INHALT_OBEN + LISTE_OFFSET - 4,
       INHALT_BREITE - planB - 22,
       y0,
     ),
     stand(z.stand, y0),
-    fuss('Wagenliste', `${z.wagen.length} Wagen, ${z.kistenGesamt} Kisten`, y0),
+    fuss(
+      'Wagenliste',
+      [
+        `${z.wagen.length} Wagen`,
+        z.faecher.length > 0 ? `${z.faecher.length} Fächer` : '',
+        `${z.kistenGesamt} Kisten`,
+      ]
+        .filter((t) => t !== '')
+        .join(', '),
+      y0,
+    ),
   ];
 }
 
@@ -398,6 +430,38 @@ function wagenZettel(z: WagenZettel, y0: number): Content[] {
     stand(z.stand, y0),
     fuss(
       'Kistenliste',
+      [`${z.kistenGesamt} Kisten`, z.material.length > 0 ? `${z.material.length} Material` : '']
+        .filter((t) => t !== '')
+        .join(', '),
+      y0,
+    ),
+  ];
+}
+
+function fachZettel(z: FachZettel, y0: number): Content[] {
+  return [
+    ...kopf(
+      `${z.fahrzeugtyp} › Fach ${z.nummer}`,
+      z.name,
+      y0,
+      `Fach ${z.nummer} von ${z.anzahlFaecher}`,
+    ),
+    beschriftung('Inhalt:', RAND, INHALT_OBEN - 4, y0),
+    liste(
+      z.kisten.length + z.material.length === 0
+        ? [{ menge: '', name: 'Noch keine Kisten oder Material in diesem Fach' }]
+        : [
+            ...z.kisten.map((k) => ({ menge: `${k.anzahl}×`, name: k.name })),
+            ...z.material.map((m) => ({ menge: m.menge, name: m.name, zusatz: m.zusatz })),
+          ],
+      RAND,
+      INHALT_OBEN + LISTE_OFFSET - 4,
+      INHALT_BREITE,
+      y0,
+    ),
+    stand(z.stand, y0),
+    fuss(
+      'Fachliste',
       [`${z.kistenGesamt} Kisten`, z.material.length > 0 ? `${z.material.length} Material` : '']
         .filter((t) => t !== '')
         .join(', '),
@@ -460,7 +524,9 @@ function zettel(z: BeladungsZettel, y0: number): Content[] {
       ? lkwZettel(z, y0)
       : z.art === 'wagen'
         ? wagenZettel(z, y0)
-        : kistenZettel(z, y0)),
+        : z.art === 'fach'
+          ? fachZettel(z, y0)
+          : kistenZettel(z, y0)),
   ];
 }
 

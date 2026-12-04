@@ -4000,3 +4000,7 @@ Nachtrag zum PR „Beladung“ (siehe `docs/konzept-beladung.md`, Abschnitt 11).
   der Liste umsortieren. Im Chromium-Lauf gegen die nachgebildete API (echte Mausereignisse) sind beide Wege geprüft;
   Touch wird nicht unterstützt.
 - **Geprüft:** `worker:check`, `worker:test`, `ng test` für Beladung und Einsatz, `ng build`.
+
+## Beladung: Fächer (04.12.2026)
+
+Fächer im Fahrzeugtyp (Worker-Prüfung, Editor, Fach-Zettel). Geprüft: Worker-Tests (1105), Angular-Tests der Beladung (104), `ng build`, PDF-Sichtprüfung der Zettel, Browser (Chromium, Mock-API) Fach anlegen und Speichern. Nicht geprüft: echter Worker mit D1; Herkunft im Aufbau kennt Fächer nicht.
