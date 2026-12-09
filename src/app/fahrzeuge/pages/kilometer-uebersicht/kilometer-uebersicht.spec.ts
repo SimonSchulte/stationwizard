@@ -29,6 +29,14 @@ function einstellungen(ueberschreibung: Partial<Einstellungen> = {}): Einstellun
     vorgangEmpfaenger: '',
     vorgangVersandweg: 'email-routing',
     vorgangBetreff: 'Schadens- und Verlustmeldung',
+    meldungAmtEmpfaenger: '',
+    meldungLeitstelleEmpfaenger: '',
+    meldungLvdEmpfaenger: '',
+    meldungAsbEmpfaenger: '',
+    meldungLvdTelefon: '',
+    meldungVersandweg: 'email-routing',
+    meldungBetreffAbmeldung: 'Abmeldung Fahrzeug',
+    meldungBetreffAnmeldung: 'Anmeldung Fahrzeug',
     ...ueberschreibung,
   };
 }

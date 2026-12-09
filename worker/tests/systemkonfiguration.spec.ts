@@ -37,11 +37,24 @@ const VORGANG_STANDARD = {
   vorgangBetreff: 'Schadens- und Verlustmeldung',
 };
 
+/** Standardwerte der An- und Abmeldung von Fahrzeugen. */
+const MELDUNG_STANDARD = {
+  meldungAmtEmpfaenger: '',
+  meldungLeitstelleEmpfaenger: '',
+  meldungLvdEmpfaenger: '',
+  meldungAsbEmpfaenger: '',
+  meldungLvdTelefon: '',
+  meldungVersandweg: 'email-routing',
+  meldungBetreffAbmeldung: 'Abmeldung Fahrzeug',
+  meldungBetreffAnmeldung: 'Anmeldung Fahrzeug',
+};
+
 const VOLLSTAENDIG = {
   ...KILOMETER,
   ...MATERIAL_STANDARD,
   ...ORGANISATION_STANDARD,
   ...VORGANG_STANDARD,
+  ...MELDUNG_STANDARD,
 };
 
 function anfrage(init?: RequestInit): Request {

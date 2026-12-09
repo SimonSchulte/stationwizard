@@ -28,6 +28,18 @@ export const fahrzeugeRoutes: Routes = [
       import('./pages/fahrzeug-detail/fahrzeug-detail').then((modul) => modul.FahrzeugDetail),
   },
   {
+    path: ':id/abmelden',
+    data: { art: 'abmeldung' },
+    loadComponent: () =>
+      import('./pages/fahrzeug-meldung/fahrzeug-meldung').then((modul) => modul.FahrzeugMeldung),
+  },
+  {
+    path: ':id/anmelden',
+    data: { art: 'anmeldung' },
+    loadComponent: () =>
+      import('./pages/fahrzeug-meldung/fahrzeug-meldung').then((modul) => modul.FahrzeugMeldung),
+  },
+  {
     path: ':id/km',
     loadComponent: () =>
       import('./pages/km-erfassung/km-erfassung').then((modul) => modul.KmErfassung),

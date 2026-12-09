@@ -1,4 +1,5 @@
 import { leseJsonKoerper } from './json-lesen';
+import { type MailVersandKonfiguration } from './mail-versand';
 import { type RollenKonfiguration } from './rollen';
 
 /**
@@ -10,9 +11,10 @@ import { type RollenKonfiguration } from './rollen';
 /**
  * Braucht neben der Fahrzeugdatenbank auch die Benutzerdatenbank: die
  * Erfassungslink-Endpunkte prüfen die Rolle serverseitig, und Rollen liegen in
- * einer getrennten D1-Datenbank (kein JOIN möglich, siehe `rollen.ts`).
+ * einer getrennten D1-Datenbank (kein JOIN möglich, siehe `rollen.ts`). Dieselbe Datenbank
+ * liefert Einstellungen und Anzeigenamen für die An- und Abmeldung, die außerdem Mail versendet.
  */
-export interface FahrzeugeKonfiguration extends RollenKonfiguration {
+export interface FahrzeugeKonfiguration extends RollenKonfiguration, MailVersandKonfiguration {
   FAHRZEUGE_DB?: D1Database;
 }
 

@@ -3942,3 +3942,20 @@ Ausgenommen: die öffentlichen Erfassungsseiten (`oeffentlich/`) behalten die Sy
 vorgegeben ist; die älteren PDFs (Aufbau, Fahrzeugbogen) nutzen weiter die pdfmake-Standardschrift; die Unterschriftsschriften bleiben.
 Geprüft: Build, Specs, Chromium (Schrift geladen, Kalender-Jahresraster auf Desktop und Mobil). **Nicht geprüft:** alle übrigen Seiten einzeln
 auf Umbrüche (Maven Pro ist etwas breiter als Roboto).
+
+## Fahrzeug an- und abmelden
+
+Ein Fahrzeug lässt sich über das Menü der Fahrzeugseite (⋮ → „Fahrzeug abmelden“ / „Fahrzeug anmelden“) an- und abmelden. Die Seite
+(`/fahrzeuge/:id/abmelden|anmelden`) zeigt eine Checkliste: **Abmeldung** Status 6 drücken → E-Mails senden (mit Rückfrage) → „Kritisches
+Fahrzeug?“ Ja/Nein, bei Ja „Telefonische Meldung an die LvD gGmbH“ mit anklickbarer Nummer; **Anmeldung** Status 1 geben → Status 2 geben →
+E-Mails senden (eigener Mailtext und Betreff). Die Mail geht über `POST /api/fahrzeuge/<UUID>/meldung` an Amt für Bevölkerungsschutz,
+Leitstelle Bielefeld, LvD gGmbH und ASB Einsatzzentrale; Adressen (je Stelle mehrere möglich), Telefonnummer der LvD gGmbH, Versandweg und
+beide Betreffs stehen in der Systemkonfiguration, Reiter „E-Mail“ (nur Zugführung). Der Versand steht im Änderungsprotokoll („Verlauf“).
+
+Geprüft: Worker-Tests (1060, davon 12 neu; `tsc`), Angular-Tests (1966 grün), `ng build`, Prettier; Sichtprüfung in Headless-Chromium auf
+Desktop und Mobil mit gestubbten API-Antworten. Zwei Tests in `hiorg-veranstaltungen-quelle.service.spec.ts` scheitern auch ohne diese
+Änderung (nicht untersucht).
+**Nicht geprüft:** echter Mailversand (Resend/Email Routing) und Zustellung an die vier Stellen, die Texte der Mails mit den Stellen,
+Nutzung am echten Handy. **Offen/bewusst nicht gebaut:** ein gespeicherter Status „abgemeldet“ am Fahrzeug (Liste/Dashboard zeigen
+nichts an; nur das Protokoll), ein Schnelleinstieg in der Fahrzeugliste, serverseitige Rollen für das Ausführen. Die Zuordnung der
+Funkstatus (6 = nicht einsatzbereit, 1 = einsatzbereit auf Funk, 2 = auf Wache) steht im Mailtext und ist mit der Einheit abzustimmen.

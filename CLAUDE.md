@@ -305,6 +305,7 @@ Prüfungen und offene Abnahmegrenzen.
 | `/f/<UUID>`, `/f/<UUID>/km`                         | GET                 | QR-Kurzlink, leitet auf die aktuelle Hash-Route weiter                                                 |
 | `/api/fahrzeuge/erfassungslinks`                    | GET                 | Öffentliche Erfassungstoken, auf die eigenen Freigabegruppen begrenzt                                  |
 | `/api/fahrzeuge/<UUID>/erfassungslink`              | GET / POST          | Token lesen; POST erneuert es und macht gedruckte Aufkleber ungültig                                   |
+| `/api/fahrzeuge/<UUID>/meldung`                     | POST                | An-/Abmeldung: Mail an die konfigurierten Stellen, Vermerk im Protokoll; Körper nur Art, Grund         |
 | `/e/<TOKEN>`                                        | GET                 | **Ohne Anmeldung.** Öffentliche Meldeseite, siehe unten                                                |
 | `/oeffentlich/<datei>`                              | GET                 | **Ohne Anmeldung.** Nur die drei Dateien des zweiten Build-Ziels                                       |
 | `/api/oeffentlich/meldung/<TOKEN>`                  | GET / POST          | **Ohne Anmeldung.** Fahrzeugangaben lesen bzw. Meldung einreichen                                      |
@@ -408,6 +409,22 @@ Persistenz strikt getrennt und liegt hinter Cloudflare D1 (`FAHRZEUGE_DB`, Schem
 Anmeldung, nie der Anfragekörper. Löschen einer Ablesung steht mangels Rollenmodell aktuell
 jeder geprüften Identität offen (siehe „Rechte vorerst alle, Rollen später",
 `docs/konzept-fahrzeuge.md` Abschnitt 8); eine spätere Admin-Rolle soll dies einschränken.
+Die **An- und Abmeldung** eines Fahrzeugs (`worker/src/fahrzeuge-meldungen.ts`, Seite
+`src/app/fahrzeuge/pages/fahrzeug-meldung/`, Routen `/fahrzeuge/:id/abmelden` und `…/anmelden`, Einstieg über das Menü
+der Fahrzeugseite) führt per Checkliste (`baueCheckliste()` in `services/fahrzeug-meldung-checkliste.ts`, Zustand nur in der
+Sitzung) durch den Ablauf: Abmeldung = Status 6 drücken → E-Mails versenden → Entscheidung „Kritisches Fahrzeug?“, bei Ja
+telefonische Meldung an die LvD gGmbH (Nummer aus der Systemkonfiguration); Anmeldung = Status 1 und Status 2 geben →
+E-Mails versenden (eigener Betreff und Text). Der Funkstatus selbst wird außerhalb der Anwendung gegeben, die Anwendung
+hält nur den Versand fest. `POST /api/fahrzeuge/<UUID>/meldung` nimmt ausschließlich `art` (`abmeldung`/`anmeldung`) und
+einen kurzen `grund`; Text und Empfänger erzeugt der Worker (kein Versandrelais), die Mail geht einmal an alle Adressen
+der vier Stellen (Amt für Bevölkerungsschutz, Leitstelle Bielefeld, LvD gGmbH, ASB Einsatzzentrale; doppelte Adressen
+entfallen, Stellen ohne Adresse werden in der Antwort als `ohneAdresse` genannt, ohne jede Adresse 409
+`FAHRZEUGMELDUNG_EMPFAENGER_FEHLT`). Der Vorgang steht danach im Änderungsprotokoll des Fahrzeugs. Die Adressen, die
+Telefonnummer, Versandweg und beide Betreffs (`meldung…`-Schlüssel in `EINSTELLUNGEN`) pflegt nur die Zugführung
+(`MELDUNG_ROLLEN`, Reiter „E-Mail“ der Systemkonfiguration). Es gibt **keinen gespeicherten Status** „angemeldet/abgemeldet“
+am Fahrzeug und keine Pflicht zur Reihenfolge; ausführen darf es jede geprüfte Identität („Rechte vorerst alle, Rollen
+später“). `meldungsStellen()` steht im Worker und im Frontend (nur Vorschau) – gemeinsam ändern.
+
 Jede Anlage, Stammdaten-/Wartungsänderung sowie Kilometererfassung/-löschung erzeugt
 serverseitig einen Eintrag im Änderungsprotokoll (`fahrzeug_aenderungen`); die Beschreibung
 entsteht aus dem tatsächlichen Unterschied zum vorherigen Stand, nie aus einer

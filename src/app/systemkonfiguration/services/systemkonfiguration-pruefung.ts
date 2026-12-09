@@ -35,7 +35,15 @@ function istEinstellungen(wert: unknown): wert is Einstellungen {
     istText(wert['vorgangEinheit']) &&
     istText(wert['vorgangEmpfaenger']) &&
     istVersandweg(wert['vorgangVersandweg']) &&
-    istText(wert['vorgangBetreff'])
+    istText(wert['vorgangBetreff']) &&
+    istText(wert['meldungAmtEmpfaenger']) &&
+    istText(wert['meldungLeitstelleEmpfaenger']) &&
+    istText(wert['meldungLvdEmpfaenger']) &&
+    istText(wert['meldungAsbEmpfaenger']) &&
+    istText(wert['meldungLvdTelefon']) &&
+    istVersandweg(wert['meldungVersandweg']) &&
+    istText(wert['meldungBetreffAbmeldung']) &&
+    istText(wert['meldungBetreffAnmeldung'])
   );
 }
 

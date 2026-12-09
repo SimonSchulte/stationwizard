@@ -1,0 +1,146 @@
+<app-seitenkopf
+  [titel]="text.titel"
+  [icon]="text.icon"
+  [zurueck]="'/fahrzeuge/' + fahrzeugId"
+  zurueckText="Zurück zum Fahrzeug"
+/>
+
+<div class="meldung">
+  @if (ladeLaeuft()) {
+    <app-ladeanzeige text="Fahrzeug wird geladen …" />
+  } @else if (ladeFehler()) {
+    <app-meldung art="fehler">{{ ladeFehler() }}</app-meldung>
+  } @else if (fahrzeug(); as fahrzeug) {
+    <header class="kopf">
+      <mat-icon aria-hidden="true">local_shipping</mat-icon>
+      <div>
+        <h1>{{ fahrzeug.funkrufname || fahrzeug.bezeichnung }}</h1>
+        <div class="chip-zeile">
+          <span class="tag-chip tag-zusatz">{{ fahrzeug.bezeichnung }}</span>
+          @if (fahrzeug.kennzeichen) {
+            <span class="tag-chip tag-zusatz">{{ fahrzeug.kennzeichen }}</span>
+          }
+        </div>
+      </div>
+    </header>
+
+    @if (einstellungFehlt()) {
+      <app-meldung art="warnung">
+        {{ einstellungFehlt() }} Bitte in der Systemkonfiguration (Reiter „E-Mail“) einrichten.
+      </app-meldung>
+    } @else if (sendeFehler()) {
+      <app-meldung art="fehler">{{ sendeFehler() }}</app-meldung>
+    } @else if (keineAdresse()) {
+      <app-meldung art="warnung">
+        Für keine Stelle ist eine E-Mail-Adresse hinterlegt. Das geht in der Systemkonfiguration,
+        Reiter „E-Mail“.
+      </app-meldung>
+    }
+
+    <ol class="checkliste" aria-label="Checkliste">
+      @for (schritt of schritte(); track schritt.id; let nr = $index) {
+        <li class="schritt" [class.schritt--erledigt]="schritt.erledigt">
+          <span class="nummer" aria-hidden="true">
+            @if (schritt.erledigt) {
+              <mat-icon>check</mat-icon>
+            } @else {
+              {{ nr + 1 }}
+            }
+          </span>
+
+          <div class="inhalt">
+            @switch (schritt.art) {
+              @case ('abhaken') {
+                <mat-checkbox
+                  [checked]="schritt.erledigt"
+                  (change)="abhaken(schritt.id, $event.checked)"
+                >
+                  {{ schritt.titel }}
+                </mat-checkbox>
+                @if (schritt.id === 'telefon-lvd') {
+                  @if (lvdTelefon()) {
+                    <a class="telefon" [href]="lvdTelefonLink()">
+                      <mat-icon aria-hidden="true">call</mat-icon> {{ lvdTelefon() }}
+                    </a>
+                  } @else {
+                    <p class="hinweis">
+                      Keine Telefonnummer hinterlegt (Systemkonfiguration, Reiter „E-Mail“).
+                    </p>
+                  }
+                }
+              }
+
+              @case ('versand') {
+                <span class="titel">{{ schritt.titel }}</span>
+                <ul class="stellen">
+                  @for (stelle of stellen(); track stelle.name) {
+                    <li [class.stelle--leer]="stelle.adressen.length === 0">
+                      <mat-icon aria-hidden="true">
+                        {{ stelle.adressen.length > 0 ? 'mail' : 'mail_off' }}
+                      </mat-icon>
+                      {{ stelle.name }}
+                      @if (stelle.adressen.length === 0) {
+                        <span class="hinweis">keine Adresse hinterlegt</span>
+                      }
+                    </li>
+                  }
+                </ul>
+
+                @if (quittung(); as quittung) {
+                  <p class="gesendet">
+                    <mat-icon aria-hidden="true">mark_email_read</mat-icon>
+                    Gesendet an {{ quittung.gesendetAn.join(', ') }}.
+                  </p>
+                } @else {
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+                    <mat-label>Grund (optional)</mat-label>
+                    <input
+                      matInput
+                      autocomplete="off"
+                      maxlength="200"
+                      [value]="grund()"
+                      (input)="grund.set($any($event.target).value)"
+                    />
+                    <mat-hint>Steht als Zeile „Grund“ in der Mail.</mat-hint>
+                  </mat-form-field>
+                  <div class="aktionen">
+                    <button
+                      matButton="filled"
+                      type="button"
+                      [disabled]="sendet() || keineAdresse()"
+                      (click)="senden()"
+                    >
+                      <mat-icon>send</mat-icon>
+                      {{ sendet() ? 'Sendet …' : 'E-Mails senden' }}
+                    </button>
+                  </div>
+                }
+              }
+
+              @case ('entscheidung') {
+                <span class="titel">{{ schritt.titel }}</span>
+                <mat-button-toggle-group
+                  class="entscheidung"
+                  hideSingleSelectionIndicator
+                  aria-label="Kritisches Fahrzeug?"
+                  [value]="kritisch()"
+                  (change)="entscheiden($event.value)"
+                >
+                  <mat-button-toggle [value]="true">Ja</mat-button-toggle>
+                  <mat-button-toggle [value]="false">Nein</mat-button-toggle>
+                </mat-button-toggle-group>
+              }
+            }
+          </div>
+        </li>
+      }
+    </ol>
+
+    @if (abgeschlossen()) {
+      <app-meldung art="erfolg">{{ text.erfolg }}</app-meldung>
+      <div class="aktionen">
+        <a matButton="outlined" [routerLink]="['/fahrzeuge', fahrzeugId]">Zum Fahrzeug</a>
+      </div>
+    }
+  }
+</div>

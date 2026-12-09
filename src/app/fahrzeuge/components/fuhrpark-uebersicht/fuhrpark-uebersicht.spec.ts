@@ -160,6 +160,14 @@ describe('FuhrparkUebersicht', () => {
       vorgangEmpfaenger: '',
       vorgangVersandweg: 'email-routing',
       vorgangBetreff: 'Schadens- und Verlustmeldung',
+      meldungAmtEmpfaenger: '',
+      meldungLeitstelleEmpfaenger: '',
+      meldungLvdEmpfaenger: '',
+      meldungAsbEmpfaenger: '',
+      meldungLvdTelefon: '',
+      meldungVersandweg: 'email-routing',
+      meldungBetreffAbmeldung: 'Abmeldung Fahrzeug',
+      meldungBetreffAnmeldung: 'Anmeldung Fahrzeug',
     });
     const mitSchwellen = liste.map((p) =>
       (p as { provide?: unknown }).provide === SystemkonfigurationStoreService

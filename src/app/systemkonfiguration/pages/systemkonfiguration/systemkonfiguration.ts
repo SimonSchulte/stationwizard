@@ -8,6 +8,7 @@ import { BenutzerverwaltungStoreService } from '../../../benutzerverwaltung/serv
 import {
   Einstellungen,
   MATERIAL_ROLLEN,
+  MELDUNG_ROLLEN,
   VORGANG_ROLLEN,
   ORGANISATION_ROLLEN,
   Versandweg,
@@ -86,6 +87,11 @@ export class Systemkonfiguration implements OnInit {
     VORGANG_ROLLEN.includes(this.benutzerStore.eigeneRolle() ?? ''),
   );
 
+  /** Reine Einblendregel wie oben; gesperrt wird serverseitig. */
+  readonly darfMeldungAendern = computed(() =>
+    MELDUNG_ROLLEN.includes(this.benutzerStore.eigeneRolle() ?? ''),
+  );
+
   ngOnInit(): void {
     void this.store.laden();
     void this.benutzerStore.listeLaden();
@@ -130,6 +136,24 @@ export class Systemkonfiguration implements OnInit {
     wert: string,
   ): void {
     this.store.entwurfAendern({ [feld]: wert });
+  }
+
+  meldungAendern(
+    feld:
+      | 'meldungAmtEmpfaenger'
+      | 'meldungLeitstelleEmpfaenger'
+      | 'meldungLvdEmpfaenger'
+      | 'meldungAsbEmpfaenger'
+      | 'meldungLvdTelefon'
+      | 'meldungBetreffAbmeldung'
+      | 'meldungBetreffAnmeldung',
+    wert: string,
+  ): void {
+    this.store.entwurfAendern({ [feld]: wert });
+  }
+
+  meldungVersandwegAendern(wert: Versandweg): void {
+    this.store.entwurfAendern({ meldungVersandweg: wert });
   }
 
   vorgangVersandwegAendern(wert: Versandweg): void {

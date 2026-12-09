@@ -178,6 +178,116 @@
             (wertChange)="vorgangVersandwegAendern($event)"
             [eingerichtet]="eingerichteteWege()"
           />
+
+          <h3 class="gruppentitel">An- und Abmeldung von Fahrzeugen</h3>
+          <p class="beschreibung">
+            Empfänger der E-Mails, wenn ein Fahrzeug an- oder abgemeldet wird (Fahrzeug → Menü
+            „Fahrzeug abmelden“ beziehungsweise „anmelden“). Je Stelle bis zu fünf Adressen, durch
+            Komma getrennt; eine Stelle ohne Adresse bekommt keine Mail. Ändern darf sie nur die
+            Zugführung; die Sperre setzt der Worker durch, nicht diese Seite.
+          </p>
+
+          @if (!darfMeldungAendern()) {
+            <app-meldung art="info"
+              >Einstellungen der An- und Abmeldung nur lesbar: dafür fehlt die Rolle
+              „Zugführung".</app-meldung
+            >
+          }
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>Amt für Bevölkerungsschutz</mat-label>
+            <input
+              matInput
+              autocomplete="off"
+              [disabled]="!darfMeldungAendern()"
+              [value]="werte.meldungAmtEmpfaenger"
+              (input)="meldungAendern('meldungAmtEmpfaenger', $any($event.target).value)"
+              placeholder="amt@example.org"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>Leitstelle Bielefeld</mat-label>
+            <input
+              matInput
+              autocomplete="off"
+              [disabled]="!darfMeldungAendern()"
+              [value]="werte.meldungLeitstelleEmpfaenger"
+              (input)="meldungAendern('meldungLeitstelleEmpfaenger', $any($event.target).value)"
+              placeholder="leitstelle@example.org"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>LvD gGmbH</mat-label>
+            <input
+              matInput
+              autocomplete="off"
+              [disabled]="!darfMeldungAendern()"
+              [value]="werte.meldungLvdEmpfaenger"
+              (input)="meldungAendern('meldungLvdEmpfaenger', $any($event.target).value)"
+              placeholder="lvd@example.org"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>ASB Einsatzzentrale</mat-label>
+            <input
+              matInput
+              autocomplete="off"
+              [disabled]="!darfMeldungAendern()"
+              [value]="werte.meldungAsbEmpfaenger"
+              (input)="meldungAendern('meldungAsbEmpfaenger', $any($event.target).value)"
+              placeholder="einsatzzentrale@example.org"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>Telefon LvD gGmbH</mat-label>
+            <input
+              matInput
+              autocomplete="off"
+              [disabled]="!darfMeldungAendern()"
+              [value]="werte.meldungLvdTelefon"
+              (input)="meldungAendern('meldungLvdTelefon', $any($event.target).value)"
+              placeholder="0521 000000"
+            />
+            <mat-hint
+              >Für die telefonische Meldung eines kritischen Fahrzeugs; erscheint in der
+              Checkliste.</mat-hint
+            >
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>Betreff der Abmeldung</mat-label>
+            <input
+              matInput
+              autocomplete="off"
+              [disabled]="!darfMeldungAendern()"
+              [value]="werte.meldungBetreffAbmeldung"
+              (input)="meldungAendern('meldungBetreffAbmeldung', $any($event.target).value)"
+            />
+            <mat-hint>Fahrzeug und Kennzeichen werden automatisch angehängt.</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>Betreff der Anmeldung</mat-label>
+            <input
+              matInput
+              autocomplete="off"
+              [disabled]="!darfMeldungAendern()"
+              [value]="werte.meldungBetreffAnmeldung"
+              (input)="meldungAendern('meldungBetreffAnmeldung', $any($event.target).value)"
+            />
+            <mat-hint>Fahrzeug und Kennzeichen werden automatisch angehängt.</mat-hint>
+          </mat-form-field>
+
+          <app-versandweg-auswahl
+            [gesperrt]="!darfMeldungAendern()"
+            [wert]="werte.meldungVersandweg"
+            (wertChange)="meldungVersandwegAendern($event)"
+            [eingerichtet]="eingerichteteWege()"
+          />
         </div>
       }
 

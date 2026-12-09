@@ -55,6 +55,19 @@ export interface Einstellungen {
   vorgangEmpfaenger: string;
   vorgangVersandweg: Versandweg;
   vorgangBetreff: string;
+  /**
+   * An- und Abmeldung von Fahrzeugen: Empfänger je Stelle (mehrere Adressen durch Komma getrennt,
+   * leer = nicht festgelegt), Telefonnummer der LvD gGmbH für die telefonische Meldung kritischer
+   * Fahrzeuge, Versandweg und die beiden Betreffs.
+   */
+  meldungAmtEmpfaenger: string;
+  meldungLeitstelleEmpfaenger: string;
+  meldungLvdEmpfaenger: string;
+  meldungAsbEmpfaenger: string;
+  meldungLvdTelefon: string;
+  meldungVersandweg: Versandweg;
+  meldungBetreffAbmeldung: string;
+  meldungBetreffAnmeldung: string;
 }
 
 /**
@@ -70,6 +83,23 @@ const ORGANISATION_ROLLEN: readonly string[] = ['zugfuehrung'];
 
 /** Die Meldung an die empfangende Stelle zu verschicken und ihre Vorbelegung zu bestimmen, ist Führungssache. */
 const VORGANG_ROLLEN: readonly string[] = ['zugfuehrung'];
+
+/**
+ * Die Empfänger der An- und Abmeldung bestimmen, welche Behörden und Leitstellen eine Mail im
+ * Namen der Einheit bekommen; das ist Führungssache.
+ */
+const MELDUNG_ROLLEN: readonly string[] = ['zugfuehrung'];
+
+const TELEFON_GRENZE = 40;
+const TELEFON_MUSTER = /^[0-9+()/\-. ]*$/;
+
+/** Telefonnummer: nur Ziffern und die üblichen Trennzeichen; leer ist erlaubt. */
+function pruefeTelefon(wert: unknown): string | null {
+  if (typeof wert !== 'string') return null;
+  const nummer = wert.trim();
+  if (nummer.length > TELEFON_GRENZE || !TELEFON_MUSTER.test(nummer)) return null;
+  return nummer;
+}
 
 const EINHEIT_GRENZE = 40;
 const EMPFAENGER_MAX = 5;
@@ -265,6 +295,54 @@ const EINSTELLUNGEN: { [S in keyof Einstellungen]: Beschreibung<S> } = {
     pruefe: pruefeBetreff,
     erfordertRolle: VORGANG_ROLLEN,
   },
+  meldungAmtEmpfaenger: {
+    schluessel: 'meldung_amt_empfaenger',
+    standard: '',
+    pruefe: pruefeEmpfaengerListe,
+    erfordertRolle: MELDUNG_ROLLEN,
+  },
+  meldungLeitstelleEmpfaenger: {
+    schluessel: 'meldung_leitstelle_empfaenger',
+    standard: '',
+    pruefe: pruefeEmpfaengerListe,
+    erfordertRolle: MELDUNG_ROLLEN,
+  },
+  meldungLvdEmpfaenger: {
+    schluessel: 'meldung_lvd_empfaenger',
+    standard: '',
+    pruefe: pruefeEmpfaengerListe,
+    erfordertRolle: MELDUNG_ROLLEN,
+  },
+  meldungAsbEmpfaenger: {
+    schluessel: 'meldung_asb_empfaenger',
+    standard: '',
+    pruefe: pruefeEmpfaengerListe,
+    erfordertRolle: MELDUNG_ROLLEN,
+  },
+  meldungLvdTelefon: {
+    schluessel: 'meldung_lvd_telefon',
+    standard: '',
+    pruefe: pruefeTelefon,
+    erfordertRolle: MELDUNG_ROLLEN,
+  },
+  meldungVersandweg: {
+    schluessel: 'meldung_versandweg',
+    standard: 'email-routing',
+    pruefe: (wert) => (istVersandweg(wert) ? wert : null),
+    erfordertRolle: MELDUNG_ROLLEN,
+  },
+  meldungBetreffAbmeldung: {
+    schluessel: 'meldung_betreff_abmeldung',
+    standard: 'Abmeldung Fahrzeug',
+    pruefe: pruefeBetreff,
+    erfordertRolle: MELDUNG_ROLLEN,
+  },
+  meldungBetreffAnmeldung: {
+    schluessel: 'meldung_betreff_anmeldung',
+    standard: 'Anmeldung Fahrzeug',
+    pruefe: pruefeBetreff,
+    erfordertRolle: MELDUNG_ROLLEN,
+  },
 };
 
 const FELDER = Object.keys(EINSTELLUNGEN) as (keyof Einstellungen)[];
@@ -429,7 +507,9 @@ async function speichere(
         'SYSTEMKONFIGURATION_ROLLE_FEHLT',
         EINSTELLUNGEN[verwehrt].erfordertRolle === ORGANISATION_ROLLEN
           ? 'Die Organisationsstammdaten darf nur die Zugführung ändern.'
-          : 'Diese Einstellung darf nur die Zugführung oder die Gruppenführung Sanität ändern.',
+          : EINSTELLUNGEN[verwehrt].erfordertRolle === MELDUNG_ROLLEN
+            ? 'Die Einstellungen der An- und Abmeldung darf nur die Zugführung ändern.'
+            : 'Diese Einstellung darf nur die Zugführung oder die Gruppenführung Sanität ändern.',
         403,
       );
     }

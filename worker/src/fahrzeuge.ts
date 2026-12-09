@@ -10,6 +10,7 @@ import {
   leseErfassungslink,
   listeErfassungslinks,
 } from './fahrzeuge-erfassungslinks';
+import { sendeFahrzeugMeldung } from './fahrzeuge-meldungen';
 import { type FahrzeugeKonfiguration, type GeprueftesBenutzerkonto } from './fahrzeuge-gemeinsam';
 import {
   aktualisiereFahrzeug,
@@ -27,6 +28,7 @@ const ABLESUNG_PFAD = new RegExp(
   'i',
 );
 const AENDERUNGEN_PFAD = new RegExp(`^/api/fahrzeuge/(${UUID_MUSTER})/aenderungen$`, 'i');
+const MELDUNG_PFAD = new RegExp(`^/api/fahrzeuge/(${UUID_MUSTER})/meldung$`, 'i');
 const ERFASSUNGSLINKS_PFAD = '/api/fahrzeuge/erfassungslinks';
 const ERFASSUNGSLINK_PFAD = new RegExp(`^/api/fahrzeuge/(${UUID_MUSTER})/erfassungslink$`, 'i');
 /**
@@ -79,6 +81,15 @@ export async function verarbeiteFahrzeuge(
         return await erneuereErfassungslink(db, umgebung, linkFahrzeugId, identitaet);
       return fehlerAntwort('METHODE_NICHT_ERLAUBT', 'Methode nicht erlaubt.', 405, {
         Allow: 'GET, POST',
+      });
+    }
+
+    const meldungFahrzeugId = MELDUNG_PFAD.exec(url.pathname)?.[1];
+    if (meldungFahrzeugId) {
+      if (anfrage.method === 'POST')
+        return await sendeFahrzeugMeldung(anfrage, db, umgebung, meldungFahrzeugId, identitaet);
+      return fehlerAntwort('METHODE_NICHT_ERLAUBT', 'Methode nicht erlaubt.', 405, {
+        Allow: 'POST',
       });
     }
 

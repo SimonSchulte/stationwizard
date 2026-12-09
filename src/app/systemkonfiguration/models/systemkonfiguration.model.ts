@@ -63,6 +63,19 @@ export interface Einstellungen {
   vorgangEmpfaenger: string;
   vorgangVersandweg: Versandweg;
   vorgangBetreff: string;
+  /**
+   * An- und Abmeldung von Fahrzeugen: Empfänger je Stelle (mehrere Adressen durch Komma getrennt,
+   * leer heißt nicht festgelegt), Telefonnummer der LvD gGmbH für kritische Fahrzeuge, Versandweg
+   * und die beiden Betreffs. Ändern darf sie serverseitig nur die Zugführung.
+   */
+  meldungAmtEmpfaenger: string;
+  meldungLeitstelleEmpfaenger: string;
+  meldungLvdEmpfaenger: string;
+  meldungAsbEmpfaenger: string;
+  meldungLvdTelefon: string;
+  meldungVersandweg: Versandweg;
+  meldungBetreffAbmeldung: string;
+  meldungBetreffAnmeldung: string;
 }
 
 /**
@@ -76,6 +89,9 @@ export const ORGANISATION_ROLLEN: readonly string[] = ['zugfuehrung'];
 
 /** Hauptrollen, die die Einstellungen der Vorgänge ändern dürfen; Einblendregel wie oben. */
 export const VORGANG_ROLLEN: readonly string[] = ['zugfuehrung'];
+
+/** Hauptrollen, die die Einstellungen der An- und Abmeldung ändern dürfen; Einblendregel wie oben. */
+export const MELDUNG_ROLLEN: readonly string[] = ['zugfuehrung'];
 
 /** Ob ein Versandweg am Worker tatsächlich eingerichtet ist. */
 export interface VersandwegStatus {

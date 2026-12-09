@@ -3,6 +3,21 @@
   zurueck="/fahrzeuge/liste"
   zurueckText="Zurück zur Fahrzeugliste"
 >
+  @if (!store.istNeu() && store.entwurf(); as fahrzeug) {
+    <button matIconButton [matMenuTriggerFor]="meldungsMenue" aria-label="Weitere Aktionen">
+      <mat-icon>more_vert</mat-icon>
+    </button>
+    <mat-menu #meldungsMenue="matMenu">
+      <a mat-menu-item [routerLink]="['/fahrzeuge', fahrzeug.id, 'abmelden']">
+        <mat-icon>do_not_disturb_on</mat-icon>
+        <span>Fahrzeug abmelden</span>
+      </a>
+      <a mat-menu-item [routerLink]="['/fahrzeuge', fahrzeug.id, 'anmelden']">
+        <mat-icon>check_circle</mat-icon>
+        <span>Fahrzeug anmelden</span>
+      </a>
+    </mat-menu>
+  }
   <button matButton="filled" (click)="speichern()" [disabled]="!kannSpeichern()">
     <mat-icon>save</mat-icon>
     {{ store.speichertGerade() ? 'Speichert …' : 'Speichern' }}
