@@ -5,6 +5,10 @@ import type { RasterEintrag, RasterMonat } from './jahresraster';
 export interface DruckEintrag {
   readonly art: RasterEintrag['art'];
   readonly text: string;
+  /** Beginn und Ende, etwa `19:00–22:30`; leer ohne Uhrzeit. */
+  readonly zeit: string;
+  /** Dienstabend: nur dieser wird im Druck fett gesetzt. */
+  readonly dienstabend: boolean;
 }
 
 export interface DruckTag {
@@ -59,7 +63,12 @@ export function baueDruckSeiten(monate: readonly RasterMonat[]): DruckSeite[] {
         wochentag: WOCHENTAGE[zelle.wochentag]!,
         wochenende: zelle.wochenende,
         diensttag: zelle.diensttag,
-        eintraege: zelle.eintraege.map((e) => ({ art: e.art, text: druckText(e) })),
+        eintraege: zelle.eintraege.map((e) => ({
+          art: e.art,
+          text: druckText(e),
+          zeit: e.zeit,
+          dienstabend: e.dienstabend,
+        })),
       });
     }
     const mitte = Math.ceil(tage.length / 2);

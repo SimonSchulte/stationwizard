@@ -27,7 +27,12 @@ const MATERIAL_STANDARD = {
   materialBetreff: 'Materialmeldung',
 };
 
-const ORGANISATION_STANDARD = { organisationLandesverband: '', organisationRegionalverband: '' };
+const ORGANISATION_STANDARD = {
+  organisationLandesverband: '',
+  organisationRegionalverband: '',
+  organisationOrtsverein: 'Ortsverein Bielefeld',
+  aushangVerantwortlicher: '',
+};
 
 /** Standardwerte der Vorgänge (Schadens- und Verlustmeldung). */
 const VORGANG_STANDARD = {

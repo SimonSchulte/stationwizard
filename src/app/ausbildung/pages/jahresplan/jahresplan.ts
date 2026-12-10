@@ -618,9 +618,19 @@ export class Jahresplan {
     }
   }
 
-  /** Druckt den Jahresplan (A4 quer, ein Monat je Seite) beziehungsweise lädt das PDF herunter. */
+  /** Druckt die Jahresansicht (alle Termine: ein Monat je Seite, Diensttage: eine Seite) beziehungsweise lädt das PDF herunter. */
   async jahresplanAusgeben(weg: 'drucken' | 'herunterladen'): Promise<void> {
     try {
+      if (this.jahresUmfang() === 'dienstabende') {
+        await this.jahresplanDruck.ueberblickAusgeben(
+          this.store.jahr(),
+          this.wochen(),
+          this.hiorgAbgleich(),
+          this.diensttagLabel(),
+          weg,
+        );
+        return;
+      }
       await this.jahresplanDruck.ausgeben(
         this.store.jahr(),
         this.wochen(),

@@ -290,6 +290,32 @@
               "
             />
           </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>Ortsverein</mat-label>
+            <mat-hint>Erscheint auf den Kalenderdrucken; leer = kein Hinweis</mat-hint>
+            <input
+              matInput
+              autocomplete="off"
+              maxlength="100"
+              [disabled]="!darfOrganisationAendern()"
+              [value]="werte.organisationOrtsverein"
+              (input)="organisationAendern('organisationOrtsverein', $any($event.target).value)"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>Verantwortlicher auf Aushängen</mat-label>
+            <mat-hint>Erscheint auf den Kalenderdrucken; ohne Angabe „N.N.“</mat-hint>
+            <input
+              matInput
+              autocomplete="off"
+              maxlength="100"
+              [disabled]="!darfOrganisationAendern()"
+              [value]="werte.aushangVerantwortlicher"
+              (input)="organisationAendern('aushangVerantwortlicher', $any($event.target).value)"
+            />
+          </mat-form-field>
         </div>
       }
     </mat-tab>

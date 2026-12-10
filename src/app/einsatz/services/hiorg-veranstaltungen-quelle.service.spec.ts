@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorkerClient, WorkerFehler } from '../../kern/worker-client';
 import { HiorgVeranstaltungenQuelle } from './hiorg-veranstaltungen-quelle.service';
 
@@ -19,11 +19,18 @@ describe('HiorgVeranstaltungenQuelle', () => {
   let quelle: HiorgVeranstaltungenQuelle;
 
   beforeEach(() => {
+    // Das Rückwärtsfenster hängt vom heutigen Tag ab; die Tests erwarten Mai 2026.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-15T12:00:00'));
     json.mockReset();
     TestBed.configureTestingModule({
       providers: [{ provide: WorkerClient, useValue: { json, zustand: () => 'erreichbar' } }],
     });
     quelle = TestBed.inject(HiorgVeranstaltungenQuelle);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('fragt den Feed für ein Vorwärts- und ein Rückwärtsfenster ab und führt sie zusammen', async () => {

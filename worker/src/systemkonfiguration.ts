@@ -49,6 +49,10 @@ export interface Einstellungen {
   /** Organisationsstammdaten für Formulare (Ehrungsantrag): Landesverband und Regionalverband. */
   organisationLandesverband: string;
   organisationRegionalverband: string;
+  /** Ortsverein, der auf den Kalenderdrucken (Aushang) steht; leer = ohne Hinweis. */
+  organisationOrtsverein: string;
+  /** Verantwortliche Person auf dem Aushang der Kalenderdrucke; leer heißt „N.N.“. */
+  aushangVerantwortlicher: string;
   /** Einheit, mit der die Schadens- und Verlustmeldung vorbelegt wird (Vorgänge). */
   vorgangEinheit: string;
   /** Empfänger der gesendeten Meldung; mehrere Adressen durch Komma getrennt, leer = nicht festgelegt. */
@@ -237,6 +241,18 @@ const EINSTELLUNGEN: { [S in keyof Einstellungen]: Beschreibung<S> } = {
   },
   organisationRegionalverband: {
     schluessel: 'organisation_regionalverband',
+    standard: '',
+    pruefe: pruefeOrganisationsname,
+    erfordertRolle: ORGANISATION_ROLLEN,
+  },
+  organisationOrtsverein: {
+    schluessel: 'organisation_ortsverein',
+    standard: 'Ortsverein Bielefeld',
+    pruefe: pruefeOrganisationsname,
+    erfordertRolle: ORGANISATION_ROLLEN,
+  },
+  aushangVerantwortlicher: {
+    schluessel: 'aushang_verantwortlicher',
     standard: '',
     pruefe: pruefeOrganisationsname,
     erfordertRolle: ORGANISATION_ROLLEN,

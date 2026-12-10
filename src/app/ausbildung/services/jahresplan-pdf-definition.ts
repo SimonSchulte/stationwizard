@@ -8,14 +8,14 @@ import type { DruckSeite, DruckTag } from './jahresplan-druck-modell';
  * Ränder 15 / 14,5 / 22 / 32,5 mm, das Logo sitzt fest oben rechts. Der Inhalt beginnt deshalb erst
  * unter dem Logo (46 mm vom oberen Rand), nicht schon am Seitenrand.
  */
-const PT_JE_MM = 72 / 25.4;
-const mm = (wert: number) => wert * PT_JE_MM;
+export const PT_JE_MM = 72 / 25.4;
+export const mm = (wert: number) => wert * PT_JE_MM;
 
-const SEITE_BREITE = mm(297);
-const SEITE_HOEHE = mm(210);
-const RAND = { links: mm(15), rechts: mm(14.5), oben: mm(22), unten: mm(32.5) };
-const INHALT_BEGINN = mm(46);
-const LOGO = { x: mm(212), y: mm(25), breite: mm(73.5) };
+export const SEITE_BREITE = mm(297);
+export const SEITE_HOEHE = mm(210);
+export const RAND = { links: mm(15), rechts: mm(14.5), oben: mm(22), unten: mm(32.5) };
+export const INHALT_BEGINN = mm(46);
+export const LOGO = { x: mm(212), y: mm(25), breite: mm(73.5) };
 const SPALTENABSTAND = mm(8);
 const KOPF_HOEHE = 22;
 /** Reserve gegen Rundung und Messfehler, damit ein Monat nie auf eine zweite Seite läuft. */
@@ -29,12 +29,62 @@ const ZEILENHOEHE = 1.2;
 const ZELLEN_RAND = 2;
 const TRENNLINIE = 0.5;
 const TAG_SPALTE = 16;
-const WOCHENTAG_SPALTE = 15;
+const WOCHENTAG_SPALTE = 18;
+/** Eigene Spalte für Beginn und Ende („19:00–22:30“), damit alle Titel einer Seite bündig stehen. */
+const ZEIT_SPALTE = 66;
 
 const SPALTENBREITE = (SEITE_BREITE - RAND.links - RAND.rechts - SPALTENABSTAND) / 2;
 const TEXT_BREITE = SPALTENBREITE - TAG_SPALTE - WOCHENTAG_SPALTE - 4 * ZELLEN_RAND;
 /** Verfügbare Höhe für die Tabelle einer Hälfte, nach Abzug der Monatszeile. */
 const TABELLEN_HOEHE = SEITE_HOEHE - INHALT_BEGINN - RAND.unten - KOPF_HOEHE - SICHERHEIT;
+
+/** Angaben für den Fuß eines Aushangs: Stand des Drucks und die verantwortliche Person. */
+export interface Aushangangaben {
+  /** Anzeigefertiges Datum, etwa `10.12.2026`. */
+  readonly stand: string;
+  /** Name aus der Systemkonfiguration; ohne Angabe „N.N.“. */
+  readonly verantwortlicher: string;
+  /** Ortsverein (Systemkonfiguration); leer heißt ohne Hinweis. */
+  readonly ortsverein: string;
+}
+
+/** Platzhalter für eine nicht besetzte Stelle (Verantwortlicher, Lücke im Plan). */
+export const NICHT_BESETZT = 'N.N.';
+
+/** Verantwortlicher für den Fuß: getrimmt, leer wird „N.N.“. */
+export function verantwortlicherText(wert: string): string {
+  return wert.trim() || NICHT_BESETZT;
+}
+
+/** Untertitel eines Aushangs: Ortsverein und Inhalt (Monat beziehungsweise Diensttag), ohne leere Teile. */
+export function untertitelText(aushang: Aushangangaben, inhalt: string): string {
+  return [aushang.ortsverein.trim(), inhalt].filter(Boolean).join(' · ');
+}
+
+/** Fußzeile aller Aushänge: links Seitenzahl und Leitsatz, rechts Stand und Verantwortlicher. */
+export function baueFuss(seite: number, aushang: Aushangangaben): Content {
+  return {
+    columns: [
+      {
+        width: '*',
+        text: [
+          { text: `${seite}`, color: PDF_FARBEN.rot },
+          { text: ' / ', color: PDF_FARBEN.dunkelblau },
+          { text: 'Aus Liebe zum Leben', color: PDF_FARBEN.rot },
+        ],
+      },
+      {
+        width: 'auto',
+        text: `Stand: ${aushang.stand} · Verantwortlich: ${verantwortlicherText(aushang.verantwortlicher)}`,
+        color: PDF_FARBEN.dunkelblau,
+        fontSize: 9,
+        margin: [0, 1, 0, 0],
+      },
+    ],
+    fontSize: 10,
+    margin: [RAND.links, mm(8), RAND.rechts, 0],
+  };
+}
 
 /**
  * Bricht einen Text wie ein Satz in Zeilen um und schneidet nach `maxZeilen` mit „…“ ab. Die
@@ -45,8 +95,9 @@ export function kuerzeAufZeilen(
   text: string,
   schriftGroesse: number,
   maxZeilen = ZEILEN_JE_EINTRAG,
+  textBreite = TEXT_BREITE,
 ): string {
-  const zeichenJeZeile = Math.max(8, Math.floor(TEXT_BREITE / (schriftGroesse * 0.56)));
+  const zeichenJeZeile = Math.max(8, Math.floor(textBreite / (schriftGroesse * 0.56)));
   const zeilen: string[] = [];
   let aktuelle = '';
   for (const wort of text.split(/\s+/).filter(Boolean)) {
@@ -94,31 +145,41 @@ export function passendeSchriftGroesse(seite: DruckSeite): number {
   return MIN_SCHRIFT_GROESSE;
 }
 
-function eintragInhalt(tag: DruckTag, schriftGroesse: number): Content {
+function eintragInhalt(tag: DruckTag, schriftGroesse: number, mitZeit: boolean): Content {
   if (tag.eintraege.length === 0) {
     return { text: '', fontSize: 1 };
   }
   return {
     stack: tag.eintraege.map((eintrag): Content => {
       if (eintrag.art === 'luecke') {
-        const zeile = schriftGroesse * ZEILENHOEHE;
-        const linie = (y: number): ContentCanvas['canvas'][number] => ({
-          type: 'line',
-          x1: 0,
-          y1: y,
-          x2: TEXT_BREITE,
-          y2: y,
-          lineWidth: 0.5,
-          lineColor: PDF_FARBEN.dunkelblau,
-          dash: { length: 1.5, space: 2 },
-        });
-        return { canvas: [linie(zeile * 0.95), linie(zeile * 1.95)], margin: [0, 0, 0, 0] };
+        // Ein Aushang zeigt keine Lücke, sondern die noch offene Stelle: „N.N.“.
+        return { text: NICHT_BESETZT, bold: true, lineHeight: ZEILENHOEHE };
       }
-      return {
-        text: kuerzeAufZeilen(eintrag.text, schriftGroesse),
-        bold: eintrag.art === 'plan',
+      const titel: Content = {
+        text: kuerzeAufZeilen(
+          eintrag.text,
+          schriftGroesse,
+          ZEILEN_JE_EINTRAG,
+          mitZeit ? TEXT_BREITE - ZEIT_SPALTE : TEXT_BREITE,
+        ),
+        bold: eintrag.dienstabend,
         color: eintrag.art === 'feiertag' ? PDF_FARBEN.sekundaer : PDF_FARBEN.dunkelblau,
         lineHeight: ZEILENHOEHE,
+      };
+      if (!mitZeit) {
+        return titel;
+      }
+      return {
+        columns: [
+          {
+            width: ZEIT_SPALTE,
+            text: eintrag.zeit,
+            color: PDF_FARBEN.sekundaer,
+            lineHeight: ZEILENHOEHE,
+          },
+          { width: '*', ...titel },
+        ],
+        columnGap: 0,
       };
     }),
   };
@@ -128,6 +189,7 @@ function haelfteInhalt(
   monat: string,
   haelfte: DruckSeite['haelften'][number],
   schriftGroesse: number,
+  mitZeit: boolean,
 ): Content {
   // pdfmake addiert Polster und Trennlinie zur Zeilenhöhe der Tabelle.
   const hoehen = haelfte.tage.map(
@@ -164,11 +226,11 @@ function haelfteInhalt(
             { text: String(tag.tag), alignment: 'right', bold: true, lineHeight: ZEILENHOEHE },
             {
               text: tag.wochentag,
-              fontSize: schriftGroesse - 1.5,
+              // Gleiche Größe wie Datum und Titel, damit alle auf einer Grundlinie sitzen.
               color: PDF_FARBEN.sekundaer,
               lineHeight: ZEILENHOEHE,
             },
-            eintragInhalt(tag, schriftGroesse),
+            eintragInhalt(tag, schriftGroesse, mitZeit),
           ]),
         },
         layout: {
@@ -207,6 +269,7 @@ export function baueJahresplanPdfDefinition(
   seiten: readonly DruckSeite[],
   jahr: number,
   logoSvg: string,
+  aushang: Aushangangaben,
 ): TDocumentDefinitions {
   return {
     pageSize: 'A4',
@@ -219,17 +282,12 @@ export function baueJahresplanPdfDefinition(
       width: LOGO.breite,
       absolutePosition: { x: LOGO.x, y: LOGO.y },
     }),
-    footer: (aktuelleSeite: number) => ({
-      text: [
-        { text: `${aktuelleSeite}`, color: PDF_FARBEN.rot },
-        { text: ' / ', color: PDF_FARBEN.dunkelblau },
-        { text: 'Aus Liebe zum Leben', color: PDF_FARBEN.rot },
-      ],
-      fontSize: 10,
-      margin: [RAND.links, mm(8), 0, 0],
-    }),
+    footer: (aktuelleSeite: number) => baueFuss(aktuelleSeite, aushang),
     content: seiten.map((seite, index): Content => {
       const groesse = passendeSchriftGroesse(seite);
+      const mitZeit = seite.haelften.some((h) =>
+        h.tage.some((t) => t.eintraege.some((e) => e.zeit)),
+      );
       return {
         pageBreak: index > 0 ? 'before' : undefined,
         stack: [
@@ -240,7 +298,7 @@ export function baueJahresplanPdfDefinition(
             lineHeight: 1.05,
           },
           {
-            text: seite.monat,
+            text: untertitelText(aushang, seite.monat),
             fontSize: 15,
             color: PDF_FARBEN.rot,
             lineHeight: 1.1,
@@ -250,7 +308,7 @@ export function baueJahresplanPdfDefinition(
             columns: seite.haelften.map((haelfte) => ({
               width: SPALTENBREITE,
               fontSize: groesse,
-              stack: [haelfteInhalt(seite.monat, haelfte, groesse)],
+              stack: [haelfteInhalt(seite.monat, haelfte, groesse, mitZeit)],
             })),
             columnGap: SPALTENABSTAND,
           },
