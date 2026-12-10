@@ -343,12 +343,16 @@
           </mat-button-toggle-group>
         }
 
-        @if (zeigtJahresraster()) {
+        @if (ansicht() === 'jahr') {
           <button
             matIconButton
             type="button"
             aria-label="Jahresplan drucken oder als PDF laden"
-            matTooltip="Jahresplan drucken (A4 quer, ein Monat je Seite)"
+            [matTooltip]="
+              zeigtJahresraster()
+                ? 'Jahresplan drucken (A4 quer, ein Monat je Seite)'
+                : 'Jahresüberblick drucken (A4 quer, eine Seite)'
+            "
             [matMenuTriggerFor]="jahresplanMenue"
           >
             <mat-icon>print</mat-icon>

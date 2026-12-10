@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { type Termin, leererTermin } from '../models/plan.model';
+import { baueJahresueberblick } from './jahresueberblick';
+import {
+  UEBERBLICK_TABELLEN_HOEHE,
+  UEBERBLICK_VERFUEGBAR,
+  baueJahresueberblickPdfDefinition,
+} from './jahresueberblick-pdf-definition';
+import { baueWochenraster } from './plan-raster';
+
+function termin(datum: string, aenderung: Partial<Termin> = {}): Termin {
+  return { ...leererTermin(datum), ...aenderung };
+}
+
+function definition() {
+  const termine = [termin('2026-03-02', { thema: 'Erfundenes Thema', kategorie: 'SAN' })];
+  const wochen = baueWochenraster(2026, termine, new Map([['2026-12-28', 'Feiertag']]), 'Mo');
+  return baueJahresueberblickPdfDefinition(
+    baueJahresueberblick(wochen, new Set()),
+    2026,
+    'Montag',
+    '<svg></svg>',
+  );
+}
+
+describe('PDF-Definition des Jahresüberblicks', () => {
+  it('baut eine A4-quer-Seite mit zwölf Monatszeilen, die auf die Seite passt', () => {
+    const d = definition();
+    const inhalt = d.content as { table?: { body: unknown[][] } }[];
+    const tabelle = inhalt.find((i) => i.table)!.table!;
+
+    expect(d.pageOrientation).toBe('landscape');
+    expect(tabelle.body).toHaveLength(12);
+    expect(UEBERBLICK_TABELLEN_HOEHE).toBeLessThan(UEBERBLICK_VERFUEGBAR);
+  });
+
+  it('nennt Belegung und Lücken im Untertitel', () => {
+    const inhalt = definition().content as { text?: string }[];
+
+    expect(inhalt[1]!.text).toMatch(/^Montage: 1 von \d+ belegt, \d+ Lücken$/);
+  });
+});

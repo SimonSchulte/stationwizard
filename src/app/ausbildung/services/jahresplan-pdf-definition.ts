@@ -8,14 +8,14 @@ import type { DruckSeite, DruckTag } from './jahresplan-druck-modell';
  * Ränder 15 / 14,5 / 22 / 32,5 mm, das Logo sitzt fest oben rechts. Der Inhalt beginnt deshalb erst
  * unter dem Logo (46 mm vom oberen Rand), nicht schon am Seitenrand.
  */
-const PT_JE_MM = 72 / 25.4;
-const mm = (wert: number) => wert * PT_JE_MM;
+export const PT_JE_MM = 72 / 25.4;
+export const mm = (wert: number) => wert * PT_JE_MM;
 
-const SEITE_BREITE = mm(297);
-const SEITE_HOEHE = mm(210);
-const RAND = { links: mm(15), rechts: mm(14.5), oben: mm(22), unten: mm(32.5) };
-const INHALT_BEGINN = mm(46);
-const LOGO = { x: mm(212), y: mm(25), breite: mm(73.5) };
+export const SEITE_BREITE = mm(297);
+export const SEITE_HOEHE = mm(210);
+export const RAND = { links: mm(15), rechts: mm(14.5), oben: mm(22), unten: mm(32.5) };
+export const INHALT_BEGINN = mm(46);
+export const LOGO = { x: mm(212), y: mm(25), breite: mm(73.5) };
 const SPALTENABSTAND = mm(8);
 const KOPF_HOEHE = 22;
 /** Reserve gegen Rundung und Messfehler, damit ein Monat nie auf eine zweite Seite läuft. */
@@ -45,8 +45,9 @@ export function kuerzeAufZeilen(
   text: string,
   schriftGroesse: number,
   maxZeilen = ZEILEN_JE_EINTRAG,
+  textBreite = TEXT_BREITE,
 ): string {
-  const zeichenJeZeile = Math.max(8, Math.floor(TEXT_BREITE / (schriftGroesse * 0.56)));
+  const zeichenJeZeile = Math.max(8, Math.floor(textBreite / (schriftGroesse * 0.56)));
   const zeilen: string[] = [];
   let aktuelle = '';
   for (const wort of text.split(/\s+/).filter(Boolean)) {
