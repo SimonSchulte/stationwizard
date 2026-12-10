@@ -1,5 +1,11 @@
-import { AufbauEinheit, AufbauInhalt, AufbauPhase } from '../models/aufbau.model';
-import { Artikel, Lager } from '../models/stammdaten.model';
+import { AufbauEinheit, AufbauHerkunft, AufbauInhalt, AufbauPhase } from '../models/aufbau.model';
+import {
+  BeladungFuerPfad,
+  FEHLENDE_HERKUNFT,
+  herkunftSchluessel,
+  herkunftText,
+} from '../../beladung/services/beladung-pfad';
+import { Artikel, Kiste, Lager } from '../models/stammdaten.model';
 import { AbschnittFarbe } from '../models/druck.model';
 import { LAUFZETTEL_KAPAZITAET } from './laufzettel-platz';
 
@@ -58,6 +64,10 @@ export interface Zettel {
 export interface ZettelStammdaten {
   lager: readonly Lager[];
   artikel: readonly Artikel[];
+  /** Kisten der Stammdaten; nur ihre Namen stehen im Pfad einer Herkunft aus der Beladung. */
+  kisten?: readonly Pick<Kiste, 'id' | 'name'>[];
+  /** Beladungen, aus denen sich die Herkunft eines Artikels als Pfad (Fahrzeug › Wagen › Kiste) auflöst. */
+  beladungen?: readonly BeladungFuerPfad[];
 }
 
 const PHASEN_RANG: Record<'vorher' | 'mitte' | 'zum-schluss', number> = {
@@ -109,6 +119,8 @@ function zettelFuer(
 ): Zettel {
   const lagerNachId = new Map(daten.lager.map((l) => [l.id, l]));
   const artikelNachId = new Map(daten.artikel.map((a) => [a.id, a]));
+  const kistenNachId = new Map((daten.kisten ?? []).map((k) => [k.id, k.name]));
+  const kistenName = (id: string): string => kistenNachId.get(id) ?? '(Kiste fehlt)';
   const gruppen = new Map<string, Gruppe>();
   // Platz im Lager: Reihenfolge der Pflege ordnet die Zeilen innerhalb eines Lagers, der Name steht an der Zeile.
   const platzRang = new Map<ZettelZeile, number>();
@@ -132,7 +144,29 @@ function zettelFuer(
     platzRang.set(mitPlatz, index);
     return mitPlatz;
   };
-  const gruppe = (phase: AufbauPhase | null, lagerId: string | null, wagen = false): Gruppe => {
+  const gruppe = (
+    phase: AufbauPhase | null,
+    lagerId: string | null,
+    wagen = false,
+    herkunft?: AufbauHerkunft,
+  ): Gruppe => {
+    if (herkunft) {
+      // Material aus einer Beladung steht hinter den Lagern des Laufwegs, vor „Ohne Heimatlager“ und den Wagen.
+      const schluessel = `${rang(phase)}|herkunft:${herkunftSchluessel(herkunft)}`;
+      let g = gruppen.get(schluessel);
+      if (!g) {
+        g = {
+          rang: rang(phase),
+          reihenfolge: Number.MAX_SAFE_INTEGER - 2,
+          phase,
+          lagerId: null,
+          titel: herkunftText(herkunft, daten.beladungen ?? [], kistenName) ?? FEHLENDE_HERKUNFT,
+          zeilen: [],
+        };
+        gruppen.set(schluessel, g);
+      }
+      return g;
+    }
     const lager = lagerId ? lagerNachId.get(lagerId) : undefined;
     const schluessel = `${rang(phase)}|${wagen ? 'wagen' : (lager?.id ?? 'ohne')}`;
     let g = gruppen.get(schluessel);
@@ -154,7 +188,7 @@ function zettelFuer(
 
   for (const eintrag of einheit.inhalt) {
     if (eintrag.art === 'kiste') {
-      gruppe(eintrag.phase, eintrag.lagerId).zeilen.push(
+      gruppe(eintrag.phase, eintrag.lagerId, false, eintrag.herkunft).zeilen.push(
         platzMarke(
           {
             art: 'zeile',
@@ -171,7 +205,7 @@ function zettelFuer(
       );
     } else if (eintrag.art === 'artikel') {
       const artikel = artikelNachId.get(eintrag.artikelId);
-      gruppe(eintrag.phase, eintrag.lagerId).zeilen.push(
+      gruppe(eintrag.phase, eintrag.lagerId, false, eintrag.herkunft).zeilen.push(
         platzMarke(
           {
             art: 'zeile',
@@ -187,7 +221,7 @@ function zettelFuer(
         ),
       );
     } else if (eintrag.art === 'frei') {
-      gruppe(eintrag.phase, eintrag.lagerId).zeilen.push(
+      gruppe(eintrag.phase, eintrag.lagerId, false, eintrag.herkunft).zeilen.push(
         platzMarke(
           {
             art: 'zeile',
@@ -217,7 +251,8 @@ function zettelFuer(
   }
 
   const geordnet = [...gruppen.values()].sort(
-    (a, b) => a.rang - b.rang || a.reihenfolge - b.reihenfolge,
+    (a, b) =>
+      a.rang - b.rang || a.reihenfolge - b.reihenfolge || a.titel.localeCompare(b.titel, 'de'),
   );
   const posten: ZettelPosten[] = [];
   for (const g of geordnet) {

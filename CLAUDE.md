@@ -243,105 +243,107 @@ Prüfungen und offene Abnahmegrenzen.
 
 ### Erlaubte API-Oberfläche
 
-| Pfad                                                | Methode             | Vertrag                                                                                                |
-| --------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------ |
-| `/api/status`                                       | GET                 | Worker-Status                                                                                          |
-| `/api/benutzer`                                     | GET                 | Verifizierte E-Mail-Adresse                                                                            |
-| `/api/benutzer/profilbild`                          | GET                 | Best-effort Google-Profilbild-URL oder `null`, siehe unten                                             |
-| `/api/benutzer/anzeigename`                         | GET / PUT           | Eigener Anzeigename der geprüften Person (`null` setzt zurück); nie der einer anderen                  |
-| `/api/efs/checkapikey`                              | POST                | JSON `{}`                                                                                              |
-| `/api/efs/getveranstaltungen`                       | POST                | JSON `{}`                                                                                              |
-| `/api/efs/getveranstaltung`                         | POST                | JSON mit ausschließlich `id`                                                                           |
-| `/api/kalender`                                     | GET                 | Alle Jahre samt Ideen und KatS-Plan in einem Aufruf, je mit Version                                    |
-| `/api/kalender/jahre`                               | POST                | Neues Jahr; nur mit `If-None-Match: *`                                                                 |
-| `/api/kalender/jahre/<JJJJ>`                        | PUT                 | Jahr speichern; nur mit `If-Match`                                                                     |
-| `/api/kalender/migration`                           | POST                | Einmalige Excel-Übernahme in den leeren Kalender; sonst 409                                            |
-| `/api/hiorg/kalender`                               | GET                 | HiOrg-Kalenderfeed, nur lesend                                                                         |
-| `/api/hiorg/verbindung`                             | GET / DELETE        | HiOrg-Server-API: Verbindungsstatus bzw. Token verwerfen                                               |
-| `/api/hiorg/verbindung/code`                        | POST                | HiOrg-Server-API: kopierte Access-Callback-Adresse einlösen (manueller Rückruf)                        |
-| `/api/hiorg/personal`                               | GET                 | HiOrg-Server-API: aktives Personal, feste kleine Feldauswahl                                           |
-| `/api/hiorg/personal/<Id>/antragsdaten`             | GET                 | Nur Anrede, Straße, PLZ, Ort, Geburtsdatum genau einer Person; nur für den Ehrungsantrag               |
-| `/hiorg/verbinden`, `/hiorg/rueckruf`               | GET                 | OAuth-Seitenaufrufe (hinter Access); Token bleiben im Worker                                           |
-| `/api/personal/fuehrerschein-vorlage`               | GET / PUT           | Word-Vorlage der Führerscheinliste: Metadaten bzw. Ersetzen; Update nur mit `If-Match`                 |
-| `/api/personal/fuehrerschein-vorlage/datei`         | GET                 | Rohinhalt der Vorlage; der Worker liest ihn nie, er verwahrt sie nur                                   |
-| `/api/personal/ehrungen`                            | GET                 | Ehrungen aller Personen mit Version je Person                                                          |
-| `/api/personal/ehrungen/<UUID>`                     | PUT / DELETE        | Erhaltene Auszeichnungen, Eintrittsdatum, Verdienste; Update nur mit `If-Match`                        |
-| `/api/personal/ehrungen/import`                     | POST                | Sammelimport für Stunden bzw. Eintrittsdaten; Ergebnis je Eintrag                                      |
-| `/api/personal/ehrungen/<UUID>/aenderungen`         | GET                 | Änderungsprotokoll der Stundenzahlen, neueste zuerst; nur lesend                                       |
-| `/api/personal/ehrungen/vorgaenge`                  | GET                 | Haken „Abgestimmt OB“/„Beantragt“ aller offenen Ehrungen in einem Aufruf                               |
-| `/api/personal/ehrungen/<UUID>/vorgaenge/<art>`     | PUT                 | Setzt nur die genannten Felder (Haken, Begründung, Antrag erstellt); ohne Version                      |
-| `/api/personal/ehrungen/<UUID>/zustaendigkeit`      | PUT                 | Zuständiger OV der Person (`bielefeld`, `werther` oder `null`); ohne Version                           |
-| `/api/personal/ehrungsantrag-vorlage`               | GET / PUT           | PDF-Formular des Ehrungsantrags: Metadaten bzw. Ersetzen; Update nur mit `If-Match`                    |
-| `/api/personal/ehrungsantrag-vorlage/datei`         | GET                 | Rohinhalt des PDF-Formulars; der Worker liest ihn nie, er verwahrt ihn nur                             |
-| `/api/fahrzeuge`                                    | GET / POST          | Fahrzeugliste; Neuanlage nur mit `If-None-Match: *`, Kennzeichen eindeutig                             |
-| `/api/fahrzeuge/<UUID>`                             | GET / PUT           | Einzelnes Fahrzeug; Update nur mit `If-Match`, Kennzeichen eindeutig                                   |
-| `/api/fahrzeuge/<UUID>/ablesungen`                  | GET / POST          | Kilometerablesungen; kein Update, nur Anhängen                                                         |
-| `/api/fahrzeuge/<UUID>/ablesungen/<UUID>`           | DELETE              | Einzelne Ablesung löschen; gesperrt, solange eine Korrektur darauf verweist                            |
-| `/api/fahrzeuge/<UUID>/aenderungen`                 | GET                 | Änderungsprotokoll, neueste zuerst; nur lesend, kein Client-Schreibzugriff                             |
-| `/api/fahrzeuge/km-bericht`                         | GET                 | Kilometerstandsbericht über alle Fahrzeuge; Vorschau und Übersicht                                     |
-| `/api/fahrzeuge/km-bericht/senden`                  | POST                | Versendet denselben Bericht an die gespeicherte Adresse; kein Empfängerfeld                            |
-| `/api/benutzerverwaltung`                           | GET                 | Liste aller bereits geprüft angemeldeten Personen samt Rolle                                           |
-| `/api/benutzerverwaltung/<E-Mail>`                  | PUT                 | Setzt Hauptrolle und Sonderrollen vollständig; 404 ohne vorherige Anmeldung                            |
-| `/api/systemkonfiguration`                          | GET / PUT           | Betriebseinstellungen aus fester Schlüsselliste; niemals Zugangsdaten                                  |
-| `/api/angebotswesen/preiskatalog`                   | GET / POST          | Preiskatalog-Liste (mit Version je Zeile); Neuanlage nur mit `If-None-Match: *`                        |
-| `/api/angebotswesen/preiskatalog/<UUID>`            | PUT / DELETE        | Einzelner Eintrag; Update nur mit `If-Match`                                                           |
-| `/api/angebotswesen/angebote`                       | GET / POST          | Angebotsliste (vollständig, inkl. Schichten); Neuanlage nur mit `If-None-Match: *`                     |
-| `/api/angebotswesen/angebote/<UUID>`                | GET / PUT / DELETE  | Einzelnes Angebot; Update nur mit `If-Match`                                                           |
-| `/api/einsatzplanung/einsaetze`                     | GET / POST          | Alle Einsätze samt Aufbau- und PEP-Kennzahlen (ein Aufruf); Neuanlage nur mit `If-None-Match: *`       |
-| `/api/einsatzplanung/einsaetze/<UUID>`              | GET / PUT           | Einzelner Einsatz; Update nur mit `If-Match`, HiOrg-Veranstaltung eindeutig                            |
-| `/api/einsatzplanung/einsaetze/<UUID>/pep`          | GET / PUT / DELETE  | PEP; Anlage mit `If-None-Match: *`, sonst `If-Match`; Löschen nur mit `If-Match`                       |
-| `/api/einsatzplanung/pep-vorlagen`                  | GET / POST          | PEP-Vorlagen als Kopfdaten mit Kennzahlen; Neuanlage nur mit `If-None-Match: *`                        |
-| `/api/einsatzplanung/pep-vorlagen/<UUID>`           | GET / PUT / DELETE  | Einzelne Vorlage samt Inhalt; Update und Löschen nur mit `If-Match`                                    |
-| `/api/einsatzplanung/lager`                         | GET / POST          | Alle Lager in einem Aufruf (Version je Zeile); Neuanlage nur mit `If-None-Match: *`                    |
-| `/api/einsatzplanung/lager/reihenfolge`             | PUT                 | Reihenfolge aller Lager in einem Schreibvorgang; ohne Version, 412 bei geänderter Menge                |
-| `/api/einsatzplanung/lager/<UUID>`                  | PUT / DELETE        | Update und Löschen nur mit `If-Match`; Löschen gesperrt, solange Artikel es nutzen                     |
-| `/api/einsatzplanung/artikel`                       | GET / POST          | Ganzer Artikelkatalog in einem Aufruf; Neuanlage nur mit `If-None-Match: *`                            |
-| `/api/einsatzplanung/artikel/<UUID>`                | PUT / DELETE        | Update und Löschen nur mit `If-Match`                                                                  |
-| `/api/einsatzplanung/kisten`                        | GET / POST          | Alle Kisten samt Inhalt in einem Aufruf; Neuanlage nur mit `If-None-Match: *`                          |
-| `/api/einsatzplanung/kisten/<UUID>`                 | PUT / DELETE        | Update und Löschen nur mit `If-Match`                                                                  |
-| `/api/einsatzplanung/einsaetze/<UUID>/aufbau`       | GET / PUT / DELETE  | Aufbau (Packliste); Anlage mit `If-None-Match: *`, sonst `If-Match`; Löschen nur mit `If-Match`        |
-| `/api/einsatzplanung/aufbau-vorlagen`               | GET / POST          | Aufbau-Vorlagen als Kopfdaten mit Kennzahlen; Neuanlage nur mit `If-None-Match: *`                     |
-| `/api/einsatzplanung/aufbau-vorlagen/<UUID>`        | GET / PUT / DELETE  | Einzelne Vorlage samt Inhalt; Update und Löschen nur mit `If-Match`                                    |
-| `/f/<UUID>`, `/f/<UUID>/km`                         | GET                 | QR-Kurzlink, leitet auf die aktuelle Hash-Route weiter                                                 |
-| `/api/fahrzeuge/erfassungslinks`                    | GET                 | Öffentliche Erfassungstoken, auf die eigenen Freigabegruppen begrenzt                                  |
-| `/api/fahrzeuge/<UUID>/erfassungslink`              | GET / POST          | Token lesen; POST erneuert es und macht gedruckte Aufkleber ungültig                                   |
-| `/e/<TOKEN>`                                        | GET                 | **Ohne Anmeldung.** Öffentliche Meldeseite, siehe unten                                                |
-| `/oeffentlich/<datei>`                              | GET                 | **Ohne Anmeldung.** Nur die drei Dateien des zweiten Build-Ziels                                       |
-| `/api/oeffentlich/meldung/<TOKEN>`                  | GET / POST          | **Ohne Anmeldung.** Fahrzeugangaben lesen bzw. Meldung einreichen                                      |
-| `/api/material/vorlagen`                            | GET / POST          | Prüfvorlagen als Kopfdaten mit Kennzahlen; Neuanlage nur mit `If-None-Match: *`                        |
-| `/api/material/vorlagen/<UUID>`                     | GET / PUT / DELETE  | Einzelne Vorlage samt Baum; Update nur mit `If-Match`; Löschen gesperrt bei Nutzung                    |
-| `/api/material/behaelter`                           | GET / POST          | Alle Behälter mit Fahrzeug, Vorlage und letztem Check; Neuanlage mit `If-None-Match: *`                |
-| `/api/material/behaelter/<UUID>`                    | GET / PUT / DELETE  | Einzelner Behälter; Update nur mit `If-Match`; Löschen gesperrt, solange Checks bestehen               |
-| `/api/material/behaelter/<UUID>/pruefauftrag`       | GET                 | Behälter, Fahrzeug und vollständige Vorlage in einem Aufruf                                            |
-| `/api/material/behaelter/<UUID>/checks`             | GET / POST          | Checkhistorie ohne Positionen; POST legt einen Check an, kein Update                                   |
-| `/api/material/behaelter/<UUID>/entwurf`            | PUT / DELETE        | Eigener Zwischenstand eines laufenden Checks; **kein GET** – er reist im Prüfauftrag mit               |
-| `/api/material/behaelter/<UUID>/pruefcode`          | GET / POST          | Prüftoken lesen; POST erneuert es und macht gedruckte Aufkleber ungültig                               |
-| `/api/material/pruefcodes`                          | GET                 | Alle Prüftoken, auf die eigenen Freigabegruppen begrenzt                                               |
-| `/api/material/checks/<UUID>`                       | GET                 | Einzelner Check vollständig, inklusive Positionen                                                      |
-| `/api/material/checks/<UUID>/bericht/<art>`         | GET                 | Bestellschein oder Mängelanzeige als Text; `art` im Pfad, nie als Query                                |
-| `/api/material/checks/<UUID>/bericht/<art>/senden`  | POST                | Versendet denselben Bericht; nur Empfänger im Körper, nie ein Text                                     |
-| `/api/material/einreichungen`                       | GET                 | Offene Check-Meldungen, serverseitig auf die eigenen Freigabegruppen gefiltert                         |
-| `/api/material/einreichungen/<UUID>`                | GET                 | Einzelne Meldung samt Positionen, für die Durchsicht vor der Freigabe                                  |
-| `/api/material/einreichungen/freigabe`              | POST                | Mehrfachfreigabe; Ergebnis je Eintrag, höchstens 50 je Aufruf                                          |
-| `/api/material/einreichungen/<UUID>/ablehnung`      | POST                | Verwirft die Meldung mit Grund; dieselbe Rollenprüfung                                                 |
-| `/c/<TOKEN>`                                        | GET                 | **Ohne Anmeldung.** Öffentliche Checkseite                                                             |
-| `/api/oeffentlich/check/<TOKEN>`                    | GET / POST          | **Ohne Anmeldung.** Behälter und Soll-Liste lesen bzw. Prüfung einreichen                              |
-| `/api/fahrzeuge/einreichungen`                      | GET                 | Offene Meldungen, serverseitig auf die eigenen Freigabegruppen gefiltert                               |
-| `/api/fahrzeuge/einreichungen/<UUID>/freigabe`      | POST                | Erzeugt daraus die echte Ablesung; nur Zugführung oder Gruppenführung                                  |
-| `/api/fahrzeuge/einreichungen/<UUID>/ablehnung`     | POST                | Verwirft die Meldung mit Grund; dieselbe Rollenprüfung                                                 |
-| `/api/benutzer/unterschrift`                        | GET / PUT / DELETE  | Hinterlegte Unterschrift der eigenen Person (gezeichnet oder Schrift); nie die einer anderen           |
-| `/api/vorlagen/schadensmeldung`, `…/datei`          | GET / PUT           | PDF-Formular Anlage 5: Metadaten bzw. Ersetzen (`If-Match`) und Rohinhalt                              |
-| `/api/vorgaenge`                                    | GET / POST          | Alle Vorgänge mit Kennzahlen in einem Aufruf; Neuanlage nur mit `If-None-Match: *`                     |
-| `/api/vorgaenge/aufgaben`                           | GET                 | Offene Unterschriftsanfragen und Zahl offener Postfachmails der aufrufenden Person                     |
-| `/api/vorgaenge/<UUID>`                             | GET                 | Vorgang mit Meldung, Unterschriften, Angeboten (Metadaten) und Verlauf                                 |
-| `/api/vorgaenge/<UUID>/meldung`                     | PUT                 | Inhalt der Meldung; nur mit `If-Match`, gesperrt nach dem Einreichen                                   |
-| `/api/vorgaenge/<UUID>/unterschriften/<slot>`       | PUT / POST / DELETE | Unterschreiben (Abbild kopiert der Worker), anfragen, zurücknehmen                                     |
-| `/api/vorgaenge/<UUID>/stufe`                       | PUT                 | Stufenwechsel mit Prüfung (zwei Unterschriften, Angebot, „Genehmigt“ nur Zugführung)                   |
-| `/api/vorgaenge/<UUID>/einreichen`                  | POST                | Versendet die Meldung samt gewählten Angeboten und setzt die Stufe „Eingereicht“                       |
-| `/api/vorgaenge/<UUID>/angebote/<UUID>`             | PUT / GET / DELETE  | Angebot (PDF/PNG/JPEG ≤ 10 MB) in R2 ablegen, laden, entfernen; Notiz im Header                        |
-| `/api/postfach/mails`, `…/<UUID>`, `…/<UUID>/datei` | GET / DELETE        | Offene Mails (nach Rolle gefiltert), verwerfen, Rohmail für die Vorschau im Browser                    |
-| `/api/postfach/mails/<UUID>/zuordnung`              | POST                | Ordnet die Mail einem Vorgang zu und löscht sie                                                        |
-| `/api/postfach/adressen`                            | GET                 | Sammeladresse und je Fahrzeug zwei abgeleitete Adressen (Kennzeichen, Funkrufname); nichts gespeichert |
+| Pfad                                                | Methode             | Vertrag                                                                                                 |
+| --------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/api/status`                                       | GET                 | Worker-Status                                                                                           |
+| `/api/benutzer`                                     | GET                 | Verifizierte E-Mail-Adresse                                                                             |
+| `/api/benutzer/profilbild`                          | GET                 | Best-effort Google-Profilbild-URL oder `null`, siehe unten                                              |
+| `/api/benutzer/anzeigename`                         | GET / PUT           | Eigener Anzeigename der geprüften Person (`null` setzt zurück); nie der einer anderen                   |
+| `/api/efs/checkapikey`                              | POST                | JSON `{}`                                                                                               |
+| `/api/efs/getveranstaltungen`                       | POST                | JSON `{}`                                                                                               |
+| `/api/efs/getveranstaltung`                         | POST                | JSON mit ausschließlich `id`                                                                            |
+| `/api/kalender`                                     | GET                 | Alle Jahre samt Ideen und KatS-Plan in einem Aufruf, je mit Version                                     |
+| `/api/kalender/jahre`                               | POST                | Neues Jahr; nur mit `If-None-Match: *`                                                                  |
+| `/api/kalender/jahre/<JJJJ>`                        | PUT                 | Jahr speichern; nur mit `If-Match`                                                                      |
+| `/api/kalender/migration`                           | POST                | Einmalige Excel-Übernahme in den leeren Kalender; sonst 409                                             |
+| `/api/hiorg/kalender`                               | GET                 | HiOrg-Kalenderfeed, nur lesend                                                                          |
+| `/api/hiorg/verbindung`                             | GET / DELETE        | HiOrg-Server-API: Verbindungsstatus bzw. Token verwerfen                                                |
+| `/api/hiorg/verbindung/code`                        | POST                | HiOrg-Server-API: kopierte Access-Callback-Adresse einlösen (manueller Rückruf)                         |
+| `/api/hiorg/personal`                               | GET                 | HiOrg-Server-API: aktives Personal, feste kleine Feldauswahl                                            |
+| `/api/hiorg/personal/<Id>/antragsdaten`             | GET                 | Nur Anrede, Straße, PLZ, Ort, Geburtsdatum genau einer Person; nur für den Ehrungsantrag                |
+| `/hiorg/verbinden`, `/hiorg/rueckruf`               | GET                 | OAuth-Seitenaufrufe (hinter Access); Token bleiben im Worker                                            |
+| `/api/personal/fuehrerschein-vorlage`               | GET / PUT           | Word-Vorlage der Führerscheinliste: Metadaten bzw. Ersetzen; Update nur mit `If-Match`                  |
+| `/api/personal/fuehrerschein-vorlage/datei`         | GET                 | Rohinhalt der Vorlage; der Worker liest ihn nie, er verwahrt sie nur                                    |
+| `/api/personal/ehrungen`                            | GET                 | Ehrungen aller Personen mit Version je Person                                                           |
+| `/api/personal/ehrungen/<UUID>`                     | PUT / DELETE        | Erhaltene Auszeichnungen, Eintrittsdatum, Verdienste; Update nur mit `If-Match`                         |
+| `/api/personal/ehrungen/import`                     | POST                | Sammelimport für Stunden bzw. Eintrittsdaten; Ergebnis je Eintrag                                       |
+| `/api/personal/ehrungen/<UUID>/aenderungen`         | GET                 | Änderungsprotokoll der Stundenzahlen, neueste zuerst; nur lesend                                        |
+| `/api/personal/ehrungen/vorgaenge`                  | GET                 | Haken „Abgestimmt OB“/„Beantragt“ aller offenen Ehrungen in einem Aufruf                                |
+| `/api/personal/ehrungen/<UUID>/vorgaenge/<art>`     | PUT                 | Setzt nur die genannten Felder (Haken, Begründung, Antrag erstellt); ohne Version                       |
+| `/api/personal/ehrungen/<UUID>/zustaendigkeit`      | PUT                 | Zuständiger OV der Person (`bielefeld`, `werther` oder `null`); ohne Version                            |
+| `/api/personal/ehrungsantrag-vorlage`               | GET / PUT           | PDF-Formular des Ehrungsantrags: Metadaten bzw. Ersetzen; Update nur mit `If-Match`                     |
+| `/api/personal/ehrungsantrag-vorlage/datei`         | GET                 | Rohinhalt des PDF-Formulars; der Worker liest ihn nie, er verwahrt ihn nur                              |
+| `/api/fahrzeuge`                                    | GET / POST          | Fahrzeugliste; Neuanlage nur mit `If-None-Match: *`, Kennzeichen eindeutig                              |
+| `/api/fahrzeuge/<UUID>`                             | GET / PUT           | Einzelnes Fahrzeug; Update nur mit `If-Match`, Kennzeichen eindeutig                                    |
+| `/api/fahrzeuge/<UUID>/ablesungen`                  | GET / POST          | Kilometerablesungen; kein Update, nur Anhängen                                                          |
+| `/api/fahrzeuge/<UUID>/ablesungen/<UUID>`           | DELETE              | Einzelne Ablesung löschen; gesperrt, solange eine Korrektur darauf verweist                             |
+| `/api/fahrzeuge/<UUID>/aenderungen`                 | GET                 | Änderungsprotokoll, neueste zuerst; nur lesend, kein Client-Schreibzugriff                              |
+| `/api/fahrzeuge/km-bericht`                         | GET                 | Kilometerstandsbericht über alle Fahrzeuge; Vorschau und Übersicht                                      |
+| `/api/fahrzeuge/km-bericht/senden`                  | POST                | Versendet denselben Bericht an die gespeicherte Adresse; kein Empfängerfeld                             |
+| `/api/benutzerverwaltung`                           | GET                 | Liste aller bereits geprüft angemeldeten Personen samt Rolle                                            |
+| `/api/benutzerverwaltung/<E-Mail>`                  | PUT                 | Setzt Hauptrolle und Sonderrollen vollständig; 404 ohne vorherige Anmeldung                             |
+| `/api/systemkonfiguration`                          | GET / PUT           | Betriebseinstellungen aus fester Schlüsselliste; niemals Zugangsdaten                                   |
+| `/api/angebotswesen/preiskatalog`                   | GET / POST          | Preiskatalog-Liste (mit Version je Zeile); Neuanlage nur mit `If-None-Match: *`                         |
+| `/api/angebotswesen/preiskatalog/<UUID>`            | PUT / DELETE        | Einzelner Eintrag; Update nur mit `If-Match`                                                            |
+| `/api/angebotswesen/angebote`                       | GET / POST          | Angebotsliste (vollständig, inkl. Schichten); Neuanlage nur mit `If-None-Match: *`                      |
+| `/api/angebotswesen/angebote/<UUID>`                | GET / PUT / DELETE  | Einzelnes Angebot; Update nur mit `If-Match`                                                            |
+| `/api/einsatzplanung/einsaetze`                     | GET / POST          | Alle Einsätze samt Aufbau- und PEP-Kennzahlen (ein Aufruf); Neuanlage nur mit `If-None-Match: *`        |
+| `/api/einsatzplanung/einsaetze/<UUID>`              | GET / PUT           | Einzelner Einsatz; Update nur mit `If-Match`, HiOrg-Veranstaltung eindeutig                             |
+| `/api/einsatzplanung/einsaetze/<UUID>/pep`          | GET / PUT / DELETE  | PEP; Anlage mit `If-None-Match: *`, sonst `If-Match`; Löschen nur mit `If-Match`                        |
+| `/api/einsatzplanung/pep-vorlagen`                  | GET / POST          | PEP-Vorlagen als Kopfdaten mit Kennzahlen; Neuanlage nur mit `If-None-Match: *`                         |
+| `/api/einsatzplanung/pep-vorlagen/<UUID>`           | GET / PUT / DELETE  | Einzelne Vorlage samt Inhalt; Update und Löschen nur mit `If-Match`                                     |
+| `/api/einsatzplanung/lager`                         | GET / POST          | Alle Lager in einem Aufruf (Version je Zeile); Neuanlage nur mit `If-None-Match: *`                     |
+| `/api/einsatzplanung/lager/reihenfolge`             | PUT                 | Reihenfolge aller Lager in einem Schreibvorgang; ohne Version, 412 bei geänderter Menge                 |
+| `/api/einsatzplanung/lager/<UUID>`                  | PUT / DELETE        | Update und Löschen nur mit `If-Match`; Löschen gesperrt, solange Artikel es nutzen                      |
+| `/api/einsatzplanung/artikel`                       | GET / POST          | Ganzer Artikelkatalog in einem Aufruf; Neuanlage nur mit `If-None-Match: *`                             |
+| `/api/einsatzplanung/artikel/<UUID>`                | PUT / DELETE        | Update und Löschen nur mit `If-Match`                                                                   |
+| `/api/einsatzplanung/kisten`                        | GET / POST          | Alle Kisten samt Inhalt in einem Aufruf; Neuanlage nur mit `If-None-Match: *`                           |
+| `/api/einsatzplanung/kisten/<UUID>`                 | PUT / DELETE        | Update und Löschen nur mit `If-Match`                                                                   |
+| `/api/einsatzplanung/einsaetze/<UUID>/aufbau`       | GET / PUT / DELETE  | Aufbau (Packliste); Anlage mit `If-None-Match: *`, sonst `If-Match`; Löschen nur mit `If-Match`         |
+| `/api/einsatzplanung/beladungen`                    | GET / POST          | Alle Beladungen samt Inhalt und Fahrzeugzuordnung in einem Aufruf; Neuanlage nur mit `If-None-Match: *` |
+| `/api/einsatzplanung/beladungen/<UUID>`             | GET / PUT / DELETE  | Einzelne Beladung; Update und Löschen nur mit `If-Match`; Titel und Fahrzeuge eindeutig                 |
+| `/api/einsatzplanung/aufbau-vorlagen`               | GET / POST          | Aufbau-Vorlagen als Kopfdaten mit Kennzahlen; Neuanlage nur mit `If-None-Match: *`                      |
+| `/api/einsatzplanung/aufbau-vorlagen/<UUID>`        | GET / PUT / DELETE  | Einzelne Vorlage samt Inhalt; Update und Löschen nur mit `If-Match`                                     |
+| `/f/<UUID>`, `/f/<UUID>/km`                         | GET                 | QR-Kurzlink, leitet auf die aktuelle Hash-Route weiter                                                  |
+| `/api/fahrzeuge/erfassungslinks`                    | GET                 | Öffentliche Erfassungstoken, auf die eigenen Freigabegruppen begrenzt                                   |
+| `/api/fahrzeuge/<UUID>/erfassungslink`              | GET / POST          | Token lesen; POST erneuert es und macht gedruckte Aufkleber ungültig                                    |
+| `/e/<TOKEN>`                                        | GET                 | **Ohne Anmeldung.** Öffentliche Meldeseite, siehe unten                                                 |
+| `/oeffentlich/<datei>`                              | GET                 | **Ohne Anmeldung.** Nur die drei Dateien des zweiten Build-Ziels                                        |
+| `/api/oeffentlich/meldung/<TOKEN>`                  | GET / POST          | **Ohne Anmeldung.** Fahrzeugangaben lesen bzw. Meldung einreichen                                       |
+| `/api/material/vorlagen`                            | GET / POST          | Prüfvorlagen als Kopfdaten mit Kennzahlen; Neuanlage nur mit `If-None-Match: *`                         |
+| `/api/material/vorlagen/<UUID>`                     | GET / PUT / DELETE  | Einzelne Vorlage samt Baum; Update nur mit `If-Match`; Löschen gesperrt bei Nutzung                     |
+| `/api/material/behaelter`                           | GET / POST          | Alle Behälter mit Fahrzeug, Vorlage und letztem Check; Neuanlage mit `If-None-Match: *`                 |
+| `/api/material/behaelter/<UUID>`                    | GET / PUT / DELETE  | Einzelner Behälter; Update nur mit `If-Match`; Löschen gesperrt, solange Checks bestehen                |
+| `/api/material/behaelter/<UUID>/pruefauftrag`       | GET                 | Behälter, Fahrzeug und vollständige Vorlage in einem Aufruf                                             |
+| `/api/material/behaelter/<UUID>/checks`             | GET / POST          | Checkhistorie ohne Positionen; POST legt einen Check an, kein Update                                    |
+| `/api/material/behaelter/<UUID>/entwurf`            | PUT / DELETE        | Eigener Zwischenstand eines laufenden Checks; **kein GET** – er reist im Prüfauftrag mit                |
+| `/api/material/behaelter/<UUID>/pruefcode`          | GET / POST          | Prüftoken lesen; POST erneuert es und macht gedruckte Aufkleber ungültig                                |
+| `/api/material/pruefcodes`                          | GET                 | Alle Prüftoken, auf die eigenen Freigabegruppen begrenzt                                                |
+| `/api/material/checks/<UUID>`                       | GET                 | Einzelner Check vollständig, inklusive Positionen                                                       |
+| `/api/material/checks/<UUID>/bericht/<art>`         | GET                 | Bestellschein oder Mängelanzeige als Text; `art` im Pfad, nie als Query                                 |
+| `/api/material/checks/<UUID>/bericht/<art>/senden`  | POST                | Versendet denselben Bericht; nur Empfänger im Körper, nie ein Text                                      |
+| `/api/material/einreichungen`                       | GET                 | Offene Check-Meldungen, serverseitig auf die eigenen Freigabegruppen gefiltert                          |
+| `/api/material/einreichungen/<UUID>`                | GET                 | Einzelne Meldung samt Positionen, für die Durchsicht vor der Freigabe                                   |
+| `/api/material/einreichungen/freigabe`              | POST                | Mehrfachfreigabe; Ergebnis je Eintrag, höchstens 50 je Aufruf                                           |
+| `/api/material/einreichungen/<UUID>/ablehnung`      | POST                | Verwirft die Meldung mit Grund; dieselbe Rollenprüfung                                                  |
+| `/c/<TOKEN>`                                        | GET                 | **Ohne Anmeldung.** Öffentliche Checkseite                                                              |
+| `/api/oeffentlich/check/<TOKEN>`                    | GET / POST          | **Ohne Anmeldung.** Behälter und Soll-Liste lesen bzw. Prüfung einreichen                               |
+| `/api/fahrzeuge/einreichungen`                      | GET                 | Offene Meldungen, serverseitig auf die eigenen Freigabegruppen gefiltert                                |
+| `/api/fahrzeuge/einreichungen/<UUID>/freigabe`      | POST                | Erzeugt daraus die echte Ablesung; nur Zugführung oder Gruppenführung                                   |
+| `/api/fahrzeuge/einreichungen/<UUID>/ablehnung`     | POST                | Verwirft die Meldung mit Grund; dieselbe Rollenprüfung                                                  |
+| `/api/benutzer/unterschrift`                        | GET / PUT / DELETE  | Hinterlegte Unterschrift der eigenen Person (gezeichnet oder Schrift); nie die einer anderen            |
+| `/api/vorlagen/schadensmeldung`, `…/datei`          | GET / PUT           | PDF-Formular Anlage 5: Metadaten bzw. Ersetzen (`If-Match`) und Rohinhalt                               |
+| `/api/vorgaenge`                                    | GET / POST          | Alle Vorgänge mit Kennzahlen in einem Aufruf; Neuanlage nur mit `If-None-Match: *`                      |
+| `/api/vorgaenge/aufgaben`                           | GET                 | Offene Unterschriftsanfragen und Zahl offener Postfachmails der aufrufenden Person                      |
+| `/api/vorgaenge/<UUID>`                             | GET                 | Vorgang mit Meldung, Unterschriften, Angeboten (Metadaten) und Verlauf                                  |
+| `/api/vorgaenge/<UUID>/meldung`                     | PUT                 | Inhalt der Meldung; nur mit `If-Match`, gesperrt nach dem Einreichen                                    |
+| `/api/vorgaenge/<UUID>/unterschriften/<slot>`       | PUT / POST / DELETE | Unterschreiben (Abbild kopiert der Worker), anfragen, zurücknehmen                                      |
+| `/api/vorgaenge/<UUID>/stufe`                       | PUT                 | Stufenwechsel mit Prüfung (zwei Unterschriften, Angebot, „Genehmigt“ nur Zugführung)                    |
+| `/api/vorgaenge/<UUID>/einreichen`                  | POST                | Versendet die Meldung samt gewählten Angeboten und setzt die Stufe „Eingereicht“                        |
+| `/api/vorgaenge/<UUID>/angebote/<UUID>`             | PUT / GET / DELETE  | Angebot (PDF/PNG/JPEG ≤ 10 MB) in R2 ablegen, laden, entfernen; Notiz im Header                         |
+| `/api/postfach/mails`, `…/<UUID>`, `…/<UUID>/datei` | GET / DELETE        | Offene Mails (nach Rolle gefiltert), verwerfen, Rohmail für die Vorschau im Browser                     |
+| `/api/postfach/mails/<UUID>/zuordnung`              | POST                | Ordnet die Mail einem Vorgang zu und löscht sie                                                         |
+| `/api/postfach/adressen`                            | GET                 | Sammeladresse und je Fahrzeug zwei abgeleitete Adressen (Kennzeichen, Funkrufname); nichts gespeichert  |
 
 Der Kalender (`src/app/ausbildung/`, `worker/src/kalender-planung.ts`) löst die frühere
 Excel-Arbeitsmappe in der früheren Dateifreigabe ab. Eigene D1-Datenbank `KALENDER_DB`
@@ -737,6 +739,62 @@ natives `title`, kein `matTooltip`: dessen Fläche deckte beim Ziehen die nächs
 ganze Gruppe), Alt+Pfeil rechts/links rückt einen Wagen ein oder nimmt ihn heraus (`AufbauBaum.taste()`, hinterlegt über
 `aria-keyshortcuts` und `aria-describedby`; Ziehen und Tastatur laufen über denselben Ausgang `verschoben`). **Prüfung, Reihenfolge am Aushang und allgemeine Anweisungen** stehen in einer einklappbaren Seitenleiste
 (`pruefungOffen`, standardmäßig zu, Knopf mit Zähler der Hinweise; mobil unter dem Inhalt).
+
+Die **Beladung** (`src/app/beladung/`, `worker/src/einsatzplanung-beladungen.ts`, `-beladung-pruefung.ts`,
+`-beladung-verweise.ts`; Konzept `docs/konzept-beladung.md`) hält je **Fahrzeugtyp** die dauerhafte Ordnung der
+Ladefläche: ein Raster (`ladeflaeche`: Spalten links nach rechts, Zeilen vorn nach hinten, Fahrerhaus oben,
+höchstens 4 × 8), darauf **Wagen** (Reihenfolge = Nummer) mit `platz` (Zeile, Spalte, Länge, Breite in Stellplätzen;
+ein Wagen darf mehrere belegen, `null` = ohne Platz) und **Kisten der Kisten-Stammdaten** (`kisteId` + `anzahl`
+1–99, je Wagen einmal). Ein Stellplatz entspricht einer Europalette. Eigene Tabellen in `EINSATZPLANUNG_DB`
+(`0032_beladung.sql`): `beladungen` (eine Zeile je Beladung, Inhalt als vom Worker streng geprüftes JSON in fester
+Schlüsselfolge, eigene `version`, Titel eindeutig in der Vergleichsform) und `beladung_fahrzeuge` (`fahrzeug_id` ist
+Primärschlüssel: ein Fahrzeug gehört höchstens einer Beladung; kein Fremdschlüssel auf die Fahrzeuge, die liegen in
+`FAHRZEUGE_DB`, tote Zeilen ignoriert der Client). Die Zuordnung wird mit der Beladung in **einer** `db.batch()`
+geschrieben, jede Anweisung an die erwartete Version gebunden, und nur bei Änderung. Eine Überschneidung zweier Wagen
+und ein Platz außerhalb des Rasters lehnt der Worker mit 400 ab (Client und Worker prüfen dieselben Formen:
+`beladung-pruefung.ts` und `einsatzplanung-beladung-pruefung.ts`, gemeinsam ändern, ebenso die Grenzen in
+`beladung.model.ts`). `kisteId` ist ein **Live-Verweis**: die Zettel lesen Name und Inhalt beim Drucken aus den
+Stammdaten; der Worker prüft die Kisten beim Schreiben und sperrt das Löschen einer Kiste, solange eine Beladung auf
+sie verweist (409 `EINSATZPLANUNG_STAMMDATEN_IN_NUTZUNG`, Suche `inhalt LIKE '%"kisteId":"<id>"%'`). Fehlercodes
+`EINSATZPLANUNG_BELADUNG_NICHT_GEFUNDEN` (404) und `EINSATZPLANUNG_BELADUNG_FAHRZEUG_VERGEBEN` (409). Die Migration
+`0032` muss vor dem Deployment dieses Workers eingespielt sein, weil das Löschen einer Kiste die neue Tabelle liest.
+Oberfläche: `/beladung` (Liste), `/beladung/:id|neu` (Editor mit Raster, Grundriss `LadeflaechenPlan`, `WagenListe`,
+`WagenEditor`; `BeladungStoreService` mit Entwurf, Rückgängig, `If-Match`, ein 412 bewahrt den Entwurf, Überschneidung
+sperrt „Speichern“) und `/beladung/fahrzeug/:id` (Beladung eines Fahrzeugs; das Fahrzeug-Detail verweist per Route,
+ohne das Modul zu importieren). Reine Funktionen mit Test: `beladung-platz.ts` (Platztext, Klemmen, Felder),
+`beladung-bearbeiten.ts`, `beladung-zettel.ts` (`leiteZettelAb()`). **Drei Zettel, jede Ebene nennt nur die darunter
+liegende:** LKW-Zettel (nur Wagen, mit Grundriss und Hinweis zur Europalette), Wagen-Zettel (nur Kisten, kleiner
+Grundriss mit dunkel gefülltem Platz, Platztext ohne Platzzahl) und Kisten-Zettel (nur Inhalt, je physischer Kiste
+einer). A5 quer im Rahmen der Vorlage „Kistenbezeichnung“ (`SCHILD_RAHMEN`, zwei je A4-Hochformatblatt mit
+Schnittlinie wie die Kistenschilder; `beladung-pdf-definition.ts`, `BeladungDruckDienst`, Dialog `ZettelDialog` über
+`BeladungZettelDienst`). Ohne Farbkodierung, ohne Kästchen, ohne Ist-Feld; nur das Stand-Datum (rechts unten) ist rot. Layout nach dem echten Kistenschild: Titel mittig im Kopfband, „Inhalt:“ mit schlichter Liste, Kistenzettel mit Schreiblinie „Gewicht: ___ kg“, Fußband mit fett gesetzter Zettelart in zwei Zeilen neben den Logos, Schrift Roboto. Der **Stand**
+wird beim Erstellen gewählt und aufgedruckt; gespeichert wird nur die Liste, nie ein Zettel, und gedruckt wird nur ein
+gespeicherter Stand. **Einzelnes Material auf dem Wagen** (`wagen[].material`, Pflichtfeld, höchstens 60 Zeilen je
+Wagen): ein Katalogartikel (`art: 'artikel'`, `artikelId`, je Wagen einmal, weitere Mengen zählt `menge`) oder ein freier
+Artikel (`art: 'frei'`, Name, Einheit) mit `menge` und `bemerkung`, dieselben Mechanismen wie im Aufbau
+(`materialArtikelHinzufuegen()`, `materialFreiHinzufuegen()`, `materialAendern()`, `materialEntfernen()` in
+`beladung-bearbeiten.ts`). Der Worker prüft die Katalogartikel beim Schreiben (400, wenn es sie nicht gibt) und sperrt
+das Löschen eines Artikels, den eine Beladung nennt (`aufbauVerweistAuf()` liest auch `beladungen`); die Zeilen stehen
+auf dem **Wagen-Zettel unter den Kisten** in derselben Liste, der LKW- und der Kisten-Zettel nennen sie nicht.
+**Fächer des Fahrzeugs** (`inhalt.faecher`, höchstens 30, Reihenfolge = Fachnummer): fest eingebaute Fächer mit denselben Feldern wie ein Wagen (`id`, `name`, `untertitel`, `kisten`, `material`), aber **ohne `platz`** und ohne Stellplatz im Raster. Ids sind im ganzen Inhalt eindeutig, Kisten- und Artikelprüfung sowie Löschschutz erfassen Fächer mit; ein Bestand ohne `faecher` liest der Worker als leere Liste (`leseBeladungInhalt()`), ein Schreiben ohne das Feld gilt als leer. Kennzahl `kisten` zählt die Kisten der Fächer mit. Die Oberfläche nutzt `WagenListe` und `WagenEditor` mit `art="fach"`; Kisten- und Materialfunktionen in `beladung-bearbeiten.ts` arbeiten über `ersetzeEinheit()` auf Wagen und Fächern. Zettel: **Fach-Zettel** (`FachZettel`, Fußband „Fachliste“, wie der Wagen-Zettel ohne Grundriss; Zettelart „Fach-Zettel“ im Dialog), der LKW-Zettel nennt die Fächer als „F1 …“ unter den Wagen, Kisten-Zettel auch für Kisten in Fächern (Pfad „Typ › Fach n, Name“). Eine **Herkunft im Aufbau** kann auch ein Fach (und eine Kiste darin) nennen: `wagenId` zeigt dann auf die Fach-Id (Ids sind im Inhalt eindeutig, kein Schemawechsel); Worker (`herkuenfteGibtEs()`, Löschschutz beim Entfernen eines Fachs oder seiner Kiste) und `beladung-pfad.ts` („Typ › Fach n, Name › Kiste“, eigene Zählung je Art) kennen beide.
+**Herkunft im Aufbau:** Ein Eintrag im Aufbau (Katalogartikel, freier Artikel und Kiste) kann statt eines
+Lagers `herkunft: { beladungId, wagenId, kisteId | null }` nennen, also den Pfad Fahrzeugtyp › Wagen › Kiste, aus dem er
+geholt wird. Sie schließt `lagerId` (dann `null`) und `platzId` aus; wählt die Person wieder ein Lager, fällt die
+Herkunft weg (`mitHerkunft()` in `aufbau-bearbeiten.ts`). Der Worker prüft Beladung, Wagen und genannte Kiste beim
+Schreiben (`herkuenfteGibtEs()` in `einsatzplanung-aufbau-verweise.ts`, 400) und schützt die Beladung: Löschen einer
+Beladung, Entfernen eines genannten Wagens oder einer genannten Kiste lässt der Worker nicht zu; bei einer Kiste im Aufbau steht der Pfad auf Schild und Packzettel statt des Heimatlagers (409
+`EINSATZPLANUNG_STAMMDATEN_IN_NUTZUNG`, Suche `"beladungId":"<id>","wagenId":"<id>"` im kompakten JSON). Der Pfad wird nie
+kopiert, sondern beim Anzeigen und Drucken aus den Beladungen und den Kisten-Stammdaten gelesen
+(`beladung/services/beladung-pfad.ts`); auf dem Laufzettel bildet er eine eigene Gruppe **hinter den Lagern des Laufwegs,
+vor „Ohne Heimatlager“**, ein fehlender Pfad heißt „(Herkunft fehlt)“ und die Prüfung meldet `herkunft-entfallen` als
+Fehler (nur, wenn die Beladungen geladen sind). Der Aufbau-Editor lädt dafür die Beladungen (`BeladungStoreService`); das
+Aufbau-Modul liest also die Beladung, die Beladung liest Kisten und Artikel der Einsatzplanung (keine Dateizyklen).
+**Drag and drop im Beladungs-Editor** (natives HTML5-Ziehen, nur Desktop, Auswahlfelder bleiben der Weg per Tastatur):
+ein Wagen lässt sich aus der Wagenliste oder aus dem Grundriss auf einen freien Stellplatz ziehen (er behält seine Größe,
+`pruefePlatzierung()`/`wagenAufPlatz()` in `beladung-bearbeiten.ts`; belegte oder überstehende Ziele lehnt die Seite mit
+einem Hinweis ab) und in der Wagenliste auf eine andere Zeile, um die Nummer zu ändern. Den Datentyp teilen beide Bausteine
+über `beladung-drag.ts` (`WAGEN_DRAG_TYP`). Rollenvergabe fehlt auch hier – dieselbe Übergangslösung „Rechte vorerst alle,
+Rollen später“.
 
 Die Materialverwaltung (`src/app/material/`, `worker/src/material.ts`) prüft den Bestand von
 Behältern – zunächst ausschließlich als **Fahrzeugcheck**; das Modul ist für spätere Punkte

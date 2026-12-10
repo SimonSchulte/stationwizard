@@ -90,6 +90,7 @@ const FAHRZEUGE_KNOTEN: NavKnoten = {
     unterpunkt('Übersicht', 'dashboard', '/fahrzeuge', { exakt: true }),
     unterpunkt('Fahrzeugliste', 'list', '/fahrzeuge/liste'),
     unterpunkt('Fahrzeug anlegen', 'add', '/fahrzeuge/neu'),
+    unterpunkt('Beladung', 'view_quilt', '/beladung'),
   ],
 };
 
@@ -266,9 +267,10 @@ export class App {
       const baum = this.baum();
       if (!baum) return;
       for (const gruppe of GRUPPENKNOTEN) {
-        const passt = gruppe.pfadPraefix
-          ? pfad === gruppe.pfadPraefix || pfad.startsWith(gruppe.pfadPraefix + '/')
-          : enthaeltLink(gruppe, pfad);
+        const passt =
+          (gruppe.pfadPraefix
+            ? pfad === gruppe.pfadPraefix || pfad.startsWith(gruppe.pfadPraefix + '/')
+            : false) || enthaeltLink(gruppe, pfad);
         if (passt) baum.expand(gruppe);
       }
     });

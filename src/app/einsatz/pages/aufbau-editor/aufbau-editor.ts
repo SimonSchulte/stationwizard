@@ -93,6 +93,8 @@ import { LaufzettelLayoutWahl } from '../../services/laufzettel-layout-wahl';
 import { STREIFEN_WAHL } from '../../services/laufzettel-platz';
 import { EinsatzStoreService } from '../../services/einsatz-store.service';
 import { StammdatenStoreService } from '../../services/stammdaten-store.service';
+import { BeladungStoreService } from '../../../beladung/services/beladung-store.service';
+import { herkunftsZiele } from '../../../beladung/services/beladung-pfad';
 
 type Modus = 'aufbau' | 'vorlage';
 
@@ -130,6 +132,7 @@ type Modus = 'aufbau' | 'vorlage';
 export class AufbauEditor {
   protected readonly store = inject(AufbauEditorStoreService);
   protected readonly stammdaten = inject(StammdatenStoreService);
+  private readonly beladungen = inject(BeladungStoreService);
   protected readonly vorlagen = inject(AufbauVorlagenStoreService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -180,7 +183,16 @@ export class AufbauEditor {
     lager: this.stammdaten.lager(),
     artikel: this.stammdaten.artikel(),
     kisten: this.stammdaten.kisten(),
+    // Die Herkunft eines Artikels (Fahrzeug › Wagen › Kiste) löst sich aus den Beladungen auf. Ohne geladene
+    // Beladungen bleibt sie ungeprüft; ein Ladefehler blockiert den Aufbau nicht.
+    beladungen: this.beladungen.geladen() ? this.beladungen.beladungen() : undefined,
   }));
+
+  /** Wählbare Herkünfte für lose Artikel: Wagen und Kisten aller Beladungen. */
+  protected readonly herkunftsziele = computed(() => {
+    const namen = new Map(this.stammdaten.kisten().map((k) => [k.id, k.name]));
+    return herkunftsZiele(this.beladungen.beladungen(), (id) => namen.get(id) ?? '(Kiste fehlt)');
+  });
 
   protected readonly zettel = computed(() => {
     const inhalt = this.store.inhalt();
@@ -238,6 +250,7 @@ export class AufbauEditor {
 
   private async oeffnen(id: string): Promise<void> {
     void this.stammdaten.laden();
+    void this.beladungen.listeLaden();
     if (this.modus === 'vorlage') {
       // Nach dem ersten Speichern ersetzt die Seite „neu“ durch die echte Id; dann nichts neu laden.
       const schonDa = this.store.modus() === 'vorlage' && !!this.store.entwurf();

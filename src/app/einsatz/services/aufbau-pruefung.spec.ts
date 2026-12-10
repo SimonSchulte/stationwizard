@@ -84,3 +84,72 @@ describe('Prüfung des Aufbaus', () => {
     expect(gueltig(artikel({ lagerId: testId(1) }))).toBe(true);
   });
 });
+
+describe('Prüfung der Herkunft aus einer Beladung', () => {
+  const herkunft = { beladungId: testId(401), wagenId: testId(301), kisteId: testId(101) };
+  const inhaltMit = (extra: Record<string, unknown>) =>
+    testAufbauInhalt([testEinheit({}, [artikel(extra)])]);
+
+  it('nimmt eine Herkunft mit und ohne Kiste an', () => {
+    expect(istAufbauInhalt(inhaltMit({ herkunft }))).toBe(true);
+    expect(istAufbauInhalt(inhaltMit({ herkunft: { ...herkunft, kisteId: null } }))).toBe(true);
+  });
+
+  it.each([
+    ['zusammen mit einem Lager', { herkunft, lagerId: testId(1) }],
+    ['zusammen mit einem Platz', { herkunft, platzId: testId(5) }],
+    ['mit unbekanntem Feld', { herkunft: { ...herkunft, x: 1 } }],
+    ['ohne Wagen', { herkunft: { beladungId: herkunft.beladungId, kisteId: null } }],
+    ['mit ungültiger Kennung', { herkunft: { ...herkunft, wagenId: 'kaputt' } }],
+    ['als Text', { herkunft: 'Wagen 1' }],
+  ])('lehnt ab: %s', (_name, extra) => {
+    expect(istAufbauInhalt(inhaltMit(extra))).toBe(false);
+  });
+
+  it('gilt auch für den freien Artikel', () => {
+    const frei = {
+      art: 'frei',
+      id: crypto.randomUUID(),
+      name: 'Tape',
+      einheit: 'Rolle',
+      menge: 1,
+      bemerkung: '',
+      lagerId: null,
+      herkunft,
+      phase: null,
+    } as unknown as AufbauEintrag;
+    expect(istAufbauInhalt(testAufbauInhalt([testEinheit({}, [frei])]))).toBe(true);
+  });
+});
+
+describe('Prüfung der Herkunft an einer Kiste', () => {
+  const herkunft = { beladungId: testId(401), wagenId: testId(301), kisteId: null };
+  const kisteMit = (extra: Record<string, unknown>) =>
+    ({
+      art: 'kiste',
+      id: crypto.randomUUID(),
+      kisteId: null,
+      name: 'Geschirrkiste',
+      lagerId: null,
+      anzahl: 1,
+      inhalt: [],
+      phase: null,
+      ...extra,
+    }) as unknown as AufbauEintrag;
+
+  it('nimmt eine Herkunft ohne Lager an, lehnt sie mit Lager oder Platz ab', () => {
+    expect(istAufbauInhalt(testAufbauInhalt([testEinheit({}, [kisteMit({ herkunft })])]))).toBe(
+      true,
+    );
+    expect(
+      istAufbauInhalt(
+        testAufbauInhalt([testEinheit({}, [kisteMit({ herkunft, lagerId: testId(1) })])]),
+      ),
+    ).toBe(false);
+    expect(
+      istAufbauInhalt(
+        testAufbauInhalt([testEinheit({}, [kisteMit({ herkunft, platzId: testId(5) })])]),
+      ),
+    ).toBe(false);
+  });
+});

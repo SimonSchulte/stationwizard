@@ -1,0 +1,52 @@
+<app-seitenkopf
+  [titel]="kopfTitel()"
+  icon="view_quilt"
+  [zurueck]="'/fahrzeuge/' + fahrzeugId()"
+  zurueckText="Zurück zum Fahrzeug"
+>
+  @if (beladung(); as b) {
+    <a matButton="outlined" [routerLink]="['/beladung', b.id]">
+      <mat-icon>edit</mat-icon>
+      Beladung bearbeiten
+    </a>
+    <button matButton="filled" type="button" [disabled]="b.wagen === 0" (click)="erstellen()">
+      <mat-icon>print</mat-icon>
+      Zettel erstellen…
+    </button>
+  }
+</app-seitenkopf>
+
+<div class="inhalt">
+  @if (store.laedt()) {
+    <app-ladeanzeige text="Beladung wird geladen …" />
+  }
+  @if (store.ladeFehler()) {
+    <app-meldung art="fehler">{{ store.ladeFehler() }}</app-meldung>
+  }
+
+  @if (beladung(); as b) {
+    <h2>{{ b.titel }}</h2>
+    <p class="zusatz">{{ b.wagen }} Wagen, {{ b.kisten }} Kisten</p>
+    <div class="uebersicht">
+      <app-ladeflaechen-plan [inhalt]="b.inhalt" />
+      <ol class="wagen">
+        @for (wagen of b.inhalt.wagen; track wagen.id; let i = $index) {
+          <li>
+            <strong>{{ i + 1 }}</strong>
+            <span>
+              {{ wagen.name }}
+              @if (wagen.untertitel) {
+                <small>{{ wagen.untertitel }}</small>
+              }
+            </span>
+          </li>
+        }
+      </ol>
+    </div>
+  } @else if (!store.laedt() && !store.ladeFehler()) {
+    <app-leerzustand icon="view_quilt" titel="Diesem Fahrzeug ist keine Beladung zugeordnet">
+      Ordnen Sie das Fahrzeug im Editor einer Beladung zu oder legen Sie eine neue an.
+      <a matButton="filled" leerAktion routerLink="/beladung">Zu den Beladungen</a>
+    </app-leerzustand>
+  }
+</div>

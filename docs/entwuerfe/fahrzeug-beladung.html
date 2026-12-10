@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fahrzeug-Beladung – Entwurf</title>
+    <style>
+      /* Farben aus src/tokens.less / PDF_FARBEN (CI-Blau, --abschnitt-1…8). Alle Inhalte sind erfunden. */
+      :root {
+        --bg: #f4f5f8;
+        --flaeche: #fff;
+        --flaeche-2: #eceef3;
+        --text: #1c1d21;
+        --text-2: #5c6070;
+        --rand: #e2e4ea;
+        --rand-2: #c3c7d2;
+        --ci-dunkel: #000548;
+        --ci-blau: #4a6fb8;
+        --ci-rot: #eb003c;
+        --a1: #e65100;
+        --a2: #00838f;
+        --a3: #ad1457;
+        --a4: #6a3fa0;
+        --a5: #f9a825;
+        --a6: #558b2f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.45 Roboto,
+          system-ui,
+          sans-serif;
+      }
+      header {
+        background: var(--ci-dunkel);
+        color: #fff;
+        padding: 14px 24px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 500;
+      }
+      header p {
+        margin: 2px 0 0;
+        opacity: 0.75;
+        font-size: 13px;
+      }
+      main {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 24px 16px 64px;
+      }
+      h2 {
+        margin: 40px 0 6px;
+        font-size: 20px;
+        color: var(--ci-dunkel);
+      }
+      h2 small {
+        font-weight: 400;
+        color: var(--text-2);
+        font-size: 14px;
+      }
+      p.hinweis {
+        margin: 0 0 14px;
+        color: var(--text-2);
+        max-width: 78ch;
+      }
+      .karte {
+        background: var(--flaeche);
+        border: 1px solid var(--rand);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .zeile {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+
+      /* ---------- Oberfläche ---------- */
+      .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--rand);
+        margin: 12px 0 16px;
+        overflow-x: auto;
+      }
+      .tabs span {
+        padding: 8px 14px;
+        color: var(--text-2);
+        white-space: nowrap;
+      }
+      .tabs .an {
+        color: var(--ci-dunkel);
+        border-bottom: 3px solid var(--ci-dunkel);
+        font-weight: 500;
+      }
+      .editor {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 760px) {
+        .editor {
+          grid-template-columns: 1fr;
+        }
+      }
+      .wagenliste {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .wagen {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border: 1px solid var(--rand);
+        border-radius: 8px;
+        border-left: 8px solid var(--c);
+        background: #fff;
+      }
+      .wagen.an {
+        background: #eef1fa;
+        border-color: var(--ci-blau);
+        border-left-color: var(--c);
+      }
+      .wagen b {
+        font-weight: 500;
+      }
+      .wagen small {
+        color: var(--text-2);
+        display: block;
+      }
+      .wagen i {
+        margin-left: auto;
+        font-style: normal;
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .knopf {
+        display: inline-block;
+        padding: 7px 16px;
+        border-radius: 20px;
+        font-weight: 500;
+        font-size: 13px;
+        border: 1px solid var(--ci-dunkel);
+        color: var(--ci-dunkel);
+        background: #fff;
+      }
+      .knopf.haupt {
+        background: var(--ci-dunkel);
+        color: #fff;
+      }
+      .knopf.text {
+        border-color: transparent;
+      }
+      .feldzeile {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .feld {
+        border: 1px solid var(--rand-2);
+        border-radius: 4px;
+        padding: 6px 10px;
+        background: #fff;
+        min-width: 90px;
+      }
+      .feld small {
+        display: block;
+        color: var(--text-2);
+        font-size: 11px;
+      }
+      table.liste {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      table.liste th {
+        text-align: left;
+        font-size: 12px;
+        color: var(--text-2);
+        font-weight: 500;
+        padding: 4px 8px;
+        border-bottom: 1px solid var(--rand);
+      }
+      table.liste td {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--rand);
+      }
+      table.liste td.n {
+        width: 70px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      table.liste td.ik {
+        width: 56px;
+        color: var(--text-2);
+        text-align: right;
+      }
+      tr.gruppe td {
+        background: var(--flaeche-2);
+        font-weight: 500;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ci-dunkel);
+      }
+      .dialog {
+        max-width: 440px;
+      }
+      .dialog h4 {
+        margin: 0 0 8px;
+        font-weight: 500;
+      }
+      .verlauf li {
+        margin: 4px 0;
+      }
+      .verlauf {
+        padding-left: 18px;
+        margin: 6px 0 0;
+        color: var(--text-2);
+      }
+
+      /* ---------- Zettel (A5 hoch, 148 × 210 mm; 1 mm = 3,78 px) ---------- */
+      .blatt {
+        width: 148mm;
+        height: 210mm;
+        background: #fff;
+        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
+        position: relative;
+        flex: none;
+        color: #333;
+        font-size: 10pt;
+      }
+      .blatt .rahmen {
+        position: absolute;
+        inset: 4mm;
+        border: 2.6mm solid var(--c);
+        border-radius: 3mm;
+        padding: 5mm 6mm 4mm;
+        display: flex;
+        flex-direction: column;
+      }
+      .kopf {
+        display: flex;
+        justify-content: space-between;
+        gap: 4mm;
+        align-items: flex-start;
+      }
+      .kopf .fz {
+        font-size: 9pt;
+        color: #666;
+        line-height: 1.2;
+      }
+      .kopf .fz b {
+        color: var(--ci-dunkel);
+        font-size: 11pt;
+        display: block;
+      }
+      .kopf .stand {
+        text-align: right;
+        font-size: 8pt;
+        color: #666;
+        line-height: 1.2;
+      }
+      .kopf .stand b {
+        display: block;
+        color: var(--ci-rot);
+        font-size: 12pt;
+      }
+      .titel {
+        margin: 3mm 0 2mm;
+        font-size: 22pt;
+        font-weight: 700;
+        color: var(--ci-dunkel);
+        line-height: 1.05;
+      }
+      .titel small {
+        display: block;
+        font-size: 9.5pt;
+        font-weight: 400;
+        color: #666;
+        margin-top: 1mm;
+      }
+      .band {
+        height: 1.6mm;
+        background: var(--c);
+        margin: 1mm -6mm 2mm;
+      }
+      table.soll {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.5pt;
+      }
+      table.soll td,
+      table.soll th {
+        padding: 1.1mm 1.2mm;
+        border-bottom: 0.25mm solid #c7ccd9;
+        vertical-align: middle;
+      }
+      table.soll th {
+        font-size: 7pt;
+        text-transform: uppercase;
+        color: #666;
+        text-align: left;
+        font-weight: 500;
+        border-bottom: 0.4mm solid var(--ci-dunkel);
+      }
+      table.soll tr:nth-child(even) td {
+        background: #f5f6fa;
+      }
+      .kaestchen {
+        width: 3.6mm;
+        height: 3.6mm;
+        border: 0.4mm solid var(--ci-dunkel);
+        display: inline-block;
+        vertical-align: middle;
+      }
+      .soll .m {
+        width: 11mm;
+        text-align: right;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .soll .ist {
+        width: 14mm;
+      }
+      .soll .ist span {
+        display: block;
+        border-bottom: 0.3mm solid #888;
+        height: 4mm;
+      }
+      .soll .bem {
+        color: #666;
+        font-size: 8pt;
+      }
+      .fuss {
+        margin-top: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 3mm;
+        font-size: 7pt;
+        color: #666;
+        padding-top: 3mm;
+      }
+      .fuss div {
+        border-top: 0.3mm solid #888;
+        padding-top: 1mm;
+      }
+      .fussnote {
+        text-align: center;
+        font-size: 6.5pt;
+        color: #888;
+        margin-top: 2mm;
+      }
+      .qr {
+        width: 15mm;
+        height: 15mm;
+        background:
+          conic-gradient(from 90deg at 3px 3px, transparent 25%, #000 0) 0 0/6px 6px,
+          #fff;
+        border: 1mm solid #000;
+        flex: none;
+      }
+      .skizze {
+        display: flex;
+        gap: 3mm;
+        align-items: center;
+        margin: 1mm 0 2mm;
+        font-size: 7.5pt;
+        color: #666;
+      }
+      .laderaum {
+        position: relative;
+        width: 38mm;
+        height: 12mm;
+        border: 0.4mm solid #444;
+        border-radius: 1mm;
+        background: #f5f6fa;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .laderaum i {
+        border-left: 0.2mm dashed #aaa;
+      }
+      .laderaum i:first-child {
+        border: 0;
+      }
+      .laderaum b {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 25%;
+        background: var(--c);
+        opacity: 0.85;
+      }
+      .zwei {
+        columns: 2;
+        column-gap: 4mm;
+      }
+      .fach {
+        break-inside: avoid;
+        margin-bottom: 2.5mm;
+      }
+      .fach h5 {
+        margin: 0 0 0.8mm;
+        font-size: 8pt;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #fff;
+        background: var(--c);
+        padding: 0.6mm 1.5mm;
+        border-radius: 0.8mm;
+      }
+      .fach ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 8.8pt;
+      }
+      .fach li {
+        padding: 0.6mm 0;
+        border-bottom: 0.2mm solid #d7dae4;
+        display: flex;
+        gap: 1.6mm;
+        align-items: baseline;
+      }
+      .fach li .kaestchen {
+        width: 3mm;
+        height: 3mm;
+        flex: none;
+        position: relative;
+        top: 0.3mm;
+      }
+      .fach li b {
+        white-space: nowrap;
+      }
+      .legende {
+        max-width: 148mm;
+        margin-top: 10px;
+        font-size: 13px;
+      }
+      .legende li {
+        margin: 3px 0;
+      }
+      .vergleich {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border: 1px solid var(--rand);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .vergleich th,
+      .vergleich td {
+        padding: 8px 12px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--rand);
+      }
+      .vergleich th {
+        background: var(--flaeche-2);
+        font-weight: 500;
+      }
+      @media print {
+        header,
+        h2,
+        p.hinweis,
+        .legende,
+        .karte,
+        .tabs {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Fahrzeug-Beladung – Entwurf zur Abstimmung</h1>
+      <p>
+        Beladungsliste je Fahrzeugtyp, Wagenzettel A5 mit farbigem Rand. Alle Inhalte sind erfunden;
+        Original-Zettel fehlt noch.
+      </p>
+    </header>
+    <main>
+      <h2>1 · Bedienung <small>Fahrzeug-Detail, neuer Reiter „Beladung“</small></h2>
+      <p class="hinweis">
+        Die Beladung gehört zum <b>Fahrzeugtyp</b> (hier „72 GW BT02“), nicht zu jedem einzelnen
+        Fahrzeug – so pflegt man eine Liste und alle gleichen LKW nutzen sie. Starre Listen: Zeilen
+        tippen, mit Pfeilen umsortieren, kein Drag and drop. Der Wagen übernimmt seine Farbe wie im
+        Aufbau (Abschnittsfarben).
+      </p>
+
+      <div class="karte">
+        <b style="font-size: 16px">GW BT02</b>
+        <span style="color: var(--text-2)">· 72 GW BT02 · BI-JU 7202</span>
+        <div class="tabs">
+          <span>Stammdaten</span><span>Kilometer</span><span>Wartung</span
+          ><span class="an">Beladung</span><span>Verlauf</span>
+        </div>
+
+        <div class="feldzeile">
+          <div class="feld"><small>Beladungsvorlage</small>72 GW BT02 – Standard ▾</div>
+          <span style="color: var(--text-2)"
+            >gilt für 2 Fahrzeuge dieses Typs · Version 4 · geändert 12.11.2026</span
+          >
+          <span style="margin-left: auto" class="knopf haupt">Zettel erstellen…</span>
+          <span class="knopf">⋮</span>
+        </div>
+
+        <div class="editor">
+          <div class="wagenliste">
+            <div class="wagen an" style="--c: var(--a1)">
+              <span>☰</span>
+              <div><b>Wagen 1</b><small>Zelt &amp; Licht</small></div>
+              <i>9</i>
+            </div>
+            <div class="wagen" style="--c: var(--a2)">
+              <span>☰</span>
+              <div><b>Wagen 2</b><small>Küche</small></div>
+              <i>14</i>
+            </div>
+            <div class="wagen" style="--c: var(--a3)">
+              <span>☰</span>
+              <div><b>Wagen 3</b><small>Sanitätsmaterial</small></div>
+              <i>11</i>
+            </div>
+            <div class="wagen" style="--c: var(--a4)">
+              <span>☰</span>
+              <div><b>Wagen 4</b><small>Strom &amp; Kabel</small></div>
+              <i>8</i>
+            </div>
+            <span class="knopf text">+ Wagen hinzufügen</span>
+          </div>
+
+          <div>
+            <div class="feldzeile">
+              <div class="feld"><small>Name</small>Wagen 1</div>
+              <div class="feld" style="flex: 1"><small>Untertitel</small>Zelt &amp; Licht</div>
+              <div class="feld"><small>Farbe</small>● Orange ▾</div>
+              <div class="feld"><small>Position im LKW</small>hinten links ▾</div>
+            </div>
+            <table class="liste">
+              <tr>
+                <th>Menge</th>
+                <th>Bezeichnung</th>
+                <th>Bemerkung</th>
+                <th></th>
+              </tr>
+              <tr class="gruppe">
+                <td colspan="4">Obere Ebene</td>
+              </tr>
+              <tr>
+                <td class="n">2</td>
+                <td>Zeltplane 3 × 3 m</td>
+                <td>weiß</td>
+                <td class="ik">↑ ↓ ✕</td>
+              </tr>
+              <tr>
+                <td class="n">2</td>
+                <td>Zeltgestänge-Satz</td>
+                <td></td>
+                <td class="ik">↑ ↓ ✕</td>
+              </tr>
+              <tr>
+                <td class="n">1</td>
+                <td>Hering-Beutel (24 Stück)</td>
+                <td></td>
+                <td class="ik">↑ ↓ ✕</td>
+              </tr>
+              <tr class="gruppe">
+                <td colspan="4">Untere Ebene</td>
+              </tr>
+              <tr>
+                <td class="n">1</td>
+                <td>Lichtmast mit Fuß</td>
+                <td></td>
+                <td class="ik">↑ ↓ ✕</td>
+              </tr>
+              <tr>
+                <td class="n">4</td>
+                <td>Handscheinwerfer LED</td>
+                <td>Akku geladen</td>
+                <td class="ik">↑ ↓ ✕</td>
+              </tr>
+              <tr>
+                <td class="n">1</td>
+                <td>Gummihammer</td>
+                <td></td>
+                <td class="ik">↑ ↓ ✕</td>
+              </tr>
+            </table>
+            <div style="margin-top: 10px">
+              <span class="knopf text">+ Zeile</span>
+              <span class="knopf text">+ Gruppe (Ebene / Fach)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="zeile" style="margin-top: 16px">
+        <div class="karte dialog">
+          <h4>Zettel erstellen</h4>
+          <div class="feldzeile">
+            <div class="feld"><small>Stand (Datum)</small>01.12.2026 📅</div>
+            <div class="feld"><small>Fahrzeug</small>BI-JU 7202 ▾</div>
+          </div>
+          <div class="feldzeile">
+            <div class="feld"><small>Layout</small>A – Abhakliste ▾</div>
+            <div class="feld"><small>Wagen</small>alle 4 ▾</div>
+          </div>
+          <p style="color: var(--text-2); margin: 6px 0 10px">
+            Ergibt ein PDF mit 4 Seiten (A5, zwei je A4 auf Wunsch). Der Stand wird aufgedruckt;
+            gespeichert wird nur die Liste, nie der Zettel.
+          </p>
+          <span class="knopf haupt">Als PDF drucken</span> <span class="knopf text">Abbrechen</span>
+        </div>
+        <div class="karte dialog">
+          <h4>Änderungsverlauf der Vorlage</h4>
+          <ul class="verlauf">
+            <li>12.11.2026 · Wagen 3: „Rettungsdecke“ 10 → 20</li>
+            <li>03.09.2026 · Wagen 2: neue Zeile „Gaskartusche“</li>
+            <li>18.05.2026 · Vorlage angelegt</li>
+          </ul>
+          <p style="color: var(--text-2); margin: 8px 0 0">
+            Der Verlauf erklärt, warum ältere Zettel anders aussehen.
+          </p>
+        </div>
+      </div>
+
+      <h2>
+        2 · Zettel-Layout A <small>„Abhakliste“ – ein Wagen, eine Liste, mit Ist-Spalte</small>
+      </h2>
+      <p class="hinweis">
+        Eine Zeile je Artikel: Kästchen, Soll-Menge, Bezeichnung, freie Spalte „Ist“ zum Eintragen
+        bei Fehlmengen. Unten Prüfer, Datum und Unterschrift. Am nächsten am Kistenzettel aus dem
+        Aufbau.
+      </p>
+      <div class="zeile">
+        <div class="blatt" style="--c: var(--a1)">
+          <div class="rahmen">
+            <div class="kopf">
+              <div class="fz">
+                <b>GW BT02</b>72 GW BT02 · BI-JU 7202<br />Position: hinten links
+              </div>
+              <div class="stand">Stand<b>01.12.2026</b>Vorlage v4</div>
+            </div>
+            <div class="titel">Wagen 1<small>Zelt &amp; Licht · 9 Positionen</small></div>
+            <div class="band"></div>
+            <table class="soll">
+              <tr>
+                <th></th>
+                <th>Soll</th>
+                <th>Bezeichnung</th>
+                <th>Ist</th>
+              </tr>
+              <tr>
+                <td><span class="kaestchen"></span></td>
+                <td class="m">2×</td>
+                <td>Zeltplane 3 × 3 m <span class="bem">weiß</span></td>
+                <td class="ist"><span></span></td>
+              </tr>
+              <tr>
+                <td><span class="kaestchen"></span></td>
+                <td class="m">2×</td>
+                <td>Zeltgestänge-Satz</td>
+                <td class="ist"><span></span></td>
+              </tr>
+              <tr>
+                <td><span class="kaestchen"></span></td>
+                <td class="m">1×</td>
+                <td>Hering-Beutel (24 Stück)</td>
+                <td class="ist"><span></span></td>
+              </tr>
+              <tr>
+                <td><span class="kaestchen"></span></td>
+                <td class="m">1×</td>
+                <td>Lichtmast mit Fuß</td>
+                <td class="ist"><span></span></td>
+              </tr>
+              <tr>
+                <td><span class="kaestchen"></span></td>
+                <td class="m">4×</td>
+                <td>Handscheinwerfer LED <span class="bem">Akku geladen</span></td>
+                <td class="ist"><span></span></td>
+              </tr>
+              <tr>
+                <td><span class="kaestchen"></span></td>
+                <td class="m">1×</td>
+                <td>Gummihammer</td>
+                <td class="ist"><span></span></td>
+              </tr>
+              <tr>
+                <td><span class="kaestchen"></span></td>
+                <td class="m">2×</td>
+                <td>Spanngurt 5 m</td>
+                <td class="ist"><span></span></td>
+              </tr>
+              <tr>
+                <td><span class="kaestchen"></span></td>
+                <td class="m">1×</td>
+                <td>Bodenplanen-Rolle</td>
+                <td class="ist"><span></span></td>
+              </tr>
+              <tr>
+                <td><span class="kaestchen"></span></td>
+                <td class="m">1×</td>
+                <td>Ersatz-Leuchtmittel-Box</td>
+                <td class="ist"><span></span></td>
+              </tr>
+            </table>
+            <div class="fuss">
+              <div>Geprüft von</div>
+              <div>Datum</div>
+              <div>Unterschrift</div>
+            </div>
+            <div class="fussnote">
+              Fehlmengen unter „Ist“ eintragen · Zettel gilt für BI-JU 7202
+            </div>
+          </div>
+        </div>
+        <ul class="legende">
+          <li><b>+</b> sehr schnell zu lesen, passt zum vorhandenen Kistenzettel</li>
+          <li><b>+</b> „Ist“-Spalte macht Fehlmengen sofort sichtbar</li>
+          <li>
+            <b>–</b> bei über ca. 18 Zeilen wird die Schrift klein oder es braucht eine zweite Seite
+          </li>
+          <li><b>–</b> keine räumliche Ordnung (Ebene/Fach) außer über Zwischenzeilen</li>
+        </ul>
+      </div>
+
+      <h2>
+        3 · Zettel-Layout B <small>„Beladeplan“ – nach Fach gegliedert, mit Position im LKW</small>
+      </h2>
+      <p class="hinweis">
+        Der Zettel hängt am Wagen: oben ein kleiner Grundriss der Ladefläche mit markierter
+        Position, darunter der Inhalt zweispaltig nach Ebene/Fach, jeweils mit eigenem Farbbalken.
+        Dazu ein QR-Code zum Fahrzeug (später für Check/Meldung nutzbar). Mehr Platz für viele
+        Artikel, dafür keine Ist-Spalte.
+      </p>
+      <div class="zeile">
+        <div class="blatt" style="--c: var(--a2)">
+          <div class="rahmen">
+            <div class="kopf">
+              <div class="titel" style="margin: 0">Wagen 2<small>Küche · 14 Positionen</small></div>
+              <div style="display: flex; gap: 3mm; align-items: flex-start">
+                <div class="stand">Stand<b>01.12.2026</b>BI-JU 7202</div>
+                <div class="qr"></div>
+              </div>
+            </div>
+            <div class="skizze">
+              <div class="laderaum"><i></i><i></i><i></i><i></i><b style="left: 25%"></b></div>
+              <span
+                >Position im LKW:<br /><b style="color: var(--ci-dunkel)"
+                  >zweiter von hinten, links</b
+                ></span
+              >
+            </div>
+            <div class="band"></div>
+            <div class="zwei">
+              <div class="fach">
+                <h5>Obere Ebene</h5>
+                <ul>
+                  <li><span class="kaestchen"></span><b>2×</b> Topf 40 l</li>
+                  <li><span class="kaestchen"></span><b>1×</b> Pfanne 60 cm</li>
+                  <li><span class="kaestchen"></span><b>3×</b> Schöpfkelle</li>
+                  <li><span class="kaestchen"></span><b>2×</b> Schneidebrett</li>
+                </ul>
+              </div>
+              <div class="fach">
+                <h5>Untere Ebene</h5>
+                <ul>
+                  <li><span class="kaestchen"></span><b>2×</b> Gaskocher 2-flammig</li>
+                  <li><span class="kaestchen"></span><b>2×</b> Gaskartusche</li>
+                  <li><span class="kaestchen"></span><b>1×</b> Gasschlauch-Set</li>
+                </ul>
+              </div>
+              <div class="fach">
+                <h5>Schublade</h5>
+                <ul>
+                  <li><span class="kaestchen"></span><b>6×</b> Küchenmesser</li>
+                  <li><span class="kaestchen"></span><b>1×</b> Dosenöffner</li>
+                  <li><span class="kaestchen"></span><b>2×</b> Topflappen-Paar</li>
+                  <li><span class="kaestchen"></span><b>1×</b> Feuerlöschdecke</li>
+                </ul>
+              </div>
+            </div>
+            <div class="fuss">
+              <div>Geprüft von</div>
+              <div>Datum</div>
+              <div>Unterschrift</div>
+            </div>
+          </div>
+        </div>
+        <ul class="legende">
+          <li><b>+</b> Ordnung wie im echten Wagen, auch bei 25+ Positionen lesbar</li>
+          <li><b>+</b> Skizze zeigt, <i>wo</i> der Wagen steht – hilft beim Wiedereinladen</li>
+          <li><b>+</b> QR bindet später an die Fahrzeugseite an</li>
+          <li><b>–</b> keine Ist-Spalte; Fehlmengen nur am Rand notieren</li>
+          <li><b>–</b> Fächer müssen in der Vorlage gepflegt werden (mehr Eingabe)</li>
+        </ul>
+      </div>
+
+      <h2>4 · Gegenüberstellung</h2>
+      <table class="vergleich">
+        <tr>
+          <th></th>
+          <th>A – Abhakliste</th>
+          <th>B – Beladeplan</th>
+        </tr>
+        <tr>
+          <td>Passt für</td>
+          <td>kurze Wagen (bis ca. 18 Zeilen)</td>
+          <td>große Wagen mit Ebenen/Fächern</td>
+        </tr>
+        <tr>
+          <td>Pflegeaufwand</td>
+          <td>flache Liste</td>
+          <td>Liste mit Gruppen (Ebene/Fach)</td>
+        </tr>
+        <tr>
+          <td>Fehlmengen</td>
+          <td>Spalte „Ist“</td>
+          <td>nur Rand/Freitext</td>
+        </tr>
+        <tr>
+          <td>Wiedererkennung</td>
+          <td>wie Kistenzettel im Aufbau</td>
+          <td>neu, räumlich</td>
+        </tr>
+      </table>
+      <p class="hinweis" style="margin-top: 10px">
+        Mein Vorschlag: <b>ein</b> Datenmodell (Wagen mit optionalen Gruppen), beide Layouts als
+        Druckwahl. Dann muss man sich pro Fahrzeugtyp nicht festlegen; ohne Gruppen sieht B wie A
+        ohne Ist-Spalte aus.
+      </p>
+
+      <h2>5 · Offene Fragen</h2>
+      <div class="karte">
+        <ol style="margin: 0; padding-left: 20px">
+          <li>
+            <b>Original:</b> Was steht auf dem bisherigen Zettel (Felder, Reihenfolge, Logo)? Dann
+            passe ich beide Entwürfe daran an.
+          </li>
+          <li>
+            <b>Fahrzeugtyp:</b> Das Fahrzeugmodell kennt bisher keinen „Typ“, nur Bezeichnung und
+            Funkrufname. Soll die Vorlage frei benannt und je Fahrzeug zugewiesen werden („72 GW
+            BT02“) – oder ableiten aus der Bezeichnung?
+          </li>
+          <li>
+            <b>Größe:</b> A5 hoch (wie hier) oder quer wie das Kistenschild? Rollwagen-Schilder
+            hängen meist hochkant.
+          </li>
+          <li>
+            <b>Ist-Werte:</b> Reicht handschriftlich auf Papier, oder soll die App einen Check mit
+            Ergebnis speichern (dann wäre es ein Fall für das Materialmodul)?
+          </li>
+          <li><b>Fotos:</b> Wie im Aufbau ein Foto je Wagen auf dem Zettel?</li>
+          <li>
+            <b>Datum:</b> Nur aufgedruckter „Stand“, oder zusätzlich ein Nummernkreis/Version, damit
+            sich alte und neue Zettel unterscheiden lassen?
+          </li>
+        </ol>
+      </div>
+    </main>
+  </body>
+</html>

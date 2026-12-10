@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  testId,
   testAufbauInhalt,
   testArtikelStamm,
   testEinheit,
@@ -126,5 +127,91 @@ describe('pruefeAufbau', () => {
     const p = pruefeAufbau(inhalt, DATEN);
     expect(p.map((x) => x.art)).toEqual(['zettel-zu-voll']);
     expect(p[0]!.text).toContain('2 Streifen');
+  });
+});
+
+describe('pruefeAufbau: Herkunft aus einer Beladung', () => {
+  const herkunft = { beladungId: testId(401), wagenId: testId(301), kisteId: null };
+  const beladungen = [
+    {
+      id: testId(401),
+      titel: '72 GW BT02',
+      inhalt: {
+        ladeflaeche: { spalten: 1, zeilen: 1 },
+        faecher: [],
+        wagen: [
+          { id: testId(301), name: 'Küche', untertitel: '', platz: null, kisten: [], material: [] },
+        ],
+      },
+    },
+  ];
+  const einheitMit = (eintrag: Record<string, unknown>) => {
+    const e = testEinheit({ foto: 'x' });
+    return testAufbauInhalt([
+      {
+        ...e,
+        inhalt: [
+          {
+            art: 'artikel',
+            id: testId(60),
+            artikelId: ohneLager.id,
+            menge: 1,
+            bemerkung: '',
+            lagerId: null,
+            phase: null,
+            ...eintrag,
+          } as never,
+        ],
+      },
+    ]);
+  };
+
+  it('meldet einen Artikel mit Herkunft nicht als „ohne Lager“', () => {
+    const probleme = pruefeAufbau(einheitMit({ herkunft }), { ...DATEN, beladungen });
+    expect(probleme.filter((p) => p.art === 'ohne-heimatlager')).toEqual([]);
+    expect(probleme.filter((p) => p.art === 'herkunft-entfallen')).toEqual([]);
+  });
+
+  it('meldet eine entfallene Herkunft als Fehler, aber nur wenn die Beladungen geladen sind', () => {
+    const entfallen = { ...herkunft, wagenId: testId(999) };
+    const probleme = pruefeAufbau(einheitMit({ herkunft: entfallen }), { ...DATEN, beladungen });
+    expect(probleme.find((p) => p.art === 'herkunft-entfallen')).toMatchObject({
+      schwere: 'fehler',
+      eintragId: testId(60),
+    });
+    expect(
+      pruefeAufbau(einheitMit({ herkunft: entfallen }), DATEN).filter(
+        (p) => p.art === 'herkunft-entfallen',
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('pruefeAufbau: Herkunft einer Kiste', () => {
+  it('meldet eine entfallene Herkunft auch an einer Kiste', () => {
+    const e = testEinheit({ foto: 'x' });
+    const inhalt = testAufbauInhalt([
+      {
+        ...e,
+        inhalt: [
+          {
+            art: 'kiste',
+            id: testId(61),
+            kisteId: null,
+            name: 'Geschirrkiste',
+            lagerId: null,
+            anzahl: 1,
+            inhalt: [],
+            standardInhalt: true,
+            herkunft: { beladungId: testId(999), wagenId: testId(301), kisteId: null },
+            phase: null,
+          } as never,
+        ],
+      },
+    ]);
+    const probleme = pruefeAufbau(inhalt, { ...DATEN, beladungen: [] });
+    expect(probleme.find((p) => p.art === 'herkunft-entfallen')).toMatchObject({
+      eintragId: testId(61),
+    });
   });
 });

@@ -176,7 +176,8 @@
               @if (
                 zeile.problem &&
                 (zeile.eintrag.art === 'artikel' || zeile.eintrag.art === 'frei') &&
-                !zeile.eintrag.lagerId
+                !zeile.eintrag.lagerId &&
+                !zeile.eintrag.herkunft
               ) {
                 <span class="marke fehler">kein Lager</span>
               }
@@ -189,16 +190,25 @@
               ) {
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="klein">
                   <mat-select
-                    aria-label="Lager"
+                    aria-label="Lager oder Herkunft aus einer Beladung"
                     placeholder="Kein Lager"
-                    [value]="zeile.eintrag.lagerId"
-                    (selectionChange)="
-                      eintragGeaendert.emit({ eintragId: zeile.eintrag.id, lagerId: $event.value })
-                    "
+                    panelWidth="auto"
+                    [value]="zeile.herkunftWert ?? zeile.eintrag.lagerId"
+                    (selectionChange)="lagerOderHerkunftGewaehlt(zeile.eintrag.id, $event.value)"
                   >
                     <mat-option [value]="null">Kein Lager</mat-option>
                     @for (l of lager(); track l.id) {
                       <mat-option [value]="l.id">{{ l.name }}</mat-option>
+                    }
+                    @if (herkunftsziele().length > 0 || zeile.herkunftWert) {
+                      <mat-optgroup label="Aus einer Beladung">
+                        @if (zeile.herkunftFehlt && zeile.herkunftWert) {
+                          <mat-option [value]="zeile.herkunftWert">(Herkunft fehlt)</mat-option>
+                        }
+                        @for (ziel of herkunftsziele(); track ziel.schluessel) {
+                          <mat-option [value]="'h:' + ziel.schluessel">{{ ziel.text }}</mat-option>
+                        }
+                      </mat-optgroup>
                     }
                   </mat-select>
                 </mat-form-field>

@@ -18,10 +18,12 @@ import {
   platzGehoertZuLager,
   pruefeKisteEingabe,
   stammdatenGrenze,
+  stammdatenInNutzung,
   stammdatenNameVergeben,
   type KisteEingabe,
   type KistenPositionEingabe,
 } from './einsatzplanung-stammdaten';
+import { beladungVerweistAufKiste } from './einsatzplanung-beladung-verweise';
 import { starkesEtag } from './etag';
 
 /**
@@ -234,6 +236,10 @@ export async function loescheKiste(
 ): Promise<Response> {
   const version = erwarteteVersion(anfrage);
   if (version instanceof Response) return version;
+  // Eine Kiste in einer Beladung lässt sich nicht löschen (kein Fremdschlüssel, der Worker prüft).
+  if (await beladungVerweistAufKiste(db, id)) {
+    return stammdatenInNutzung('Diese Kiste wird in einer Beladung verwendet.');
+  }
   const ergebnis = await db
     .prepare('DELETE FROM kisten WHERE id = ? AND version = ?')
     .bind(id, version)
