@@ -29,7 +29,9 @@ const ZEILENHOEHE = 1.2;
 const ZELLEN_RAND = 2;
 const TRENNLINIE = 0.5;
 const TAG_SPALTE = 16;
-const WOCHENTAG_SPALTE = 15;
+const WOCHENTAG_SPALTE = 18;
+/** Eigene Spalte für Beginn und Ende („19:00–22:30“), damit alle Titel einer Seite bündig stehen. */
+const ZEIT_SPALTE = 54;
 
 const SPALTENBREITE = (SEITE_BREITE - RAND.links - RAND.rechts - SPALTENABSTAND) / 2;
 const TEXT_BREITE = SPALTENBREITE - TAG_SPALTE - WOCHENTAG_SPALTE - 4 * ZELLEN_RAND;
@@ -95,7 +97,7 @@ export function passendeSchriftGroesse(seite: DruckSeite): number {
   return MIN_SCHRIFT_GROESSE;
 }
 
-function eintragInhalt(tag: DruckTag, schriftGroesse: number): Content {
+function eintragInhalt(tag: DruckTag, schriftGroesse: number, mitZeit: boolean): Content {
   if (tag.eintraege.length === 0) {
     return { text: '', fontSize: 1 };
   }
@@ -115,11 +117,31 @@ function eintragInhalt(tag: DruckTag, schriftGroesse: number): Content {
         });
         return { canvas: [linie(zeile * 0.95), linie(zeile * 1.95)], margin: [0, 0, 0, 0] };
       }
-      return {
-        text: kuerzeAufZeilen(eintrag.text, schriftGroesse),
+      const titel: Content = {
+        text: kuerzeAufZeilen(
+          eintrag.text,
+          schriftGroesse,
+          ZEILEN_JE_EINTRAG,
+          mitZeit ? TEXT_BREITE - ZEIT_SPALTE : TEXT_BREITE,
+        ),
         bold: eintrag.art === 'plan',
         color: eintrag.art === 'feiertag' ? PDF_FARBEN.sekundaer : PDF_FARBEN.dunkelblau,
         lineHeight: ZEILENHOEHE,
+      };
+      if (!mitZeit) {
+        return titel;
+      }
+      return {
+        columns: [
+          {
+            width: ZEIT_SPALTE,
+            text: eintrag.zeit,
+            color: PDF_FARBEN.sekundaer,
+            lineHeight: ZEILENHOEHE,
+          },
+          { width: '*', ...titel },
+        ],
+        columnGap: 0,
       };
     }),
   };
@@ -129,6 +151,7 @@ function haelfteInhalt(
   monat: string,
   haelfte: DruckSeite['haelften'][number],
   schriftGroesse: number,
+  mitZeit: boolean,
 ): Content {
   // pdfmake addiert Polster und Trennlinie zur Zeilenhöhe der Tabelle.
   const hoehen = haelfte.tage.map(
@@ -165,11 +188,11 @@ function haelfteInhalt(
             { text: String(tag.tag), alignment: 'right', bold: true, lineHeight: ZEILENHOEHE },
             {
               text: tag.wochentag,
-              fontSize: schriftGroesse - 1.5,
+              // Gleiche Größe wie Datum und Titel, damit alle auf einer Grundlinie sitzen.
               color: PDF_FARBEN.sekundaer,
               lineHeight: ZEILENHOEHE,
             },
-            eintragInhalt(tag, schriftGroesse),
+            eintragInhalt(tag, schriftGroesse, mitZeit),
           ]),
         },
         layout: {
@@ -231,6 +254,9 @@ export function baueJahresplanPdfDefinition(
     }),
     content: seiten.map((seite, index): Content => {
       const groesse = passendeSchriftGroesse(seite);
+      const mitZeit = seite.haelften.some((h) =>
+        h.tage.some((t) => t.eintraege.some((e) => e.zeit)),
+      );
       return {
         pageBreak: index > 0 ? 'before' : undefined,
         stack: [
@@ -251,7 +277,7 @@ export function baueJahresplanPdfDefinition(
             columns: seite.haelften.map((haelfte) => ({
               width: SPALTENBREITE,
               fontSize: groesse,
-              stack: [haelfteInhalt(seite.monat, haelfte, groesse)],
+              stack: [haelfteInhalt(seite.monat, haelfte, groesse, mitZeit)],
             })),
             columnGap: SPALTENABSTAND,
           },

@@ -37,6 +37,19 @@ function seiten() {
 }
 
 describe('Druckseiten des Jahresplans', () => {
+  it('übernimmt Beginn und Ende der Termine in den Druck', () => {
+    const termine = [
+      termin('2026-03-02', { thema: 'Erfundenes Thema', beginnZeit: '18:00', endeZeit: '20:00' }),
+    ];
+    const wochen = baueWochenraster(2026, termine, new Map(), 'Mo');
+    const maerz = baueDruckSeiten(
+      baueJahresraster(wochen, baueHiorgAbgleich([], termine, 2026)).monate,
+    )[2]!;
+    const tag = maerz.haelften[0]!.tage[1]!;
+
+    expect(tag.eintraege[0]).toMatchObject({ zeit: '18:00–20:00' });
+  });
+
   it('bildet je Monat eine Seite mit zwei Hälften, die alle Tage abdecken', () => {
     const alle = seiten();
 
@@ -75,6 +88,7 @@ describe('Druckseiten des Jahresplans', () => {
         abweichung: false,
         fortsetzung: false,
         verknuepft: false,
+        zeit: '',
       }),
     ).toBe('');
   });
@@ -93,7 +107,7 @@ describe('PDF-Definition des Jahresplans', () => {
 
   it('gibt einem Tag mit Eintrag zwei Zeilen je Eintrag, einem leeren Tag eine', () => {
     const leer = { tag: 1, wochentag: 'Mo', wochenende: false, diensttag: true, eintraege: [] };
-    const einer = { ...leer, eintraege: [{ art: 'plan' as const, text: 'x' }] };
+    const einer = { ...leer, eintraege: [{ art: 'plan' as const, text: 'x', zeit: '' }] };
 
     expect(zeilenHoehe(einer, 9) - 2 * 0.5).toBeGreaterThan(zeilenHoehe(leer, 9) * 1.6);
   });
@@ -110,8 +124,8 @@ describe('PDF-Definition des Jahresplans', () => {
             wochenende: false,
             diensttag: false,
             eintraege: [
-              { art: 'plan' as const, text: 'a' },
-              { art: 'dienst' as const, text: 'b' },
+              { art: 'plan' as const, text: 'a', zeit: '19:00–22:30' },
+              { art: 'dienst' as const, text: 'b', zeit: '' },
             ],
           })),
         },

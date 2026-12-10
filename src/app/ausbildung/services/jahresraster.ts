@@ -1,6 +1,7 @@
 import { monatIndex } from '../../kern/kalender/datum';
 import type { Kategorie } from '../models/plan.model';
 import type { HiorgAbgleich } from './hiorg-abgleich';
+import { zeitBereichText } from './datum-anzeige';
 import type { WochenZeile } from './plan-raster';
 
 /**
@@ -38,6 +39,8 @@ export interface RasterEintrag {
   readonly fortsetzung: boolean;
   /** Der Plantermin ist mit einem gleichnamigen HiOrg-Eintrag verknüpft. */
   readonly verknuepft: boolean;
+  /** Beginn und Ende (`19:00–22:30`); leer ohne Uhrzeit und an Fortsetzungstagen. */
+  readonly zeit: string;
 }
 
 export interface RasterZelle {
@@ -124,6 +127,7 @@ export function baueJahresraster(
           abweichung,
           fortsetzung: segment === 'mitte' || segment === 'ende',
           verknuepft: abgleich.terminNachId.has(termin.id),
+          zeit: segment === 'mitte' || segment === 'ende' ? '' : zeitBereichText(termin),
         });
       }
       if (slot.luecke && !slot.feiertag) {
@@ -136,6 +140,7 @@ export function baueJahresraster(
           abweichung: false,
           fortsetzung: false,
           verknuepft: false,
+          zeit: '',
         });
         zaehler.luecken++;
       }
@@ -155,6 +160,12 @@ export function baueJahresraster(
         abweichung: false,
         fortsetzung: hiorg.beginn < slot.datum,
         verknuepft: false,
+        zeit:
+          hiorg.beginn < slot.datum
+            ? ''
+            : hiorg.beginnZeit && hiorg.endeZeit
+              ? `${hiorg.beginnZeit}–${hiorg.endeZeit}`
+              : hiorg.beginnZeit,
       });
     }
 
@@ -169,6 +180,7 @@ export function baueJahresraster(
         abweichung: false,
         fortsetzung: false,
         verknuepft: false,
+        zeit: '',
       });
     }
 
