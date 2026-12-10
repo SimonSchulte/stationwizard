@@ -41,6 +41,8 @@ export interface RasterEintrag {
   readonly verknuepft: boolean;
   /** Beginn und Ende (`19:00–22:30`); leer ohne Uhrzeit und an Fortsetzungstagen. */
   readonly zeit: string;
+  /** Plantermin vom Typ „Dienst“ (Dienstabend); nur diese druckt der Aushang fett. */
+  readonly dienstabend: boolean;
 }
 
 export interface RasterZelle {
@@ -128,6 +130,7 @@ export function baueJahresraster(
           fortsetzung: segment === 'mitte' || segment === 'ende',
           verknuepft: abgleich.terminNachId.has(termin.id),
           zeit: segment === 'mitte' || segment === 'ende' ? '' : zeitBereichText(termin),
+          dienstabend: termin.typ === 'dienst',
         });
       }
       if (slot.luecke && !slot.feiertag) {
@@ -141,6 +144,7 @@ export function baueJahresraster(
           fortsetzung: false,
           verknuepft: false,
           zeit: '',
+          dienstabend: false,
         });
         zaehler.luecken++;
       }
@@ -166,6 +170,7 @@ export function baueJahresraster(
             : hiorg.beginnZeit && hiorg.endeZeit
               ? `${hiorg.beginnZeit}–${hiorg.endeZeit}`
               : hiorg.beginnZeit,
+        dienstabend: false,
       });
     }
 
@@ -181,6 +186,7 @@ export function baueJahresraster(
         fortsetzung: false,
         verknuepft: false,
         zeit: '',
+        dienstabend: false,
       });
     }
 

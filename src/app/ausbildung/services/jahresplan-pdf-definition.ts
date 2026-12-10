@@ -44,6 +44,8 @@ export interface Aushangangaben {
   readonly stand: string;
   /** Name aus der Systemkonfiguration; ohne Angabe „N.N.“. */
   readonly verantwortlicher: string;
+  /** Ortsverein (Systemkonfiguration); leer heißt ohne Hinweis. */
+  readonly ortsverein: string;
 }
 
 /** Platzhalter für eine nicht besetzte Stelle (Verantwortlicher, Lücke im Plan). */
@@ -52,6 +54,11 @@ export const NICHT_BESETZT = 'N.N.';
 /** Verantwortlicher für den Fuß: getrimmt, leer wird „N.N.“. */
 export function verantwortlicherText(wert: string): string {
   return wert.trim() || NICHT_BESETZT;
+}
+
+/** Untertitel eines Aushangs: Ortsverein und Inhalt (Monat beziehungsweise Diensttag), ohne leere Teile. */
+export function untertitelText(aushang: Aushangangaben, inhalt: string): string {
+  return [aushang.ortsverein.trim(), inhalt].filter(Boolean).join(' · ');
 }
 
 /** Fußzeile aller Aushänge: links Seitenzahl und Leitsatz, rechts Stand und Verantwortlicher. */
@@ -155,7 +162,7 @@ function eintragInhalt(tag: DruckTag, schriftGroesse: number, mitZeit: boolean):
           ZEILEN_JE_EINTRAG,
           mitZeit ? TEXT_BREITE - ZEIT_SPALTE : TEXT_BREITE,
         ),
-        bold: eintrag.art === 'plan',
+        bold: eintrag.dienstabend,
         color: eintrag.art === 'feiertag' ? PDF_FARBEN.sekundaer : PDF_FARBEN.dunkelblau,
         lineHeight: ZEILENHOEHE,
       };
@@ -291,7 +298,7 @@ export function baueJahresplanPdfDefinition(
             lineHeight: 1.05,
           },
           {
-            text: seite.monat,
+            text: untertitelText(aushang, seite.monat),
             fontSize: 15,
             color: PDF_FARBEN.rot,
             lineHeight: 1.1,

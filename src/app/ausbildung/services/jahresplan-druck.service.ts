@@ -28,6 +28,7 @@ export class JahresplanDruckDienst {
     return {
       stand: formatiereDatum(heuteIso()),
       verantwortlicher: konfiguration.einstellungen.aushangVerantwortlicher,
+      ortsverein: konfiguration.einstellungen.organisationOrtsverein,
     };
   }
 

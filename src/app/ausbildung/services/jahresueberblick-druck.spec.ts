@@ -8,7 +8,7 @@ import {
 } from './jahresueberblick-pdf-definition';
 import { baueWochenraster } from './plan-raster';
 
-const AUSHANG = { stand: '10.12.2026', verantwortlicher: '' };
+const AUSHANG = { stand: '10.12.2026', verantwortlicher: '', ortsverein: 'Ortsverein Bielefeld' };
 
 function termin(datum: string, aenderung: Partial<Termin> = {}): Termin {
   return { ...leererTermin(datum), ...aenderung };
@@ -61,7 +61,7 @@ describe('PDF-Definition des Jahresüberblicks', () => {
   it('zeigt keine Belegungsstatistik, sondern nur den Namen der Diensttage', () => {
     const inhalt = definition().content as { text?: string }[];
 
-    expect(inhalt[1]!.text).toBe('Montage');
+    expect(inhalt[1]!.text).toBe('Ortsverein Bielefeld · Montage');
     expect(JSON.stringify(definition().content)).not.toMatch(/belegt/);
   });
 

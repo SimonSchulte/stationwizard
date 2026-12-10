@@ -25,6 +25,7 @@ function einstellungen(ueberschreibung: Partial<Einstellungen> = {}): Einstellun
     materialBetreff: 'Materialmeldung',
     organisationLandesverband: '',
     organisationRegionalverband: '',
+    organisationOrtsverein: '',
     aushangVerantwortlicher: '',
     vorgangEinheit: 'BI EE 04',
     vorgangEmpfaenger: '',

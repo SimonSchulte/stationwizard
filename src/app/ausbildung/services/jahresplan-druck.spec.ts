@@ -12,7 +12,7 @@ import {
 import { baueJahresraster } from './jahresraster';
 import { baueWochenraster } from './plan-raster';
 
-const AUSHANG = { stand: '10.12.2026', verantwortlicher: '' };
+const AUSHANG = { stand: '10.12.2026', verantwortlicher: '', ortsverein: 'Ortsverein Bielefeld' };
 
 function termin(datum: string, aenderung: Partial<Termin> = {}): Termin {
   return { ...leererTermin(datum), ...aenderung };
@@ -79,6 +79,21 @@ describe('Druckseiten des Jahresplans', () => {
     expect(jan[4]!.eintraege[0]).toMatchObject({ art: 'luecke', text: '' });
   });
 
+  it('markiert nur Termine vom Typ Dienst als Dienstabend', () => {
+    const termine = [
+      termin('2026-03-02', { thema: 'Erfundener Dienst', typ: 'dienst' }),
+      termin('2026-03-03', { thema: 'Erfundener Termin', typ: 'termin' }),
+    ];
+    const wochen = baueWochenraster(2026, termine, new Map(), 'Mo');
+    const maerz = baueDruckSeiten(
+      baueJahresraster(wochen, baueHiorgAbgleich([], termine, 2026)).monate,
+    )[2]!;
+    const tage = maerz.haelften[0]!.tage;
+
+    expect(tage[1]!.eintraege[0]!.dienstabend).toBe(true);
+    expect(tage[2]!.eintraege[0]!.dienstabend).toBe(false);
+  });
+
   it('druckText kennt keinen Text für eine Lücke', () => {
     expect(
       druckText({
@@ -91,6 +106,7 @@ describe('Druckseiten des Jahresplans', () => {
         fortsetzung: false,
         verknuepft: false,
         zeit: '',
+        dienstabend: false,
       }),
     ).toBe('');
   });
@@ -109,7 +125,10 @@ describe('PDF-Definition des Jahresplans', () => {
 
   it('gibt einem Tag mit Eintrag zwei Zeilen je Eintrag, einem leeren Tag eine', () => {
     const leer = { tag: 1, wochentag: 'Mo', wochenende: false, diensttag: true, eintraege: [] };
-    const einer = { ...leer, eintraege: [{ art: 'plan' as const, text: 'x', zeit: '' }] };
+    const einer = {
+      ...leer,
+      eintraege: [{ art: 'plan' as const, text: 'x', zeit: '', dienstabend: false }],
+    };
 
     expect(zeilenHoehe(einer, 9) - 2 * 0.5).toBeGreaterThan(zeilenHoehe(leer, 9) * 1.6);
   });
@@ -126,8 +145,8 @@ describe('PDF-Definition des Jahresplans', () => {
             wochenende: false,
             diensttag: false,
             eintraege: [
-              { art: 'plan' as const, text: 'a', zeit: '19:00–22:30' },
-              { art: 'dienst' as const, text: 'b', zeit: '' },
+              { art: 'plan' as const, text: 'a', zeit: '19:00–22:30', dienstabend: true },
+              { art: 'dienst' as const, text: 'b', zeit: '', dienstabend: false },
             ],
           })),
         },

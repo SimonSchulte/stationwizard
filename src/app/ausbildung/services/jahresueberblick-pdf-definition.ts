@@ -12,6 +12,7 @@ import {
   SEITE_HOEHE,
   NICHT_BESETZT,
   baueFuss,
+  untertitelText,
   kuerzeAufZeilen,
   mm,
   type Aushangangaben,
@@ -102,7 +103,7 @@ export function baueJahresueberblickPdfDefinition(
     content: [
       { text: `Jahresüberblick ${jahr}`, fontSize: 25, bold: true, lineHeight: 1.05 },
       {
-        text: `${diensttagLabel}e`,
+        text: untertitelText(aushang, `${diensttagLabel}e`),
         fontSize: 15,
         color: PDF_FARBEN.rot,
         lineHeight: 1.1,

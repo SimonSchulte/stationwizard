@@ -30,6 +30,7 @@ const MATERIAL_STANDARD = {
 const ORGANISATION_STANDARD = {
   organisationLandesverband: '',
   organisationRegionalverband: '',
+  organisationOrtsverein: 'Ortsverein Bielefeld',
   aushangVerantwortlicher: '',
 };
 
