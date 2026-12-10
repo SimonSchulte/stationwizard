@@ -156,6 +156,7 @@ describe('FuhrparkUebersicht', () => {
       materialBetreff: '',
       organisationLandesverband: '',
       organisationRegionalverband: '',
+      aushangVerantwortlicher: '',
       vorgangEinheit: 'BI EE 04',
       vorgangEmpfaenger: '',
       vorgangVersandweg: 'email-routing',

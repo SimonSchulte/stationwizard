@@ -19,6 +19,7 @@ function einstellungen(ueberschreibung: Partial<Einstellungen> = {}): Einstellun
     materialBetreff: 'Materialmeldung',
     organisationLandesverband: '',
     organisationRegionalverband: '',
+    aushangVerantwortlicher: '',
     vorgangEinheit: 'BI EE 04',
     vorgangEmpfaenger: '',
     vorgangVersandweg: 'email-routing',

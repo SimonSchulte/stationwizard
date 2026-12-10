@@ -15,6 +15,7 @@ const GUELTIG = {
     materialBetreff: 'Materialmeldung',
     organisationLandesverband: '',
     organisationRegionalverband: '',
+    aushangVerantwortlicher: '',
     vorgangEinheit: 'BI EE 04',
     vorgangEmpfaenger: '',
     vorgangVersandweg: 'email-routing',

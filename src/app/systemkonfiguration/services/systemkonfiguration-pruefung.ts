@@ -32,6 +32,7 @@ function istEinstellungen(wert: unknown): wert is Einstellungen {
     istText(wert['materialBetreff']) &&
     istText(wert['organisationLandesverband']) &&
     istText(wert['organisationRegionalverband']) &&
+    istText(wert['aushangVerantwortlicher']) &&
     istText(wert['vorgangEinheit']) &&
     istText(wert['vorgangEmpfaenger']) &&
     istVersandweg(wert['vorgangVersandweg']) &&

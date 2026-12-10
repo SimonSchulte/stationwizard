@@ -119,7 +119,7 @@ export class Systemkonfiguration implements OnInit {
   }
 
   organisationAendern(
-    feld: 'organisationLandesverband' | 'organisationRegionalverband',
+    feld: 'organisationLandesverband' | 'organisationRegionalverband' | 'aushangVerantwortlicher',
     wert: string,
   ): void {
     this.store.entwurfAendern({ [feld]: wert });

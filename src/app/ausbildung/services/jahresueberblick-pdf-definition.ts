@@ -10,8 +10,11 @@ import {
   RAND,
   SEITE_BREITE,
   SEITE_HOEHE,
+  NICHT_BESETZT,
+  baueFuss,
   kuerzeAufZeilen,
   mm,
+  type Aushangangaben,
 } from './jahresplan-pdf-definition';
 
 const SCHRIFT = 7;
@@ -32,7 +35,11 @@ const ZEILE_HOEHE = ZEILEN_JE_ZELLE * SCHRIFT * ZEILENHOEHE + 2 * ZELLEN_RAND;
 function zelleInhalt(zelle: UeberblickZelle, textBreite: number): Content {
   const nummer = `${Number(zelle.nummer)}.`;
   if (zelle.luecke && !zelle.feiertag) {
-    return { text: [{ text: `${nummer} `, bold: true }, 'Lücke'], color: PDF_FARBEN.rot };
+    // Ein Aushang zeigt keine Lücke, sondern die noch offene Stelle.
+    return {
+      text: [{ text: `${nummer} `, bold: true }, NICHT_BESETZT],
+      color: PDF_FARBEN.dunkelblau,
+    };
   }
   const kern = [
     zelle.titel,
@@ -66,23 +73,14 @@ export function baueJahresueberblickPdfDefinition(
   jahr: number,
   diensttagLabel: string,
   logoSvg: string,
+  aushang: Aushangangaben,
 ): TDocumentDefinitions {
   const spalten = Math.max(MIN_SPALTEN, ...daten.monate.map((m) => m.zellen.length));
   const zellBreite = (INHALT_BREITE - MONAT_SPALTE) / spalten;
   const textBreite = zellBreite - 2 * ZELLEN_RAND;
-  const k = daten.kennzahlen;
 
   const body = daten.monate.map((monat): Content[] => [
-    {
-      stack: [
-        { text: MONATSNAMEN[monat.index]!, bold: true, lineHeight: ZEILENHOEHE },
-        {
-          text: `${monat.belegt}/${monat.diensttage}`,
-          color: monat.luecken > 0 ? PDF_FARBEN.rot : PDF_FARBEN.sekundaer,
-          fontSize: SCHRIFT - 1,
-        },
-      ],
-    },
+    { text: MONATSNAMEN[monat.index]!, bold: true, lineHeight: ZEILENHOEHE },
     ...Array.from({ length: spalten }, (_, i): Content => {
       const zelle = monat.zellen[i];
       return zelle ? zelleInhalt(zelle, textBreite) : { text: '' };
@@ -100,19 +98,11 @@ export function baueJahresueberblickPdfDefinition(
       width: LOGO.breite,
       absolutePosition: { x: LOGO.x, y: LOGO.y },
     }),
-    footer: () => ({
-      text: [
-        { text: '1', color: PDF_FARBEN.rot },
-        { text: ' / ', color: PDF_FARBEN.dunkelblau },
-        { text: 'Aus Liebe zum Leben', color: PDF_FARBEN.rot },
-      ],
-      fontSize: 10,
-      margin: [RAND.links, mm(8), 0, 0],
-    }),
+    footer: () => baueFuss(1, aushang),
     content: [
       { text: `Jahresüberblick ${jahr}`, fontSize: 25, bold: true, lineHeight: 1.05 },
       {
-        text: `${diensttagLabel}e: ${k.belegt} von ${k.diensttage} belegt, ${k.luecken} Lücken`,
+        text: `${diensttagLabel}e`,
         fontSize: 15,
         color: PDF_FARBEN.rot,
         lineHeight: 1.1,

@@ -12,6 +12,8 @@ import {
 import { baueJahresraster } from './jahresraster';
 import { baueWochenraster } from './plan-raster';
 
+const AUSHANG = { stand: '10.12.2026', verantwortlicher: '' };
+
 function termin(datum: string, aenderung: Partial<Termin> = {}): Termin {
   return { ...leererTermin(datum), ...aenderung };
 }
@@ -137,7 +139,7 @@ describe('PDF-Definition des Jahresplans', () => {
   });
 
   it('baut A4 quer mit Maven Pro, einem Seitenumbruch je Monat und dem Logo in der Kopfzeile', () => {
-    const definition = baueJahresplanPdfDefinition(seiten(), 2026, '<svg></svg>');
+    const definition = baueJahresplanPdfDefinition(seiten(), 2026, '<svg></svg>', AUSHANG);
     const inhalt = definition.content as { pageBreak?: string }[];
     const kopf = (definition.header as () => { svg: string })();
 

@@ -31,12 +31,53 @@ const TRENNLINIE = 0.5;
 const TAG_SPALTE = 16;
 const WOCHENTAG_SPALTE = 18;
 /** Eigene Spalte für Beginn und Ende („19:00–22:30“), damit alle Titel einer Seite bündig stehen. */
-const ZEIT_SPALTE = 54;
+const ZEIT_SPALTE = 66;
 
 const SPALTENBREITE = (SEITE_BREITE - RAND.links - RAND.rechts - SPALTENABSTAND) / 2;
 const TEXT_BREITE = SPALTENBREITE - TAG_SPALTE - WOCHENTAG_SPALTE - 4 * ZELLEN_RAND;
 /** Verfügbare Höhe für die Tabelle einer Hälfte, nach Abzug der Monatszeile. */
 const TABELLEN_HOEHE = SEITE_HOEHE - INHALT_BEGINN - RAND.unten - KOPF_HOEHE - SICHERHEIT;
+
+/** Angaben für den Fuß eines Aushangs: Stand des Drucks und die verantwortliche Person. */
+export interface Aushangangaben {
+  /** Anzeigefertiges Datum, etwa `10.12.2026`. */
+  readonly stand: string;
+  /** Name aus der Systemkonfiguration; ohne Angabe „N.N.“. */
+  readonly verantwortlicher: string;
+}
+
+/** Platzhalter für eine nicht besetzte Stelle (Verantwortlicher, Lücke im Plan). */
+export const NICHT_BESETZT = 'N.N.';
+
+/** Verantwortlicher für den Fuß: getrimmt, leer wird „N.N.“. */
+export function verantwortlicherText(wert: string): string {
+  return wert.trim() || NICHT_BESETZT;
+}
+
+/** Fußzeile aller Aushänge: links Seitenzahl und Leitsatz, rechts Stand und Verantwortlicher. */
+export function baueFuss(seite: number, aushang: Aushangangaben): Content {
+  return {
+    columns: [
+      {
+        width: '*',
+        text: [
+          { text: `${seite}`, color: PDF_FARBEN.rot },
+          { text: ' / ', color: PDF_FARBEN.dunkelblau },
+          { text: 'Aus Liebe zum Leben', color: PDF_FARBEN.rot },
+        ],
+      },
+      {
+        width: 'auto',
+        text: `Stand: ${aushang.stand} · Verantwortlich: ${verantwortlicherText(aushang.verantwortlicher)}`,
+        color: PDF_FARBEN.dunkelblau,
+        fontSize: 9,
+        margin: [0, 1, 0, 0],
+      },
+    ],
+    fontSize: 10,
+    margin: [RAND.links, mm(8), RAND.rechts, 0],
+  };
+}
 
 /**
  * Bricht einen Text wie ein Satz in Zeilen um und schneidet nach `maxZeilen` mit „…“ ab. Die
@@ -104,18 +145,8 @@ function eintragInhalt(tag: DruckTag, schriftGroesse: number, mitZeit: boolean):
   return {
     stack: tag.eintraege.map((eintrag): Content => {
       if (eintrag.art === 'luecke') {
-        const zeile = schriftGroesse * ZEILENHOEHE;
-        const linie = (y: number): ContentCanvas['canvas'][number] => ({
-          type: 'line',
-          x1: 0,
-          y1: y,
-          x2: TEXT_BREITE,
-          y2: y,
-          lineWidth: 0.5,
-          lineColor: PDF_FARBEN.dunkelblau,
-          dash: { length: 1.5, space: 2 },
-        });
-        return { canvas: [linie(zeile * 0.95), linie(zeile * 1.95)], margin: [0, 0, 0, 0] };
+        // Ein Aushang zeigt keine Lücke, sondern die noch offene Stelle: „N.N.“.
+        return { text: NICHT_BESETZT, bold: true, lineHeight: ZEILENHOEHE };
       }
       const titel: Content = {
         text: kuerzeAufZeilen(
@@ -231,6 +262,7 @@ export function baueJahresplanPdfDefinition(
   seiten: readonly DruckSeite[],
   jahr: number,
   logoSvg: string,
+  aushang: Aushangangaben,
 ): TDocumentDefinitions {
   return {
     pageSize: 'A4',
@@ -243,15 +275,7 @@ export function baueJahresplanPdfDefinition(
       width: LOGO.breite,
       absolutePosition: { x: LOGO.x, y: LOGO.y },
     }),
-    footer: (aktuelleSeite: number) => ({
-      text: [
-        { text: `${aktuelleSeite}`, color: PDF_FARBEN.rot },
-        { text: ' / ', color: PDF_FARBEN.dunkelblau },
-        { text: 'Aus Liebe zum Leben', color: PDF_FARBEN.rot },
-      ],
-      fontSize: 10,
-      margin: [RAND.links, mm(8), 0, 0],
-    }),
+    footer: (aktuelleSeite: number) => baueFuss(aktuelleSeite, aushang),
     content: seiten.map((seite, index): Content => {
       const groesse = passendeSchriftGroesse(seite);
       const mitZeit = seite.haelften.some((h) =>

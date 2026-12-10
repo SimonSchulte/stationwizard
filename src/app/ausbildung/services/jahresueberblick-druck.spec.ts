@@ -8,6 +8,8 @@ import {
 } from './jahresueberblick-pdf-definition';
 import { baueWochenraster } from './plan-raster';
 
+const AUSHANG = { stand: '10.12.2026', verantwortlicher: '' };
+
 function termin(datum: string, aenderung: Partial<Termin> = {}): Termin {
   return { ...leererTermin(datum), ...aenderung };
 }
@@ -20,6 +22,7 @@ function definition() {
     2026,
     'Montag',
     '<svg></svg>',
+    AUSHANG,
   );
 }
 
@@ -49,14 +52,25 @@ describe('PDF-Definition des Jahresüberblicks', () => {
       2026,
       'Montag',
       '<svg></svg>',
+      AUSHANG,
     );
 
     expect(JSON.stringify(d.content)).toContain('19:00–22:30');
   });
 
-  it('nennt Belegung und Lücken im Untertitel', () => {
+  it('zeigt keine Belegungsstatistik, sondern nur den Namen der Diensttage', () => {
     const inhalt = definition().content as { text?: string }[];
 
-    expect(inhalt[1]!.text).toMatch(/^Montage: 1 von \d+ belegt, \d+ Lücken$/);
+    expect(inhalt[1]!.text).toBe('Montage');
+    expect(JSON.stringify(definition().content)).not.toMatch(/belegt/);
+  });
+
+  it('druckt Lücken als N.N. und nennt im Fuß Stand und Verantwortlichen', () => {
+    const d = definition();
+    const fuss = JSON.stringify((d.footer as () => unknown)());
+
+    expect(JSON.stringify(d.content)).toContain('N.N.');
+    expect(JSON.stringify(d.content)).not.toContain('Lücke');
+    expect(fuss).toContain('Stand: 10.12.2026 · Verantwortlich: N.N.');
   });
 });

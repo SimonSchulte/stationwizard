@@ -57,6 +57,8 @@ export interface Einstellungen {
    */
   organisationLandesverband: string;
   organisationRegionalverband: string;
+  /** Verantwortliche Person auf dem Aushang der Kalenderdrucke; leer heißt „N.N.“. */
+  aushangVerantwortlicher: string;
   /** Einheit, mit der die Schadens- und Verlustmeldung vorbelegt wird. */
   vorgangEinheit: string;
   /** Empfänger der gesendeten Meldung, mehrere durch Komma getrennt; leer heißt nicht festgelegt. */

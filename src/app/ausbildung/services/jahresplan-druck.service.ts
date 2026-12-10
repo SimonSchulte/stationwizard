@@ -3,10 +3,12 @@ import { PdfAusgabe, PdfAusgabeWeg } from '../../kern/pdf/pdf-ausgabe';
 import { ladePdfBibliothek } from '../../kern/pdf/pdf-bibliothek';
 import { ladeJohanniterLogo, ladeMavenSchrift } from '../../kern/pdf/pdf-ci-assets';
 import type { HiorgAbgleich } from './hiorg-abgleich';
+import { heuteIso, formatiereDatum } from '../../kern/kalender/datum';
+import { ApiSystemkonfigurationStorage } from '../../systemkonfiguration/storage/api-systemkonfiguration-storage';
 import { baueDruckSeiten } from './jahresplan-druck-modell';
 import { baueJahresueberblick } from './jahresueberblick';
 import { baueJahresueberblickPdfDefinition } from './jahresueberblick-pdf-definition';
-import { baueJahresplanPdfDefinition } from './jahresplan-pdf-definition';
+import { type Aushangangaben, baueJahresplanPdfDefinition } from './jahresplan-pdf-definition';
 import { baueJahresraster } from './jahresraster';
 import type { WochenZeile } from './plan-raster';
 
@@ -18,6 +20,16 @@ import type { WochenZeile } from './plan-raster';
 @Injectable({ providedIn: 'root' })
 export class JahresplanDruckDienst {
   private readonly ausgabe = inject(PdfAusgabe);
+  private readonly systemkonfiguration = inject(ApiSystemkonfigurationStorage);
+
+  /** Stand (heute) und Verantwortlicher aus der Systemkonfiguration für den Fuß des Aushangs. */
+  private async aushangangaben(): Promise<Aushangangaben> {
+    const konfiguration = await this.systemkonfiguration.laden();
+    return {
+      stand: formatiereDatum(heuteIso()),
+      verantwortlicher: konfiguration.einstellungen.aushangVerantwortlicher,
+    };
+  }
 
   async ausgeben(
     jahr: number,
@@ -26,9 +38,13 @@ export class JahresplanDruckDienst {
     weg: PdfAusgabeWeg,
   ): Promise<void> {
     const pdfMake = await ladePdfBibliothek();
-    const [logo] = await Promise.all([ladeJohanniterLogo(), ladeMavenSchrift(pdfMake)]);
+    const [logo, aushang] = await Promise.all([
+      ladeJohanniterLogo(),
+      this.aushangangaben(),
+      ladeMavenSchrift(pdfMake),
+    ]);
     const seiten = baueDruckSeiten(baueJahresraster(wochen, abgleich).monate);
-    const definition = baueJahresplanPdfDefinition(seiten, jahr, logo);
+    const definition = baueJahresplanPdfDefinition(seiten, jahr, logo, aushang);
     const daten = Uint8Array.from(await pdfMake.createPdf(definition).getBuffer());
     await this.ausgabe.ausgeben(daten, `Jahresplan ${jahr}.pdf`, weg);
   }
@@ -42,9 +58,19 @@ export class JahresplanDruckDienst {
     weg: PdfAusgabeWeg,
   ): Promise<void> {
     const pdfMake = await ladePdfBibliothek();
-    const [logo] = await Promise.all([ladeJohanniterLogo(), ladeMavenSchrift(pdfMake)]);
+    const [logo, aushang] = await Promise.all([
+      ladeJohanniterLogo(),
+      this.aushangangaben(),
+      ladeMavenSchrift(pdfMake),
+    ]);
     const daten = baueJahresueberblick(wochen, abgleich.tageMitAbweichung);
-    const definition = baueJahresueberblickPdfDefinition(daten, jahr, diensttagLabel, logo);
+    const definition = baueJahresueberblickPdfDefinition(
+      daten,
+      jahr,
+      diensttagLabel,
+      logo,
+      aushang,
+    );
     const puffer = Uint8Array.from(await pdfMake.createPdf(definition).getBuffer());
     await this.ausgabe.ausgeben(puffer, `Jahresüberblick ${jahr}.pdf`, weg);
   }
