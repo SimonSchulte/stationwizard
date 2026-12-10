@@ -2,6 +2,7 @@ import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { PDF_FARBEN } from '../../kern/pdf/pdf-bibliothek';
 import { MAVEN_SCHRIFT } from '../../kern/pdf/pdf-ci-assets';
 import { MONATSNAMEN } from '../../kern/kalender/datum';
+import { zeitBereichText } from './datum-anzeige';
 import type { Jahresueberblick, UeberblickZelle } from './jahresueberblick';
 import {
   INHALT_BEGINN,
@@ -13,17 +14,19 @@ import {
   mm,
 } from './jahresplan-pdf-definition';
 
-const SCHRIFT = 8;
+const SCHRIFT = 7;
 const ZEILENHOEHE = 1.2;
 const ZELLEN_RAND = 2;
 const ZEILEN_JE_TERMIN = 2;
+/** Titel (bis zu zwei Zeilen) plus eine eigene Zeile für Beginn und Ende. */
+const ZEILEN_JE_ZELLE = ZEILEN_JE_TERMIN + 1;
 const MONAT_SPALTE = 46;
 const MIN_SPALTEN = 5;
 /** Platz für die fette Tagesnummer vor dem Titel. */
 const NUMMER_BREITE = 14;
 const INHALT_BREITE = SEITE_BREITE - RAND.links - RAND.rechts;
-/** Höhe einer Monatszeile: zwei Textzeilen samt Polster und Trennlinie. */
-const ZEILE_HOEHE = ZEILEN_JE_TERMIN * SCHRIFT * ZEILENHOEHE + 2 * ZELLEN_RAND;
+/** Höhe einer Monatszeile: drei Textzeilen samt Polster und Trennlinie. */
+const ZEILE_HOEHE = ZEILEN_JE_ZELLE * SCHRIFT * ZEILENHOEHE + 2 * ZELLEN_RAND;
 
 /** Eine Zelle des Drucks: ein Diensttag mit Nummer, Titel und Kategorie. */
 function zelleInhalt(zelle: UeberblickZelle, textBreite: number): Content {
@@ -33,15 +36,21 @@ function zelleInhalt(zelle: UeberblickZelle, textBreite: number): Content {
   }
   const kern = [
     zelle.titel,
-    zelle.zeit,
     zelle.kategorie && !zelle.feiertag && zelle.termin ? `(${zelle.kategorie})` : '',
   ]
     .filter(Boolean)
     .join(' ');
+  // Start und Ende jedes Dienstes, auch beim üblichen Dienstabend; ohne Termin die Zeit der Zelle.
+  const zeit = zelle.termin ? zeitBereichText(zelle.termin) : zelle.zeit;
   return {
-    text: [
-      { text: `${nummer} `, bold: true },
-      kuerzeAufZeilen(kern, SCHRIFT, ZEILEN_JE_TERMIN, textBreite - NUMMER_BREITE),
+    stack: [
+      {
+        text: [
+          { text: `${nummer} `, bold: true },
+          kuerzeAufZeilen(kern, SCHRIFT, ZEILEN_JE_TERMIN, textBreite - NUMMER_BREITE),
+        ],
+      },
+      ...(zeit ? [{ text: zeit, fontSize: SCHRIFT - 1 }] : []),
     ],
     color: zelle.termin ? PDF_FARBEN.dunkelblau : PDF_FARBEN.sekundaer,
     lineHeight: ZEILENHOEHE,

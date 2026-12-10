@@ -34,6 +34,26 @@ describe('PDF-Definition des Jahresüberblicks', () => {
     expect(UEBERBLICK_TABELLEN_HOEHE).toBeLessThan(UEBERBLICK_VERFUEGBAR);
   });
 
+  it('nennt Beginn und Ende auch beim üblichen Dienstabend', () => {
+    const termine = [
+      termin('2026-03-02', {
+        thema: 'Erfundenes Thema',
+        typ: 'dienst',
+        beginnZeit: '19:00',
+        endeZeit: '22:30',
+      }),
+    ];
+    const wochen = baueWochenraster(2026, termine, new Map(), 'Mo');
+    const d = baueJahresueberblickPdfDefinition(
+      baueJahresueberblick(wochen, new Set()),
+      2026,
+      'Montag',
+      '<svg></svg>',
+    );
+
+    expect(JSON.stringify(d.content)).toContain('19:00–22:30');
+  });
+
   it('nennt Belegung und Lücken im Untertitel', () => {
     const inhalt = definition().content as { text?: string }[];
 
