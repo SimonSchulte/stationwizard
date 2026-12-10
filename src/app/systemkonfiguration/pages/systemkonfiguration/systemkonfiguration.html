@@ -282,6 +282,22 @@
             <mat-hint>Fahrzeug und Kennzeichen werden automatisch angehängt.</mat-hint>
           </mat-form-field>
 
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>Ansprechpartner für Rückfragen</mat-label>
+            <textarea
+              matInput
+              rows="4"
+              [disabled]="!darfMeldungAendern()"
+              [value]="werte.meldungKontakt"
+              (input)="meldungAendern('meldungKontakt', $any($event.target).value)"
+              placeholder="Max Muster, max.muster@example.org, 0521 000000"
+            ></textarea>
+            <mat-hint
+              >Eine Person je Zeile (Name, E-Mail, Telefon), bis zu fünf. Steht in der Mail unter
+              „Für Rückfragen wenden Sie sich an“.</mat-hint
+            >
+          </mat-form-field>
+
           <app-versandweg-auswahl
             [gesperrt]="!darfMeldungAendern()"
             [wert]="werte.meldungVersandweg"

@@ -146,7 +146,8 @@ export class Systemkonfiguration implements OnInit {
       | 'meldungAsbEmpfaenger'
       | 'meldungLvdTelefon'
       | 'meldungBetreffAbmeldung'
-      | 'meldungBetreffAnmeldung',
+      | 'meldungBetreffAnmeldung'
+      | 'meldungKontakt',
     wert: string,
   ): void {
     this.store.entwurfAendern({ [feld]: wert });

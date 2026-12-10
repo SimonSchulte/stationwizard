@@ -93,7 +93,9 @@
                   </p>
                 } @else {
                   <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-                    <mat-label>Grund (optional)</mat-label>
+                    <mat-label>{{
+                      art === 'abmeldung' ? 'Grund der Abmeldung' : 'Grund der Anmeldung'
+                    }}</mat-label>
                     <input
                       matInput
                       autocomplete="off"
@@ -101,7 +103,7 @@
                       [value]="grund()"
                       (input)="grund.set($any($event.target).value)"
                     />
-                    <mat-hint>Steht als Zeile „Grund“ in der Mail.</mat-hint>
+                    <mat-hint>Optional. Steht als Zeile „Grund“ in der Mail.</mat-hint>
                   </mat-form-field>
                   <div class="aktionen">
                     <button

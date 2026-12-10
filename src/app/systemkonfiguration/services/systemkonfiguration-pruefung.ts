@@ -43,7 +43,8 @@ function istEinstellungen(wert: unknown): wert is Einstellungen {
     istText(wert['meldungLvdTelefon']) &&
     istVersandweg(wert['meldungVersandweg']) &&
     istText(wert['meldungBetreffAbmeldung']) &&
-    istText(wert['meldungBetreffAnmeldung'])
+    istText(wert['meldungBetreffAnmeldung']) &&
+    istText(wert['meldungKontakt'])
   );
 }
 

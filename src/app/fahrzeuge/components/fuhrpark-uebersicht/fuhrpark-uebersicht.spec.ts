@@ -168,6 +168,7 @@ describe('FuhrparkUebersicht', () => {
       meldungVersandweg: 'email-routing',
       meldungBetreffAbmeldung: 'Abmeldung Fahrzeug',
       meldungBetreffAnmeldung: 'Anmeldung Fahrzeug',
+      meldungKontakt: '',
     });
     const mitSchwellen = liste.map((p) =>
       (p as { provide?: unknown }).provide === SystemkonfigurationStoreService

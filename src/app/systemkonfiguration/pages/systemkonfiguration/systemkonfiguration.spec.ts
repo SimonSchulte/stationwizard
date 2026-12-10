@@ -31,6 +31,7 @@ function einstellungen(ueberschreibung: Partial<Einstellungen> = {}): Einstellun
     meldungVersandweg: 'email-routing',
     meldungBetreffAbmeldung: 'Abmeldung Fahrzeug',
     meldungBetreffAnmeldung: 'Anmeldung Fahrzeug',
+    meldungKontakt: '',
     ...ueberschreibung,
   };
 }

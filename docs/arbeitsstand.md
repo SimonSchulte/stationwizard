@@ -3959,3 +3959,8 @@ Desktop und Mobil mit gestubbten API-Antworten. Zwei Tests in `hiorg-veranstaltu
 Nutzung am echten Handy. **Offen/bewusst nicht gebaut:** ein gespeicherter Status „abgemeldet“ am Fahrzeug (Liste/Dashboard zeigen
 nichts an; nur das Protokoll), ein Schnelleinstieg in der Fahrzeugliste, serverseitige Rollen für das Ausführen. Die Zuordnung der
 Funkstatus (6 = nicht einsatzbereit, 1 = einsatzbereit auf Funk, 2 = auf Wache) steht im Mailtext und ist mit der Einheit abzustimmen.
+
+Nachtrag: Im Versandschritt heißt das Feld „Grund der Abmeldung/Anmeldung“ (optional, steht als Zeile „Grund“ in der Mail). Die Mail enthält
+„Für Rückfragen wenden Sie sich an:“ mit den Ansprechpartnern aus der Systemkonfiguration (Reiter „E-Mail“, ein Feld, eine Person je Zeile mit
+Name, E-Mail, Telefon, höchstens fünf; ohne Eintrag entfällt der Hinweis). Geprüft: Worker-Tests (1064), `tsc`, Angular-Tests (dieselben zwei
+bekannten Fehlschläge). Sichtprüfung des neuen Textfelds in der Systemkonfiguration im Browser steht aus.

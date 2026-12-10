@@ -29,6 +29,7 @@ const ANTWORT = {
     meldungVersandweg: 'email-routing',
     meldungBetreffAbmeldung: 'Abmeldung Fahrzeug',
     meldungBetreffAnmeldung: 'Anmeldung Fahrzeug',
+    meldungKontakt: '',
   },
   versandwege: [
     { weg: 'email-routing', verfuegbar: true },

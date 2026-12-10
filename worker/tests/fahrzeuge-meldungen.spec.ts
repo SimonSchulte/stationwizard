@@ -119,6 +119,27 @@ describe('Fahrzeug anmelden', () => {
   });
 });
 
+describe('Rückfragen', () => {
+  it('nennt die Ansprechpartner aus der Systemkonfiguration, je Person eine Zeile', async () => {
+    einstellung(
+      'meldung_kontakt',
+      'Tim Beispiel, tim@example.test, 0521 111\nAnna Muster, anna@example.test, 0521 222',
+    );
+    await melde({ art: 'abmeldung', grund: 'Defekt' });
+    const mail = gesendet();
+    expect(mail.text).toContain(
+      'Für Rückfragen wenden Sie sich an:\nTim Beispiel, tim@example.test, 0521 111\nAnna Muster, anna@example.test, 0521 222',
+    );
+    expect(mail.text.indexOf('Grund: Defekt')).toBeLessThan(mail.text.indexOf('Für Rückfragen'));
+    expect(mail.html).toContain('Tim Beispiel, tim@example.test, 0521 111<br>Anna Muster');
+  });
+
+  it('lässt den Hinweis weg, solange keine Ansprechpartner hinterlegt sind', async () => {
+    await melde({ art: 'anmeldung' });
+    expect(gesendet().text).not.toContain('Rückfragen');
+  });
+});
+
 describe('Grenzen', () => {
   it('sendet nur an Stellen mit Adresse und benennt die übrigen', async () => {
     einstellung('meldung_lvd_empfaenger', '');

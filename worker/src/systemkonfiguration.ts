@@ -68,6 +68,8 @@ export interface Einstellungen {
   meldungVersandweg: Versandweg;
   meldungBetreffAbmeldung: string;
   meldungBetreffAnmeldung: string;
+  /** Ansprechpartner für Rückfragen, eine Person je Zeile (Name, E-Mail, Telefon); steht in der Mail. */
+  meldungKontakt: string;
 }
 
 /**
@@ -99,6 +101,24 @@ function pruefeTelefon(wert: unknown): string | null {
   const nummer = wert.trim();
   if (nummer.length > TELEFON_GRENZE || !TELEFON_MUSTER.test(nummer)) return null;
   return nummer;
+}
+
+const KONTAKT_ZEILEN_MAX = 5;
+const KONTAKT_ZEILE_GRENZE = 200;
+
+/**
+ * Ansprechpartner für Rückfragen, eine Person je Zeile (frei: Name, E-Mail, Telefon). Leer ist
+ * erlaubt; Zeilenumbrüche trennen die Personen, sonst keine Steuerzeichen.
+ */
+export function pruefeKontakte(wert: unknown): string | null {
+  if (typeof wert !== 'string') return null;
+  const zeilen = wert
+    .split(/\r\n|\r|\n/)
+    .map((z) => z.trim())
+    .filter((z) => z !== '');
+  if (zeilen.length > KONTAKT_ZEILEN_MAX) return null;
+  if (zeilen.some((z) => z.length > KONTAKT_ZEILE_GRENZE || enthaeltSteuerzeichen(z))) return null;
+  return zeilen.join('\n');
 }
 
 const EINHEIT_GRENZE = 40;
@@ -341,6 +361,12 @@ const EINSTELLUNGEN: { [S in keyof Einstellungen]: Beschreibung<S> } = {
     schluessel: 'meldung_betreff_anmeldung',
     standard: 'Anmeldung Fahrzeug',
     pruefe: pruefeBetreff,
+    erfordertRolle: MELDUNG_ROLLEN,
+  },
+  meldungKontakt: {
+    schluessel: 'meldung_kontakt',
+    standard: '',
+    pruefe: pruefeKontakte,
     erfordertRolle: MELDUNG_ROLLEN,
   },
 };

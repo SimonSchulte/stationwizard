@@ -105,6 +105,7 @@ export function baueMeldungNachricht(
   betreffVorlage: string,
   absender: string,
   zeitpunkt: Date,
+  kontakt: string,
 ): { betreff: string; zeilen: string[] } {
   const name = fahrzeugName(fahrzeug);
   const kennzeichen = fahrzeug.kennzeichen.trim();
@@ -121,6 +122,7 @@ export function baueMeldungNachricht(
     );
   }
   if (eingabe.grund !== '') zeilen.push(`Grund: ${eingabe.grund}`);
+  if (kontakt !== '') zeilen.push(`Für Rückfragen wenden Sie sich an:\n${kontakt}`);
   zeilen.push(`Gesendet von ${absender}.`);
   return { betreff: `${betreffVorlage}: ${kennung}`, zeilen };
 }
@@ -188,9 +190,10 @@ export async function sendeFahrzeugMeldung(
       : einstellungen.meldungBetreffAnmeldung,
     absender,
     jetzt,
+    einstellungen.meldungKontakt,
   );
   const html = `<div style="font-family:Arial,sans-serif;color:${MAIL_FARBEN.text};font-size:14px;line-height:1.5">${zeilen
-    .map((z) => `<p style="margin:0 0 8px">${maskiere(z)}</p>`)
+    .map((z) => `<p style="margin:0 0 8px">${maskiere(z).replaceAll('\n', '<br>')}</p>`)
     .join('')}</div>`;
 
   try {

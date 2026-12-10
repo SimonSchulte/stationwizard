@@ -416,11 +416,11 @@ Sitzung) durch den Ablauf: Abmeldung = Status 6 drücken → E-Mails versenden �
 telefonische Meldung an die LvD gGmbH (Nummer aus der Systemkonfiguration); Anmeldung = Status 1 und Status 2 geben →
 E-Mails versenden (eigener Betreff und Text). Der Funkstatus selbst wird außerhalb der Anwendung gegeben, die Anwendung
 hält nur den Versand fest. `POST /api/fahrzeuge/<UUID>/meldung` nimmt ausschließlich `art` (`abmeldung`/`anmeldung`) und
-einen kurzen `grund`; Text und Empfänger erzeugt der Worker (kein Versandrelais), die Mail geht einmal an alle Adressen
+einen kurzen, optionalen `grund` (Feld „Grund der Ab-/Anmeldung“ im Versandschritt, Zeile „Grund“ in der Mail); Text und Empfänger erzeugt der Worker (kein Versandrelais), die Mail geht einmal an alle Adressen
 der vier Stellen (Amt für Bevölkerungsschutz, Leitstelle Bielefeld, LvD gGmbH, ASB Einsatzzentrale; doppelte Adressen
 entfallen, Stellen ohne Adresse werden in der Antwort als `ohneAdresse` genannt, ohne jede Adresse 409
 `FAHRZEUGMELDUNG_EMPFAENGER_FEHLT`). Der Vorgang steht danach im Änderungsprotokoll des Fahrzeugs. Die Adressen, die
-Telefonnummer, Versandweg und beide Betreffs (`meldung…`-Schlüssel in `EINSTELLUNGEN`) pflegt nur die Zugführung
+Telefonnummer, die Ansprechpartner für Rückfragen (`meldungKontakt`, eine Person je Zeile, höchstens fünf; erscheinen in der Mail unter „Für Rückfragen wenden Sie sich an“), Versandweg und beide Betreffs (`meldung…`-Schlüssel in `EINSTELLUNGEN`) pflegt nur die Zugführung
 (`MELDUNG_ROLLEN`, Reiter „E-Mail“ der Systemkonfiguration). Es gibt **keinen gespeicherten Status** „angemeldet/abgemeldet“
 am Fahrzeug und keine Pflicht zur Reihenfolge; ausführen darf es jede geprüfte Identität („Rechte vorerst alle, Rollen
 später“). `meldungsStellen()` steht im Worker und im Frontend (nur Vorschau) – gemeinsam ändern.

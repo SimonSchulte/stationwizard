@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   leseEinstellungen,
   pruefeEmpfaengerListe,
+  pruefeKontakte,
   verarbeiteSystemkonfiguration,
   type SystemkonfigurationKonfiguration,
 } from '../src/systemkonfiguration';
@@ -47,6 +48,7 @@ const MELDUNG_STANDARD = {
   meldungVersandweg: 'email-routing',
   meldungBetreffAbmeldung: 'Abmeldung Fahrzeug',
   meldungBetreffAnmeldung: 'Anmeldung Fahrzeug',
+  meldungKontakt: '',
 };
 
 const VOLLSTAENDIG = {
@@ -442,5 +444,21 @@ describe('Einstellungen der Vorgänge', () => {
     ['kein Text', 5],
   ])('lehnt %s ab', (_name, eingabe) => {
     expect(pruefeEmpfaengerListe(eingabe)).toBeNull();
+  });
+});
+
+describe('pruefeKontakte', () => {
+  it('trennt Personen an Zeilenumbrüchen und verwirft leere Zeilen', () => {
+    expect(pruefeKontakte(' A, a@example.test \r\n\n B, b@example.test ')).toBe(
+      'A, a@example.test\nB, b@example.test',
+    );
+    expect(pruefeKontakte('')).toBe('');
+  });
+
+  it('lehnt mehr als fünf Zeilen, zu lange Zeilen und Steuerzeichen ab', () => {
+    expect(pruefeKontakte('1\n2\n3\n4\n5\n6')).toBeNull();
+    expect(pruefeKontakte('x'.repeat(201))).toBeNull();
+    expect(pruefeKontakte('a\u0007b')).toBeNull();
+    expect(pruefeKontakte(5)).toBeNull();
   });
 });

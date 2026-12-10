@@ -76,6 +76,8 @@ export interface Einstellungen {
   meldungVersandweg: Versandweg;
   meldungBetreffAbmeldung: string;
   meldungBetreffAnmeldung: string;
+  /** Ansprechpartner für Rückfragen, eine Person je Zeile (Name, E-Mail, Telefon). */
+  meldungKontakt: string;
 }
 
 /**
