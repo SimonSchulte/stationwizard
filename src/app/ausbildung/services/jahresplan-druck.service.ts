@@ -10,6 +10,8 @@ import { baueJahresueberblick } from './jahresueberblick';
 import { baueJahresueberblickPdfDefinition } from './jahresueberblick-pdf-definition';
 import { type Aushangangaben, baueJahresplanPdfDefinition } from './jahresplan-pdf-definition';
 import { baueJahresraster } from './jahresraster';
+import { baueAushangExcel, baueJahresplanZeilen, baueUeberblickZeilen } from './jahresplan-excel';
+import { dateiHerunterladen } from '../../kern/storage/datei-storage';
 import type { WochenZeile } from './plan-raster';
 
 /**
@@ -74,5 +76,31 @@ export class JahresplanDruckDienst {
     );
     const puffer = Uint8Array.from(await pdfMake.createPdf(definition).getBuffer());
     await this.ausgabe.ausgeben(puffer, `Jahresüberblick ${jahr}.pdf`, weg);
+  }
+
+  /** Excel-Fassung desselben Aushangs (Jahresplan „Alle Termine“ beziehungsweise Diensttage). */
+  async excelHerunterladen(
+    jahr: number,
+    wochen: readonly WochenZeile[],
+    abgleich: HiorgAbgleich,
+    umfang: 'alle' | 'dienstabende',
+  ): Promise<void> {
+    const aushang = await this.aushangangaben();
+    const [titel, zeilen] =
+      umfang === 'alle'
+        ? [
+            `Jahresplan ${jahr}`,
+            baueJahresplanZeilen(baueJahresraster(wochen, abgleich).monate, jahr),
+          ]
+        : [
+            `Jahresüberblick ${jahr}`,
+            baueUeberblickZeilen(baueJahresueberblick(wochen, abgleich.tageMitAbweichung)),
+          ];
+    const daten = await baueAushangExcel(titel, zeilen, aushang);
+    dateiHerunterladen(
+      daten,
+      `${titel}.xlsx`,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
   }
 }

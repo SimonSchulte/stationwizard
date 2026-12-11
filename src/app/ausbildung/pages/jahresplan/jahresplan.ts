@@ -645,6 +645,23 @@ export class Jahresplan {
     }
   }
 
+  /** Lädt dieselben Inhalte wie der Aushang als Excel-Datei herunter. */
+  async jahresplanExcel(): Promise<void> {
+    try {
+      await this.jahresplanDruck.excelHerunterladen(
+        this.store.jahr(),
+        this.wochen(),
+        this.hiorgAbgleich(),
+        this.jahresUmfang(),
+      );
+    } catch (ursache) {
+      this.melde(
+        `Der Jahresplan konnte nicht als Excel-Datei erzeugt werden: ${fehlertext(ursache)}`,
+        'fehler',
+      );
+    }
+  }
+
   /** Klick im Jahresüberblick: den Monat des Tages in der Monatsansicht öffnen. */
   ueberblickTagGewaehlt(datum: string): void {
     this.monat.set(monatIndex(datum));
