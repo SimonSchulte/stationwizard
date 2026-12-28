@@ -39,7 +39,7 @@
 
   @default {
     @if (behaelter(); as b) {
-      <div class="checkkopf">
+      <header class="checkkopf">
         @if (kennzahlen(); as k) {
           <div class="fortschritt">
             <div class="ring" [style.--anteil]="k.prozent">
@@ -71,7 +71,7 @@
             </span>
           </div>
         }
-      </div>
+      </header>
 
       <main class="seite">
         <h1 class="nur-vorlesen">Fahrzeugcheck {{ b.behaelterBezeichnung }}</h1>

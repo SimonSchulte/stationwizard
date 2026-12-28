@@ -1,7 +1,7 @@
 <app-seitenkopf
   [titel]="store.entwurf()?.bezeichnung || 'Neues Fahrzeug'"
-  zurueck="/fahrzeuge/liste"
-  zurueckText="Zurück zur Fahrzeugliste"
+  [zurueck]="zurueck"
+  zurueckText="Zurück zu den Fahrzeugen"
   [ungespeichert]="store.hatUngesicherteAenderungen()"
 >
   <button matButton="filled" (click)="speichern()" [disabled]="!kannSpeichern()">

@@ -92,7 +92,9 @@
     (change)="filterWaehlen($event.value)"
   >
     @for (tag of filterWerte(); track tag) {
-      <mat-chip-option [value]="tag" [matTooltip]="tooltip(tag)">{{ tag }}</mat-chip-option>
+      <mat-chip-option [value]="tag"
+        ><span [matTooltip]="tooltip(tag)">{{ tag }}</span></mat-chip-option
+      >
     }
   </mat-chip-listbox>
 }

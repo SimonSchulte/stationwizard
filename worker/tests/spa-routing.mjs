@@ -284,7 +284,7 @@ try {
 
   const benutzer = await laufzeit.dispatchFetch(`${basisUrl}/api/benutzer`, { headers: anmeldung });
   assert.equal(benutzer.status, 200);
-  assert.deepEqual(await benutzer.json(), { email: 'erfunden@example.invalid' });
+  assert.deepEqual(await benutzer.json(), { email: 'erfunden@example.invalid', anzeigename: null });
 
   const unbekannt = await laufzeit.dispatchFetch(`${basisUrl}/api/unbekannt`, {
     headers: navigation,

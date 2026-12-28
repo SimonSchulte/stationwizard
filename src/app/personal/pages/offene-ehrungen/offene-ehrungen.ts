@@ -51,6 +51,7 @@ import {
 } from '../../services/ehrungen.service';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Ladefehler, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
+import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
 
 type Bearbeitung = 'alle' | 'offen' | 'abgestimmt' | 'beantragt';
 
@@ -92,6 +93,7 @@ function dateinamenTeil(text: string): string {
 @Component({
   selector: 'app-offene-ehrungen',
   imports: [
+    Filterbereich,
     Ladefehler,
     Leerzustand,
     Meldung,

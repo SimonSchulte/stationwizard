@@ -12,6 +12,22 @@
   .status-pille-verbunden();
 }
 
+@media (max-width: 780px) {
+  :host {
+    padding: 0 var(--space-sm);
+    margin-inline: 0;
+  }
+
+  /* Nur das Symbol; der Text bleibt für Vorlesehilfen. */
+  span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 mat-icon {
   width: 1em;
   height: 1em;

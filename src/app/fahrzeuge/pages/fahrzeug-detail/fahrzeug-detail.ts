@@ -59,6 +59,7 @@ import { Ladeanzeige, Ladefehler, Meldung } from '../../../kern/zustand/zustand'
 import { Leerzustand } from '../../../kern/zustand/leerzustand';
 import { leseGanzzahl, zahlAlsEingabe } from '../../../kern/zahlfeld/zahl-lesen';
 import { Zahlfeld } from '../../../kern/zahlfeld/zahlfeld';
+import { zurueckZiel } from '../../../kern/zurueck-ziel';
 
 /** Die Reiter der Fahrzeugakte; der Name steht im Adressparameter `reiter`. */
 export type Reiter =
@@ -142,6 +143,12 @@ export class FahrzeugDetail {
       distinctUntilChanged(),
     ),
     { initialValue: this.route.snapshot.paramMap.get('id') },
+  );
+
+  protected readonly zurueck = zurueckZiel(
+    this.router,
+    ['/fahrzeuge', '/aufgaben', '/aufgaben/kilometermeldungen'],
+    '/fahrzeuge/liste',
   );
 
   private readonly reiterParameter = toSignal(

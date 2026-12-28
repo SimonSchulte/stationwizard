@@ -424,7 +424,9 @@ describe('Einsatzübersicht: PEP und Aufbau je Zeile', () => {
     const menue = document.querySelector('.mat-mdc-menu-panel')!;
     expect(menue.textContent).toContain('Datei öffnen');
     expect(menue.textContent).toContain('Einsatz-Vorlagen');
-    expect(menue.querySelectorAll('[mat-menu-item], .mat-mdc-menu-item')).toHaveLength(2);
+    // „Aktualisieren“ steht nur am Handy im Menü, am Desktop als Symbolknopf im Kopf.
+    expect(menue.querySelector('.nur-schmal')?.textContent).toContain('Aktualisieren');
+    expect(menue.querySelectorAll('.mat-mdc-menu-item:not(.nur-schmal)')).toHaveLength(2);
   });
 
   it('zeigt den Abstandshinweis, gelb nur bei ≤ 14 Tagen und fehlendem PEP oder Aufbau', async () => {

@@ -21,98 +21,116 @@
   <span class="anzahl-hinweis">{{ gefiltert().length }} von {{ gesamtAnzahl() }} Fahrzeugen</span>
 </div>
 
-<div class="split">
-  <div class="master">
-    <mat-selection-list
-      class="fahrzeug-auswahl"
-      aria-label="Fahrzeuge"
-      [multiple]="false"
-      hideSingleSelectionIndicator
-      (selectionChange)="auswaehlen($event.options[0].value)"
-    >
-      @for (eintrag of gefiltert(); track eintrag.fahrzeug.id) {
-        <mat-list-option
-          [value]="eintrag.fahrzeug.id"
-          [selected]="eintrag.fahrzeug.id === ausgewaehltId()"
-        >
-          <span matListItemTitle>{{ eintrag.fahrzeug.bezeichnung }}</span>
-          <span matListItemLine
-            >{{ eintrag.fahrzeug.kennzeichen || 'ohne Kennzeichen' }} ·
-            {{ EIGENTUEMER_LABEL[eintrag.fahrzeug.eigentuemer] }}</span
-          >
-          <span matListItemLine class="zeile-chips">
-            <app-ampel-chip [farbe]="ampelKlasse(eintrag.kmAmpel)" text="Kilometer" />
-            <app-ampel-chip
-              [farbe]="ampelKlasse(eintrag.leitTermin.ampel)"
-              [text]="eintrag.leitTermin.bezeichnung"
-            />
-          </span>
-        </mat-list-option>
-      }
-    </mat-selection-list>
-    @if (gefiltert().length === 0) {
+@if (schmal()) {
+  <div class="kartenliste">
+    @for (eintrag of gefiltert(); track eintrag.fahrzeug.id) {
+      <app-fahrzeug-zeile [fahrzeug]="eintrag.fahrzeug">
+        <span class="zeile-chips">
+          <app-ampel-chip [farbe]="ampelKlasse(eintrag.kmAmpel)" text="Kilometer" />
+          <app-ampel-chip
+            [farbe]="ampelKlasse(eintrag.leitTermin.ampel)"
+            [text]="eintrag.leitTermin.bezeichnung"
+          />
+        </span>
+      </app-fahrzeug-zeile>
+    } @empty {
       <app-leerzustand titel="Keine Treffer." />
     }
   </div>
-
-  <div class="detail">
-    @if (ausgewaehlt(); as eintrag) {
-      <header class="detail-kopf">
-        <div class="detail-kopf-info">
-          <h2 class="detail-titel">{{ eintrag.fahrzeug.bezeichnung }}</h2>
-          <div class="detail-meta">
-            {{ eintrag.fahrzeug.kennzeichen || 'ohne Kennzeichen' }} ·
-            {{ eintrag.fahrzeug.funkrufname || 'ohne Funkrufname' }}
-          </div>
-        </div>
-        <a matButton="filled" [routerLink]="['/fahrzeuge', eintrag.fahrzeug.id]">Akte öffnen</a>
-      </header>
-
-      <section class="abschnitt">
-        <h3 class="abschnitt-titel">Stand</h3>
-        <div class="stand-chips">
-          <app-ampel-chip
-            [farbe]="ampelKlasse(eintrag.kmAmpel)"
-            [text]="'Kilometer: ' + eintrag.kmText"
-          />
-          <app-ampel-chip
-            [farbe]="ampelKlasse(eintrag.leitTermin.ampel)"
-            [text]="
-              eintrag.leitTermin.bezeichnung +
-              (eintrag.leitTermin.text ? ': ' + eintrag.leitTermin.text : '')
-            "
-          />
-        </div>
-        <dl class="stammdaten">
-          <dt>Gruppe</dt>
-          <dd>{{ GRUPPE_LABEL[eintrag.fahrzeug.gruppe] }}</dd>
-          <dt>Eigentümer</dt>
-          <dd>{{ EIGENTUEMER_LABEL[eintrag.fahrzeug.eigentuemer] }}</dd>
-        </dl>
-      </section>
-
-      <section class="abschnitt">
-        <h3 class="abschnitt-titel">Nächste Termine</h3>
-        @if (naechsteTermine().length === 0) {
-          <app-leerzustand kompakt titel="Keine offenen Wartungstermine." />
-        }
-        <ul class="termin-liste">
-          @for (termin of naechsteTermine(); track termin.status.termin.id) {
-            <li class="termin-zeile">
+} @else {
+  <div class="split">
+    <div class="master">
+      <mat-selection-list
+        class="fahrzeug-auswahl"
+        aria-label="Fahrzeuge"
+        [multiple]="false"
+        hideSingleSelectionIndicator
+        (selectionChange)="auswaehlen($event.options[0].value)"
+      >
+        @for (eintrag of gefiltert(); track eintrag.fahrzeug.id) {
+          <mat-list-option
+            [value]="eintrag.fahrzeug.id"
+            [selected]="eintrag.fahrzeug.id === ausgewaehltId()"
+          >
+            <span matListItemTitle>{{ eintrag.fahrzeug.bezeichnung }}</span>
+            <span matListItemLine
+              >{{ eintrag.fahrzeug.kennzeichen || 'ohne Kennzeichen' }} ·
+              {{ EIGENTUEMER_LABEL[eintrag.fahrzeug.eigentuemer] }}</span
+            >
+            <span matListItemLine class="zeile-chips">
+              <app-ampel-chip [farbe]="ampelKlasse(eintrag.kmAmpel)" text="Kilometer" />
               <app-ampel-chip
-                [farbe]="ampelKlasse(termin.status.ampel)"
-                [text]="termin.status.termin.bezeichnung + ': ' + termin.text"
+                [farbe]="ampelKlasse(eintrag.leitTermin.ampel)"
+                [text]="eintrag.leitTermin.bezeichnung"
               />
-            </li>
-          }
-        </ul>
-      </section>
+            </span>
+          </mat-list-option>
+        }
+      </mat-selection-list>
+      @if (gefiltert().length === 0) {
+        <app-leerzustand titel="Keine Treffer." />
+      }
+    </div>
 
-      <p class="vorschau-hinweis">
-        Bearbeitet wird in der Fahrzeugakte. Dort stehen auch Kilometerstände und Formulare.
-      </p>
-    } @else {
-      <app-leerzustand titel="Kein Fahrzeug ausgewählt." />
-    }
+    <div class="detail">
+      @if (ausgewaehlt(); as eintrag) {
+        <header class="detail-kopf">
+          <div class="detail-kopf-info">
+            <h2 class="detail-titel">{{ eintrag.fahrzeug.bezeichnung }}</h2>
+            <div class="detail-meta">
+              {{ eintrag.fahrzeug.kennzeichen || 'ohne Kennzeichen' }} ·
+              {{ eintrag.fahrzeug.funkrufname || 'ohne Funkrufname' }}
+            </div>
+          </div>
+          <a matButton="filled" [routerLink]="['/fahrzeuge', eintrag.fahrzeug.id]">Akte öffnen</a>
+        </header>
+
+        <section class="abschnitt">
+          <h3 class="abschnitt-titel">Stand</h3>
+          <div class="stand-chips">
+            <app-ampel-chip
+              [farbe]="ampelKlasse(eintrag.kmAmpel)"
+              [text]="'Kilometer: ' + eintrag.kmText"
+            />
+            <app-ampel-chip
+              [farbe]="ampelKlasse(eintrag.leitTermin.ampel)"
+              [text]="
+                eintrag.leitTermin.bezeichnung +
+                (eintrag.leitTermin.text ? ': ' + eintrag.leitTermin.text : '')
+              "
+            />
+          </div>
+          <dl class="stammdaten">
+            <dt>Gruppe</dt>
+            <dd>{{ GRUPPE_LABEL[eintrag.fahrzeug.gruppe] }}</dd>
+            <dt>Eigentümer</dt>
+            <dd>{{ EIGENTUEMER_LABEL[eintrag.fahrzeug.eigentuemer] }}</dd>
+          </dl>
+        </section>
+
+        <section class="abschnitt">
+          <h3 class="abschnitt-titel">Nächste Termine</h3>
+          @if (naechsteTermine().length === 0) {
+            <app-leerzustand kompakt titel="Keine offenen Wartungstermine." />
+          }
+          <ul class="termin-liste">
+            @for (termin of naechsteTermine(); track termin.status.termin.id) {
+              <li class="termin-zeile">
+                <app-ampel-chip
+                  [farbe]="ampelKlasse(termin.status.ampel)"
+                  [text]="termin.status.termin.bezeichnung + ': ' + termin.text"
+                />
+              </li>
+            }
+          </ul>
+        </section>
+
+        <p class="vorschau-hinweis">
+          Bearbeitet wird in der Fahrzeugakte. Dort stehen auch Kilometerstände und Formulare.
+        </p>
+      } @else {
+        <app-leerzustand titel="Kein Fahrzeug ausgewählt." />
+      }
+    </div>
   </div>
-</div>
+}

@@ -38,20 +38,24 @@
     />
   } @else {
     <div class="filterleiste">
-      <mat-button-toggle-group
-        [value]="bearbeitung()"
-        (change)="bearbeitung.set($event.value)"
-        aria-label="Bearbeitungsstand"
-        hideSingleSelectionIndicator
+      <app-filterbereich
+        [aktiv]="(bearbeitung() === 'alle' ? 0 : 1) + (gruppenAuswahl().length > 0 ? 1 : 0)"
       >
-        <mat-button-toggle value="alle">Alle</mat-button-toggle>
-        <mat-button-toggle value="offen">Noch nichts erledigt</mat-button-toggle>
-        <mat-button-toggle value="abgestimmt">Abgestimmt, nicht beantragt</mat-button-toggle>
-        <mat-button-toggle value="beantragt">Beantragt</mat-button-toggle>
-      </mat-button-toggle-group>
-      @if (gruppen().length > 0) {
-        <app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl" />
-      }
+        <mat-button-toggle-group
+          [value]="bearbeitung()"
+          (change)="bearbeitung.set($event.value)"
+          aria-label="Bearbeitungsstand"
+          hideSingleSelectionIndicator
+        >
+          <mat-button-toggle value="alle">Alle</mat-button-toggle>
+          <mat-button-toggle value="offen">Noch nichts erledigt</mat-button-toggle>
+          <mat-button-toggle value="abgestimmt">Abgestimmt, nicht beantragt</mat-button-toggle>
+          <mat-button-toggle value="beantragt">Beantragt</mat-button-toggle>
+        </mat-button-toggle-group>
+        @if (gruppen().length > 0) {
+          <app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl" />
+        }
+      </app-filterbereich>
       <span class="zaehler">
         {{ zeilen().length }} von {{ anzahlGesamt() }} · {{ anzahlAbgestimmt() }} abgestimmt ·
         {{ anzahlBeantragt() }} beantragt

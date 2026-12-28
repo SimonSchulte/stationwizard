@@ -160,7 +160,7 @@ describe('FahrzeugDetail', () => {
     const detail = erzeugeDetail([
       { provide: FahrzeugStoreService, useValue: store },
       { provide: ActivatedRoute, useValue: route('neu') },
-      { provide: Router, useValue: router },
+      { provide: Router, useValue: { currentNavigation: () => null, ...router } },
     ]);
     await detail.speichern();
     expect(router.navigate).toHaveBeenCalledWith(['/fahrzeuge', fahrzeug.id], { replaceUrl: true });
@@ -180,7 +180,7 @@ describe('FahrzeugDetail', () => {
     const detail = erzeugeDetail([
       { provide: FahrzeugStoreService, useValue: store },
       { provide: ActivatedRoute, useValue: route(fahrzeug.id) },
-      { provide: Router, useValue: router },
+      { provide: Router, useValue: { currentNavigation: () => null, ...router } },
     ]);
     await detail.speichern();
     expect(router.navigate).not.toHaveBeenCalled();
@@ -270,7 +270,7 @@ describe('FahrzeugDetail', () => {
           },
         },
         { provide: ActivatedRoute, useValue: route(istNeu ? 'neu' : id, reiter) },
-        { provide: Router, useValue: { navigate } },
+        { provide: Router, useValue: { navigate, currentNavigation: () => null } },
         { provide: AenderungsprotokollStoreService, useValue: aenderungsprotokollStore },
       ]);
       return { detail, navigate, aenderungsprotokollStore };

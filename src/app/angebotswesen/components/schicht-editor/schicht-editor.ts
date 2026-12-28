@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { provideDeutschesDatum } from '../../../kern/kalender/deutsches-datum';
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
@@ -13,11 +13,11 @@ import {
   lokalesDatumZuZeit,
   zeitZuLokalesDatum,
 } from '../../../kern/kalender/datum';
-import { schichtStundenGenau } from '../../services/angebot-kalkulation';
+import { positionGesamtCent, schichtStundenGenau } from '../../services/angebot-kalkulation';
 import { Position, Schicht } from '../../models/angebot.model';
 import { PreiskatalogEintrag } from '../../models/preiskatalog.model';
 import { istGueltigeSchichtzeit } from '../../services/schicht-validierung';
-import { centZuEuroEingabe, euroEingabeZuCent } from '../../services/waehrung';
+import { centZuEuroEingabe, euroEingabeZuCent, formatEuro } from '../../services/waehrung';
 import { Leerzustand } from '../../../kern/zustand/leerzustand';
 import { leseDezimalzahl, leseGanzzahl, zahlAlsEingabe } from '../../../kern/zahlfeld/zahl-lesen';
 import { Zahlfeld } from '../../../kern/zahlfeld/zahlfeld';
@@ -108,6 +108,23 @@ export class SchichtEditor {
     return this.zeitGueltig() ? schichtStundenGenau(s) : null;
   });
 
+  protected readonly formatEuro = formatEuro;
+  protected readonly positionGesamtCent = positionGesamtCent;
+  /** Am Handy stehen Positionen zusammengeklappt da; hier die aufgeklappten. */
+  readonly offen = signal<ReadonlySet<string>>(new Set());
+
+  positionUmschalten(id: string): void {
+    const naechste = new Set(this.offen());
+    if (!naechste.delete(id)) naechste.add(id);
+    this.offen.set(naechste);
+  }
+
+  protected mengeText(position: Position): string {
+    return position.art === 'einsatzkraft'
+      ? `${position.anzahl} × ${zahlAlsEingabe(position.stunden ?? schichtStundenGenau(this.schicht()))} h`
+      : `${position.anzahl} × pauschal`;
+  }
+
   private aktualisiereSchicht(patch: Partial<Schicht>): void {
     this.schichtGeaendert.emit({ ...this.schicht(), ...patch });
   }
@@ -142,9 +159,9 @@ export class SchichtEditor {
   }
 
   manuellePositionHinzufuegen(): void {
-    this.aktualisiereSchicht({
-      positionen: [...this.schicht().positionen, positionManuell(this.schicht())],
-    });
+    const position = positionManuell(this.schicht());
+    this.offen.update((offen) => new Set(offen).add(position.id));
+    this.aktualisiereSchicht({ positionen: [...this.schicht().positionen, position] });
   }
 
   positionAktualisieren(id: string, patch: Partial<Position>): void {

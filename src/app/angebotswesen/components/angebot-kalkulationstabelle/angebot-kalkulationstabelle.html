@@ -1,7 +1,7 @@
 @if (kalkulation().gruppen.length === 0 && kalkulation().materialpauschaleCent === null) {
   <app-leerzustand kompakt titel="Noch keine Schichten in diesem Angebot." />
 } @else {
-  <div class="tabelle-rahmen">
+  <div class="tabelle-rahmen" role="region" aria-label="Kostenaufstellung" tabindex="0">
     <table class="bericht-tabelle">
       <thead>
         <tr>

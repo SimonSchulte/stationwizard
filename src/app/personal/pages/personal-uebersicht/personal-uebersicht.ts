@@ -27,6 +27,8 @@ import { Verbindungsstatus } from '../../../kern/verbindungsstatus/verbindungsst
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
+import { MatMenuModule } from '@angular/material/menu';
+import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
 
 /**
  * Übersicht über das gesamte aktive Personal, das das verbundene HiOrg-Konto
@@ -38,6 +40,8 @@ import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-personal-uebersicht',
   imports: [
+    Filterbereich,
+    MatMenuModule,
     Suchfeld,
     Leerzustand,
     Meldung,

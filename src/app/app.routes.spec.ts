@@ -95,6 +95,7 @@ describe('Fachbereiche in der gemeinsamen Anwendung', () => {
       '/einsatzplanung/pep-vorlagen/x',
       '/einsatzplanung/pep-vorlagen/neu',
       '/einsatzplanung/einsatz/x/aufbau',
+      '/einsatzplanung/einsatz/x/pep',
     ]) {
       await ansicht.navigateByUrl(pfad);
       expect(TestBed.inject(Router).url).toBe(pfad);

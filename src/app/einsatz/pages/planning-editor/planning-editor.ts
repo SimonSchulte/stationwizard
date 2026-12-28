@@ -79,6 +79,18 @@ import {
   MeldungsDienst,
 } from '../../../kern/zustand/zustand';
 
+/**
+ * Wo das Menü aufgeht: am Zeiger, bei Bedienung über die Tastatur (ohne Koordinaten) unter dem
+ * auslösenden Knopf.
+ */
+function menuePunkt(ereignis: MouseEvent): { x: number; y: number } {
+  if (ereignis.clientX !== 0 || ereignis.clientY !== 0) {
+    return { x: ereignis.clientX, y: ereignis.clientY };
+  }
+  const flaeche = (ereignis.target as Element | null)?.getBoundingClientRect();
+  return { x: flaeche?.left ?? 0, y: flaeche?.bottom ?? 0 };
+}
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-planning-editor',
@@ -272,7 +284,7 @@ export class PlanningEditor implements OnDestroy {
   onContextMenu(event: MouseEvent, ek: Einsatzkraft): void {
     event.preventDefault();
     this.contextMenuEk.set(ek);
-    this.contextMenuPos.set({ x: event.clientX, y: event.clientY });
+    this.contextMenuPos.set(menuePunkt(event));
     this.contextMenuTrigger.openMenu();
   }
 
@@ -300,7 +312,7 @@ export class PlanningEditor implements OnDestroy {
   onPositionContextMenu(event: MouseEvent, postenId: string, positionId: string): void {
     event.preventDefault();
     this.positionContextMenuTarget.set({ postenId, positionId });
-    this.positionContextMenuCoords.set({ x: event.clientX, y: event.clientY });
+    this.positionContextMenuCoords.set(menuePunkt(event));
     this.positionMenuSearch.set('');
     this.positionContextMenuTrigger.openMenu();
   }
@@ -310,6 +322,10 @@ export class PlanningEditor implements OnDestroy {
     if (!target) return;
     this.store.moveEinsatzkraftToPosition(ekId, target.postenId, target.positionId);
   }
+
+  readonly hatFreiePosition = computed(() =>
+    (this.planung()?.posten ?? []).some((posten) => this.freePositions(posten).length > 0),
+  );
 
   freePositions(posten: Posten): Position[] {
     return posten.positions.filter((p) => !p.assigned);

@@ -5,14 +5,15 @@
  *
  * Verwendung innerhalb der Medienabfrage der Komponente: `.meine-tabelle { .tabelle-karten(); }`
  * Nur für `mat-table` oder Tabellen mit ausdrücklichen Rollen: `display: block` nimmt einer
- * nativen Tabelle sonst ihre Bedeutung für Vorlesehilfen.
+ * nativen Tabelle sonst ihre Bedeutung für Vorlesehilfen. `::ng-deep` ist nötig, weil `mat-table`
+ * Kopf und Rumpf selbst erzeugt und sie deshalb nicht zur Komponente gehören.
  */
 .tabelle-karten() {
   display: block;
   min-width: 0;
   background: transparent;
 
-  thead {
+  ::ng-deep thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -20,12 +21,12 @@
     clip-path: inset(50%);
   }
 
-  tbody {
+  ::ng-deep tbody {
     display: grid;
     gap: var(--space-sm);
   }
 
-  tbody tr {
+  ::ng-deep tbody tr {
     display: block;
     height: auto;
     padding: var(--space-sm) var(--space-base);
@@ -34,7 +35,7 @@
     background: var(--surface-primary);
   }
 
-  tbody td {
+  ::ng-deep tbody td {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -48,13 +49,13 @@
     overflow-wrap: anywhere;
   }
 
-  tbody td:empty {
+  ::ng-deep tbody td:empty {
     display: none;
   }
 
-  tbody td[data-label]::before {
+  ::ng-deep tbody td[data-label]::before {
     content: attr(data-label);
-    flex: 0 0 7rem;
+    flex: 0 0 8rem;
     color: var(--text-secondary);
     font-size: 0.75rem;
   }

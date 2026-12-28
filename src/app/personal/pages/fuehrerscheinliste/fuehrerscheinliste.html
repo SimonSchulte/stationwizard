@@ -76,7 +76,9 @@
             beschriftung="Suchen"
             platzhalter="Name oder Klasse"
           />
-          <app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl" />
+          <app-filterbereich [aktiv]="gruppenAuswahl().length > 0 ? 1 : 0"
+            ><app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl"
+          /></app-filterbereich>
           <span class="anzahl" role="status">
             {{ gefiltert().length }} von {{ personen().length }} Personen
           </span>
@@ -87,13 +89,15 @@
         } @else if (gefiltert().length === 0) {
           <app-leerzustand kompakt titel="Keine Person passt zur Suche." />
         } @else {
-          <div class="tabellenbereich">
+          <div class="tabellenbereich" role="region" aria-label="Führerscheinliste" tabindex="0">
             <table mat-table [dataSource]="gefiltert()" class="fuehrerschein-tabelle">
               <ng-container matColumnDef="name">
                 <th mat-header-cell *matHeaderCellDef>Name</th>
                 <td mat-cell *matCellDef="let person">
-                  <strong>{{ person.nachname }}</strong
-                  >, {{ person.vorname }}
+                  <span
+                    ><strong>{{ person.nachname }}</strong
+                    >, {{ person.vorname }}</span
+                  >
                 </td>
               </ng-container>
               <ng-container matColumnDef="gruppen">

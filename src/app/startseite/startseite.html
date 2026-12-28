@@ -1,0 +1,101 @@
+<div class="seite">
+  <h1>{{ benutzer.anzeigename() ? 'Hallo, ' + benutzer.anzeigename() : 'Willkommen' }}</h1>
+
+  <nav class="schnell" aria-label="Schnellaktionen">
+    @for (aktion of SCHNELLAKTIONEN; track aktion.titel) {
+      <a [routerLink]="aktion.ziel" [queryParams]="aktion.parameter">
+        <mat-icon aria-hidden="true">{{ aktion.icon }}</mat-icon>
+        <span class="text">
+          <strong>{{ aktion.titel }}</strong>
+          <span class="klein">{{ aktion.text }}</span>
+        </span>
+      </a>
+    }
+  </nav>
+
+  <div class="spalten">
+    <section aria-labelledby="start-offen">
+      <h2 id="start-offen">Wartet auf dich</h2>
+      <ul class="liste">
+        @for (gruppe of aufgabenGruppen(); track gruppe.quelle) {
+          <li>
+            <a routerLink="/aufgaben">
+              <mat-icon aria-hidden="true">task_alt</mat-icon>
+              <span class="text">{{ gruppe.bezeichnung }}</span>
+              <app-zaehlmarke [anzahl]="gruppe.anzahl" />
+            </a>
+          </li>
+        }
+        @if (postfach.offen() > 0) {
+          <li>
+            <a routerLink="/vorgaenge/postfach">
+              <mat-icon aria-hidden="true">inbox</mat-icon>
+              <span class="text">Mails im Postfach</span>
+              <app-zaehlmarke [anzahl]="postfach.offen()" />
+            </a>
+          </li>
+        }
+      </ul>
+      @if (aufgabenUnvollstaendig()) {
+        <p class="ruhig">
+          Nicht alle Aufgaben konnten geladen werden.
+          <a routerLink="/aufgaben">Aufgaben öffnen</a>
+        </p>
+      } @else if (nichtsOffen()) {
+        <p class="ruhig">Nichts offen.</p>
+      }
+    </section>
+
+    <section aria-labelledby="start-dienste">
+      <h2 id="start-dienste">Nächste Dienste</h2>
+      @switch (dienste.zustand()) {
+        @case ('laedt') {
+          <p class="ruhig">Wird geladen …</p>
+        }
+        @case ('nicht-verfuegbar') {
+          <p class="ruhig">
+            Der HiOrg-Kalender ist gerade nicht erreichbar.
+            <a routerLink="/kalender">Zum Kalender</a>
+          </p>
+        }
+        @default {
+          <ul class="liste">
+            @for (eintrag of dienste.eintraege(); track eintrag.schluessel) {
+              <li class="dienst">
+                <app-datumsblock
+                  [monat]="monatKurz(eintrag.beginn)"
+                  [tag]="tagZahl(eintrag.beginn)"
+                  [zeile]="wochentag(eintrag.beginn)"
+                  [heute]="eintrag.beginn === heute"
+                />
+                <span class="text">
+                  <strong>{{ eintrag.name }}</strong>
+                  <span class="klein">{{ zeitText(eintrag) }}</span>
+                </span>
+              </li>
+            } @empty {
+              <li class="ruhig">In den nächsten Wochen steht nichts im HiOrg-Kalender.</li>
+            }
+          </ul>
+        }
+      }
+    </section>
+  </div>
+
+  <section aria-labelledby="start-bereiche">
+    <h2 id="start-bereiche">Bereiche</h2>
+    <ul class="bereiche">
+      @for (bereich of BEREICHE; track bereich.ziel) {
+        <li>
+          <a [routerLink]="bereich.ziel">
+            <mat-icon aria-hidden="true">{{ bereich.icon }}</mat-icon>
+            <span class="text">
+              <strong>{{ bereich.titel }}</strong>
+              <span class="klein">{{ bereich.text }}</span>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

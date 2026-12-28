@@ -38,57 +38,8 @@
   gap: var(--space-sm);
 }
 
-.fahrzeug-karte {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-md);
-  border: 1px solid var(--border-light);
-  border-radius: var(--space-xs);
-  background: var(--surface-primary);
-  text-decoration: none;
-  color: inherit;
-
-  &:hover,
-  &:focus-visible {
-    background: var(--surface-hover);
-  }
-
-  > mat-icon {
-    color: var(--text-disabled);
-  }
-}
-
-.fahrzeug-info {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.fahrzeug-bezeichnung {
-  font-weight: 500;
-}
-
-.fahrzeug-details {
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.eigentuemer-badge {
-  flex-shrink: 0;
-  padding: var(--space-2xs) var(--space-sm);
-  border-radius: 999px;
-  background: var(--surface-secondary);
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-}
-
-@media (max-width: 480px) {
-  .fahrzeug-karte {
-    flex-wrap: wrap;
+@media (max-width: 780px) {
+  .list-content {
+    padding: var(--space-md);
   }
 }

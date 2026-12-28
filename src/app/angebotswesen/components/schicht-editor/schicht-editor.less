@@ -89,3 +89,62 @@
 .katalog-auswahl {
   min-width: 220px;
 }
+
+.position-kurz {
+  display: none;
+}
+
+/* Am Handy zeigt jede Position eine Zeile mit Menge und Betrag; die Felder erscheinen beim
+   Antippen. So bleibt eine Schicht mit zehn Positionen überschaubar. */
+@media (max-width: 600px) {
+  :host {
+    padding: var(--space-base);
+  }
+
+  .position-kurz {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--tap-ziel);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .kurz-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .kurz-menge {
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+  }
+
+  .position-zeile {
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .position-zeile.zu > :not(.position-kurz) {
+    display: none;
+  }
+
+  .datum-feld,
+  .position-bezeichnung,
+  .katalog-auswahl {
+    flex: 1 1 100%;
+    width: auto;
+    min-width: 0;
+  }
+
+  .zeit-feld {
+    flex: 1 1 7em;
+  }
+}

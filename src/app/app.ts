@@ -32,7 +32,10 @@ import { Meldung } from './kern/zustand/zustand';
 export interface NavKnoten {
   bezeichnung: string;
   icon: string;
-  /** Ziel des Links; fehlt bei reinen Gruppenknoten. */
+  /**
+   * Ziel des Links. Bei einer Gruppe öffnet der Name diese Seite, der Pfeil daneben klappt nur
+   * auf; ohne Ziel klappt die ganze Zeile auf.
+   */
   link?: string;
   /** Aktiv nur bei genau diesem Pfad (Übersicht neben ihren Unterseiten). */
   exakt?: boolean;
@@ -55,6 +58,7 @@ const unterpunkt = (
 const KALENDER_KNOTEN: NavKnoten = {
   bezeichnung: 'Kalender',
   icon: 'calendar_month',
+  link: '/kalender',
   ebene: 0,
   kinder: [
     unterpunkt('Kalender', 'calendar_month', '/kalender', { exakt: true }),
@@ -65,6 +69,7 @@ const KALENDER_KNOTEN: NavKnoten = {
 const EINSATZPLANUNG_KNOTEN: NavKnoten = {
   bezeichnung: 'Einsatzplanung',
   icon: 'groups',
+  link: '/einsatzplanung',
   ebene: 0,
   kinder: [unterpunkt('Einsätze', 'event', '/einsatzplanung', { exakt: true })],
 };
@@ -72,6 +77,7 @@ const EINSATZPLANUNG_KNOTEN: NavKnoten = {
 const PERSONAL_KNOTEN: NavKnoten = {
   bezeichnung: 'Personal',
   icon: 'badge',
+  link: '/personal',
   ebene: 0,
   kinder: [
     unterpunkt('Übersicht', 'people', '/personal', { exakt: true }),
@@ -84,6 +90,7 @@ const PERSONAL_KNOTEN: NavKnoten = {
 const FAHRZEUGE_KNOTEN: NavKnoten = {
   bezeichnung: 'Fahrzeuge',
   icon: 'local_shipping',
+  link: '/fahrzeuge',
   ebene: 0,
   pfadPraefix: '/fahrzeuge',
   kinder: [
@@ -96,6 +103,7 @@ const FAHRZEUGE_KNOTEN: NavKnoten = {
 const MATERIAL_KNOTEN: NavKnoten = {
   bezeichnung: 'Materialverwaltung',
   icon: 'inventory_2',
+  link: '/material',
   ebene: 0,
   pfadPraefix: '/material',
   kinder: [
@@ -108,6 +116,7 @@ const MATERIAL_KNOTEN: NavKnoten = {
 const ANGEBOTSWESEN_KNOTEN: NavKnoten = {
   bezeichnung: 'Angebotswesen',
   icon: 'request_quote',
+  link: '/angebotswesen',
   ebene: 0,
   pfadPraefix: '/angebotswesen',
   kinder: [
@@ -121,6 +130,7 @@ const ANGEBOTSWESEN_KNOTEN: NavKnoten = {
 const AUFGABEN_KNOTEN: NavKnoten = {
   bezeichnung: 'Offene Aufgaben',
   icon: 'task_alt',
+  link: '/aufgaben',
   ebene: 0,
   marke: 'aufgaben',
   pfadPraefix: '/aufgaben',
@@ -143,6 +153,7 @@ const VORGAENGE_KNOTEN: NavKnoten = {
 const VERWALTUNG_KNOTEN: NavKnoten = {
   bezeichnung: 'Verwaltung',
   icon: 'admin_panel_settings',
+  link: '/verwaltung',
   ebene: 0,
   pfadPraefix: '/verwaltung',
   kinder: [

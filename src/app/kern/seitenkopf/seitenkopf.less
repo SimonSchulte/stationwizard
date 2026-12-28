@@ -47,6 +47,7 @@
 }
 
 .aktionen {
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -69,6 +70,11 @@
     flex: 1 1 140px;
   }
 
+  /* Neben dem Zurück-Pfeil bringt das Symbol keine Orientierung, kostet aber Platz für den Titel. */
+  a + .symbol {
+    display: none;
+  }
+
   .titel {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -76,6 +82,7 @@
     line-height: 1.2;
     white-space: normal;
     overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   .aktionen {

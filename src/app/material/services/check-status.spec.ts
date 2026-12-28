@@ -6,6 +6,8 @@ import {
   fortschritt,
   heuteBerlin,
   leererStand,
+  mitGeprueft,
+  offeneArtikel,
   verfallsdatumStatus,
 } from './check-status';
 
@@ -145,5 +147,28 @@ describe('heuteBerlin', () => {
   it('liefert den Berliner Kalendertag, nicht den UTC-Tag', () => {
     // 31.12.2026 um 23:30 UTC ist in Berlin bereits der 1.1.2027.
     expect(heuteBerlin(new Date('2026-12-31T23:30:00Z'))).toBe('2027-01-01');
+  });
+});
+
+describe('„Rest vollständig“', () => {
+  it('hakt nur Offenes ab und lässt erfasste Abweichungen unverändert', () => {
+    const [fach] = faecher();
+    const stand = leererStand('b1', [fach!]);
+    stand.positionen['a1'] = {
+      ...stand.positionen['a1']!,
+      geprueft: true,
+      istMenge: 0,
+      unbrauchbar: true,
+    };
+    const offen = offeneArtikel(stand, fach!);
+    expect(offen).toEqual(['a2']);
+
+    const danach = mitGeprueft(stand, offen, true);
+    expect(offeneArtikel(danach, fach!)).toEqual([]);
+    expect(danach.positionen['a1']).toEqual(stand.positionen['a1']);
+    expect(stand.positionen['a2']!.geprueft).toBe(false);
+
+    // Zurücknehmen trifft nur, was der Schritt selbst abgehakt hat.
+    expect(offeneArtikel(mitGeprueft(danach, offen, false), fach!)).toEqual(['a2']);
   });
 });

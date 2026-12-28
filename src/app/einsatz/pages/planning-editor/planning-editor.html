@@ -76,6 +76,9 @@
           }
         }
       }
+      @if (!hatFreiePosition()) {
+        <button mat-menu-item disabled>Keine freie Position vorhanden</button>
+      }
     </mat-menu>
     <!-- Top Bar -->
     <mat-toolbar class="editor-toolbar">
@@ -87,6 +90,7 @@
       >
         <mat-icon>arrow_back</mat-icon>
       </button>
+      <h1 class="nur-lesehilfe">Personaleinsatzplanung</h1>
       <input
         class="planung-name-input"
         [value]="p.name"
@@ -274,6 +278,7 @@
       <button
         matButton="filled"
         class="speichern-knopf"
+        aria-label="Speichern"
         [disabled]="!kannSpeichern()"
         [matTooltip]="
           hatUngesichertes()
@@ -357,7 +362,7 @@
         />
       </aside>
 
-      <main class="pane pane-detail">
+      <section class="pane pane-detail" aria-label="Gewählter Posten">
         @if (aktiverPosten(); as posten) {
           <div class="detail-kopf">
             <mat-form-field class="feld-name" appearance="outline" subscriptSizing="dynamic">
@@ -462,7 +467,7 @@
             </button>
           </app-leerzustand>
         }
-      </main>
+      </section>
 
       @if (!istVorlage) {
         <aside class="pane pane-roster" aria-label="Helferpool">

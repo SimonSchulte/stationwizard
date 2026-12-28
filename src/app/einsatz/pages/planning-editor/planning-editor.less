@@ -48,7 +48,7 @@
 }
 
 .toolbar-field--locked {
-  opacity: 0.55;
+  opacity: 0.75;
   cursor: default;
   border-bottom-color: var(--surface-transparent) !important;
 }
@@ -397,5 +397,25 @@
 @media (max-width: 599px) {
   .speichern-text {
     display: none;
+  }
+}
+
+.nur-lesehilfe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Am Handy reicht der eingefärbte Speichern-Knopf; der Text bräuchte eine zweite Kopfzeile. */
+@media (max-width: 600px) {
+  .ungespeichert {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

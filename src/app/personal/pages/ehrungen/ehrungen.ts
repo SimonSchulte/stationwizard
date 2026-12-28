@@ -72,6 +72,8 @@ import { EhrungenVerlauf, type VerlaufDaten } from './ehrungen-verlauf/ehrungen-
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Ladefehler, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
+import { schmalerBildschirm } from '../../../kern/schmaler-bildschirm';
+import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
 
 /**
  * Ehrungen: Leistungsabzeichen, Jubiläumszeichen und Ehrenzeichen je Person.
@@ -85,6 +87,7 @@ import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-ehrungen',
   imports: [
+    Filterbereich,
     Ladefehler,
     Suchfeld,
     Leerzustand,
@@ -273,6 +276,17 @@ export class Ehrungen implements OnInit {
       this.status() !== 'alle' ||
       this.gruppenAuswahl().length > 0,
   );
+
+  /** Für den Knopf „Filter (n)“ am Handy; die Suche steht dort immer sichtbar daneben. */
+  readonly anzahlFilter = computed(
+    () =>
+      [
+        this.auszeichnungen().length > 0,
+        this.status() !== 'alle',
+        this.gruppenAuswahl().length > 0,
+      ].filter(Boolean).length,
+  );
+  protected readonly schmal = schmalerBildschirm();
 
   /** Anzahl offener Ehrungen im angezeigten Stand, für den Export „Zu Ehrende“. */
   readonly anzahlZuEhrende = computed(

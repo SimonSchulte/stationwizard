@@ -3962,3 +3962,33 @@ Bestehende Daten sind nicht geprüft oder korrigiert: Preise und Stände, die um
 Geprüft: Angular-, Worker- und öffentliche Tests, beide Builds, Prettier; in Headless-Chromium (375 px, gestubbte API) Preiseingabe sowie der
 Ladefehler in Preiskatalog, Angeboten, Aufgaben und Ehrungen. **Nicht geprüft:** echte Geräte und Bildschirmtastatur, Safari, die übrigen
 umgestellten Seiten im Browser.
+
+## Bedienung am Handy – 2026-12-28
+
+Umsetzung aller drei Pakete der UI-Prüfung.
+
+**Überall:** Kopfzeile bleibt beim Scrollen stehen, Titel und Aktionen teilen sich am Handy eine Zeile, Snackbars
+verdecken keine Aktionsleiste, größere Tippflächen, kräftigere Text- und Statusfarben, `theme-color`. Filter liegen
+am Handy hinter einem Knopf mit Zähler, breite Tabellen (Personal, Führerscheine, Ehrungsmanager, Offene
+Ehrungen, Aufbau) werden Karten.
+
+**Wege:** neue Startseite mit Schnellaktionen, Offenem und nächsten Diensten; der Bereichsname im Menü öffnet die
+Seite; ein Tipp auf ein Fahrzeug öffnet am Handy die Akte, „Zurück“ führt an den Ausgangspunkt; Anruf direkt
+aus der Personalliste; Fahrzeugcheck kompakter mit „Rest vollständig“ (angemeldet und öffentlich).
+
+**Editoren:** PEP mit eigener Adresse, bis 1023 px einspaltig und ohne Ziehen bedienbar; Angebotspositionen am
+Handy einklappbar mit stets sichtbarer Summe; Vorgangsstufen mit Kurzfassung.
+
+**Geprüft:** Produktionsbuild; App-, öffentliche und Worker-Tests; Formatprüfung. Browserlauf mit Chromium gegen
+den gebauten Stand und den echten Worker in Miniflare mit erfundenen Daten: 39 Seiten bei 390, 360 und 1400 px
+ohne seitliches Überlaufen und ohne Skriptfehler. Durchgespielt am Handyformat: Position per Tipp besetzen,
+speichern, neu laden; „Rest vollständig“ und Zurücknehmen. `npm run test:spa` lief in dieser
+Umgebung vollständig durch; dafür wurde nur die veraltete Erwartung an `/api/benutzer` um `anzeigename` ergänzt.
+
+**Nicht geprüft:** echte Geräte, Safari auf dem iPhone, Bildschirmtastatur, Vorlesehilfen, echte HiOrg- und
+EFS-Daten, Produktivumgebung.
+
+**Offen:** axe meldet noch Einzelnes: Knöpfe, deren Vorlesename anders beginnt als der sichtbare Text (Kacheln der
+Einsatzkarte, Statusanzeigen im Kalender), und schwachen Kontrast einzelner Kategorie-Marken in der Monatsansicht.
+Bei 1400 px bricht der Speichern-Knopf der PEP in eine zweite Kopfzeile um.
+Die Farbwahl der Hauptknöpfe (Rot) ist unverändert; das ist eine Entscheidung zum Erscheinungsbild.

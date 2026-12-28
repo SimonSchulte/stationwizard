@@ -1,3 +1,5 @@
+@import '../../../kern/tabelle-karten.less';
+
 :host {
   display: flex;
   flex-direction: column;
@@ -172,5 +174,36 @@ input[type='number'] {
 @media (max-width: 780px) {
   .inhalt {
     padding: var(--space-md);
+  }
+}
+
+@media (max-width: 780px) {
+  .inhalt {
+    padding: var(--space-md);
+  }
+
+  /* Karten statt Tabelle: nichts klebt, die Seite scrollt als Ganzes. */
+  .tabellenbereich {
+    max-height: none;
+    overflow: visible;
+    border: 0;
+  }
+
+  .ehrungen-tabelle {
+    .tabelle-karten();
+  }
+}
+
+.nur-schmal {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .nur-breit {
+    display: none;
+  }
+
+  .nur-schmal {
+    display: flex;
   }
 }

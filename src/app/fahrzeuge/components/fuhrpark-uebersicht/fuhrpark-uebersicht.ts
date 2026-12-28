@@ -35,6 +35,8 @@ import {
 } from '../../services/kilometer-soll';
 import { sortiereOffeneWartungen } from '../../services/wartungsstatus';
 import { AmpelChip } from '../ampel-chip/ampel-chip';
+import { schmalerBildschirm } from '../../../kern/schmaler-bildschirm';
+import { FahrzeugZeile } from '../fahrzeug-zeile/fahrzeug-zeile';
 
 interface ListenEintrag {
   fahrzeug: Fahrzeugstamm;
@@ -58,6 +60,7 @@ const TERMINE_IN_VORSCHAU = 3;
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-fuhrpark-uebersicht',
   imports: [
+    FahrzeugZeile,
     AmpelChip,
     Leerzustand,
     MatButtonModule,
@@ -80,6 +83,9 @@ export class FuhrparkUebersicht implements OnInit {
   readonly ampelKlasse = ampelKlasse;
 
   private readonly heute = heuteIso();
+
+  /** Am Handy öffnet ein Tipp direkt die Akte; die Vorschau gibt es nur nebeneinander. */
+  protected readonly schmal = schmalerBildschirm();
 
   readonly suche = signal('');
   readonly eigentuemerFilter = signal<Eigentuemer | 'alle'>('alle');

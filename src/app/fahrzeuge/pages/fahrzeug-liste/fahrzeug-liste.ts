@@ -8,7 +8,9 @@ import {
   signal,
 } from '@angular/core';
 import { KeyValuePipe } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map, of } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,11 +22,19 @@ import { FahrzeugStoreService } from '../../services/fahrzeug-store.service';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
+import { FahrzeugZeile, type FahrzeugZweck } from '../../components/fahrzeug-zeile/fahrzeug-zeile';
+
+const TITEL: Record<FahrzeugZweck, string> = {
+  akte: 'Fahrzeuge',
+  kilometer: 'Kilometer: Fahrzeug wählen',
+  schaden: 'Schaden: Fahrzeug wählen',
+};
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-fahrzeug-liste',
   imports: [
+    FahrzeugZeile,
     Suchfeld,
     Leerzustand,
     Meldung,
@@ -51,6 +61,22 @@ export class FahrzeugListe implements OnInit {
    * das Dashboard `store.fahrzeuge()` bereits gefüllt hat.
    */
   readonly eingebettet = input(false);
+
+  /**
+   * Adressparameter `?zweck=kilometer|schaden` der Schnellaktionen auf der Startseite: Die Liste
+   * dient dann nur zur Auswahl, ein Tipp führt direkt zur Erfassung.
+   */
+  private readonly zweck = toSignal(
+    inject(ActivatedRoute, { optional: true })?.queryParamMap.pipe(
+      map((parameter) => parameter.get('zweck')),
+    ) ?? of(null),
+    { initialValue: null },
+  );
+  readonly zweckGewaehlt = computed<FahrzeugZweck>(() => {
+    const zweck = this.zweck();
+    return zweck === 'kilometer' || zweck === 'schaden' ? zweck : 'akte';
+  });
+  readonly titel = computed(() => TITEL[this.zweckGewaehlt()]);
 
   readonly EIGENTUEMER_LABEL = EIGENTUEMER_LABEL;
   readonly laedt = this.store.listeLaedt;

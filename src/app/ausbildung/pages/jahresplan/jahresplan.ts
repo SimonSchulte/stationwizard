@@ -87,12 +87,14 @@ import {
 } from '../../../kern/kalender/datum';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
 import { MeldungsDienst, type MeldungArt } from '../../../kern/zustand/zustand';
+import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
 
 /** Hauptansicht: Wochenraster links, Ideen/Auswertung/KatS-A-Plan rechts. */
 @Component({
   selector: 'app-jahresplan',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    Filterbereich,
     Suchfeld,
     StatusChip,
     HiorgEbenenAuswahl,
@@ -163,6 +165,12 @@ export class Jahresplan {
   readonly nurLuecken = signal(false);
   /** Zeigt nur Wochen mit einer HiOrg-Namensabweichung. */
   readonly nurAbweichungen = signal(false);
+  /** Für den Knopf „Filter (n)“ am Handy. */
+  readonly anzahlFilter = computed(
+    () =>
+      [this.nurLuecken(), this.nurAbweichungen(), this.suche().trim() !== ''].filter(Boolean)
+        .length,
+  );
   /** Nur auf schmalen Bildschirmen relevant: Plan und Seitenleiste teilen sich dort den Platz. */
   readonly mobilAnsicht = signal<'plan' | 'liste'>('plan');
 

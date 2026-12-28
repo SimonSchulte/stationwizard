@@ -113,6 +113,37 @@ mat-sidenav nav a,
   text-align: left;
   cursor: pointer;
 }
+/* Bereich mit eigener Seite: der Name führt dorthin, der Pfeil klappt die Unterseiten auf. */
+.gruppenzeile {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2xs);
+
+  a {
+    flex: 1;
+    min-width: 0;
+  }
+
+  a.bereich-aktiv {
+    font-weight: 700;
+  }
+}
+.gruppenpfeil {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ci-blue);
+  }
+}
 .gruppenname {
   flex: 1;
 }
@@ -203,6 +234,12 @@ main {
 /* Am Handy gehört die Höhe dem Inhalt: eine Kopfzeile, keine Fußzeile, vom Konto nur das Bild.
    Name und Copyright stehen im Kontomenü beziehungsweise in der Navigation. */
 @media (max-width: 780px) {
+  .benutzer-schalter .benutzer-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
   .shell-kopf {
     gap: var(--space-xs);
     padding: var(--space-xs) var(--space-sm);
@@ -210,7 +247,6 @@ main {
   .marke {
     font-size: 1rem;
   }
-  .benutzer-name,
   .benutzer-schalter > mat-icon,
   .shell-fuss {
     display: none;
@@ -224,4 +260,12 @@ main {
   .gruppenschalter {
     min-height: 44px;
   }
+}
+
+.nur-lesehilfe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

@@ -72,3 +72,37 @@
   gap: var(--space-sm);
   margin-top: var(--space-md);
 }
+
+/* Die Gesamtsumme bleibt beim Bearbeiten langer Angebote im Blick. */
+.summenleiste {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin: 0;
+  padding: var(--space-base) var(--space-md);
+  border: 1px solid var(--border-light);
+  border-radius: var(--space-xs);
+  background: var(--surface-primary);
+  font-size: 1.125rem;
+}
+
+@media (max-width: 780px) {
+  .detail-content {
+    padding: var(--space-md);
+  }
+
+  .abschnitt {
+    padding: var(--space-base);
+  }
+
+  .summenleiste {
+    margin-inline: calc(-1 * var(--space-md));
+    margin-bottom: calc(-1 * var(--space-md));
+    border-width: 1px 0 0;
+    border-radius: 0;
+    padding-bottom: calc(var(--space-base) + env(safe-area-inset-bottom));
+  }
+}

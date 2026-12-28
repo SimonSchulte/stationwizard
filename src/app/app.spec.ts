@@ -101,6 +101,20 @@ describe('Gemeinsame Anwendung', () => {
     }
   });
 
+  it('führt der Name eines Bereichs auf dessen Seite, erst der Pfeil klappt auf', () => {
+    const ansicht = TestBed.createComponent(App);
+    ansicht.detectChanges();
+    const zeile = Array.from(
+      (ansicht.nativeElement as HTMLElement).querySelectorAll('.gruppenzeile'),
+    ).find((element) => element.textContent?.includes('Fahrzeuge'))!;
+    expect(zeile.querySelector('a')?.getAttribute('href')).toBe('/fahrzeuge');
+    const pfeil = zeile.querySelector<HTMLButtonElement>('.gruppenpfeil')!;
+    expect(pfeil.getAttribute('aria-label')).toBe('Fahrzeuge ausklappen');
+    pfeil.click();
+    ansicht.detectChanges();
+    expect(pfeil.getAttribute('aria-label')).toBe('Fahrzeuge einklappen');
+  });
+
   it('öffnet über den Benutzer-Schalter ein Menü mit dem Abmelden-Eintrag', async () => {
     const ansicht = TestBed.createComponent(App);
     ansicht.detectChanges();
