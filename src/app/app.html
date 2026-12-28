@@ -51,6 +51,7 @@
         class="benutzer-schalter"
         [matMenuTriggerFor]="benutzerMenu"
         [title]="benutzer.email()"
+        [attr.aria-label]="'Konto von ' + benutzer.anzeigename()"
       >
         @if (benutzer.profilbildUrl(); as profilbild) {
           <img
@@ -68,6 +69,7 @@
         <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
       </button>
       <mat-menu #benutzerMenu="matMenu">
+        <p class="menue-konto">{{ benutzer.anzeigename() }}</p>
         <button mat-menu-item type="button" (click)="anzeigenameBearbeiten()">
           <mat-icon aria-hidden="true">badge</mat-icon>
           <span>Anzeigename</span>
@@ -141,6 +143,7 @@
           </button>
         </mat-tree-node>
       </mat-tree>
+      <p class="nav-fuss">© {{ aktuellesJahr }} HiorgWache</p>
     </nav>
   </mat-sidenav>
   <mat-sidenav-content>

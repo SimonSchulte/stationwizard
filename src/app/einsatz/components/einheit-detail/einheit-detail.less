@@ -1,3 +1,5 @@
+@import '../../../kern/tabelle-karten.less';
+
 :host {
   display: block;
 }
@@ -269,4 +271,37 @@
 .menge:focus-visible {
   outline: 3px solid var(--ci-red);
   outline-offset: 2px;
+}
+
+@media (max-width: 780px) {
+  .rahmen {
+    border: 0;
+  }
+
+  .tabelle {
+    .tabelle-karten();
+  }
+
+  .tabelle .klein,
+  .kisten-name {
+    flex: 1 1 10em;
+    width: auto;
+    min-width: 0;
+  }
+
+  .tabelle .aktion {
+    justify-content: flex-end;
+  }
+
+  .tabelle .kiste-inhalt td {
+    display: block;
+  }
+
+  .position {
+    flex-wrap: wrap;
+  }
+
+  .menge {
+    min-height: var(--tap-ziel);
+  }
 }

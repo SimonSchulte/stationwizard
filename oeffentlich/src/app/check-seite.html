@@ -54,12 +54,14 @@
             <span
               class="pille"
               [class.warnung]="k.fehlmengen + k.unbrauchbar > 0"
-              [class.offen]="k.geprueft === 0"
+              [class.offen]="k.geprueft < k.gesamt"
             >
               @if (k.geprueft === 0) {
                 noch nichts geprüft
               } @else if (k.fehlmengen + k.unbrauchbar > 0) {
                 {{ k.fehlmengen + k.unbrauchbar }} zu melden
+              } @else if (k.geprueft < k.gesamt) {
+                noch {{ k.gesamt - k.geprueft }} offen
               } @else {
                 vollständig
               }
@@ -72,6 +74,7 @@
       </div>
 
       <main class="seite">
+        <h1 class="nur-vorlesen">Fahrzeugcheck {{ b.behaelterBezeichnung }}</h1>
         @if (entwurfGefundenAm()) {
           <p class="entwurf" role="status">
             Auf diesem Gerät gesicherter Zwischenstand fortgesetzt.
@@ -125,7 +128,17 @@
                     </span>
                   </button>
 
-                  <div class="steller">
+                  <button
+                    type="button"
+                    class="abweichung"
+                    [attr.aria-expanded]="zeigtSteller(artikel)"
+                    [attr.aria-label]="'Abweichung erfassen: ' + artikel.bezeichnung"
+                    (click)="stellerUmschalten(artikel.id)"
+                  >
+                    ±
+                  </button>
+
+                  <div class="steller" [hidden]="!zeigtSteller(artikel)">
                     <button
                       type="button"
                       class="mengenknopf"
@@ -216,6 +229,15 @@
                   }
                 </div>
               }
+            }
+            @if (offene(fach) > 0) {
+              <button type="button" class="restknopf" (click)="restVollstaendig(fach)">
+                Rest vollständig ({{ offene(fach) }})
+              </button>
+            } @else if (restSchritt()?.fachId === fach.id) {
+              <button type="button" class="restknopf" (click)="restZuruecknehmen()">
+                „Rest vollständig“ zurücknehmen
+              </button>
             }
           </details>
         }

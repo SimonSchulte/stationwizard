@@ -2,8 +2,13 @@
   [titel]="store.entwurf()?.bezeichnung || 'Neues Angebot'"
   zurueck="/angebotswesen/angebote"
   zurueckText="Zurück zur Angebotsliste"
+  [ungespeichert]="store.hatUngesicherteAenderungen()"
 >
-  <button matButton="filled" (click)="speichern()" [disabled]="store.speichertGerade()">
+  <button
+    matButton="filled"
+    (click)="speichern()"
+    [disabled]="store.speichertGerade() || !store.hatUngesicherteAenderungen()"
+  >
     <mat-icon>save</mat-icon>
     {{ store.speichertGerade() ? 'Speichert …' : 'Speichern' }}
   </button>

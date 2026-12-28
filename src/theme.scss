@@ -20,8 +20,20 @@ html {
     )
   );
 
-  --mat-sys-primary: var(--ci-red);
+  --mat-sys-primary: var(--ci-red-text);
   --mat-sys-on-primary: var(--surface-primary);
   --mat-sys-secondary: var(--ci-dark-blue);
   --mat-sys-on-secondary: var(--surface-primary);
+}
+
+/* Am Finger größere Trefferflächen als mit der Maus: Material setzt damit Knöpfe auf 40 px samt
+   48-px-Berührfläche, Felder und Zeilen entsprechend höher. */
+@media (pointer: coarse) {
+  html {
+    @include mat.theme(
+      (
+        density: 0,
+      )
+    );
+  }
 }

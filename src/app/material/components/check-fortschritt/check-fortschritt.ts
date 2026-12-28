@@ -28,14 +28,16 @@ export class CheckFortschritt {
   readonly unvollstaendig = computed(() => this.stand().fehlmengen + this.stand().unbrauchbar);
 
   /**
-   * Vor der ersten Eingabe ist "vollständig" keine Aussage, sondern eine
-   * Behauptung über einen Check, der noch nicht stattgefunden hat – und grün
+   * Solange Positionen fehlen, ist "vollständig" keine Aussage, sondern eine
+   * Behauptung über einen Check, der noch nicht abgeschlossen ist – und grün
    * die falscheste aller Farben dafür. Dieselbe Überlegung wie bei
    * `verfallstext()` und beim Status "noch nie geprüft" der Behälterübersicht.
    */
-  readonly befund = computed<'offen' | 'zu-melden' | 'vollstaendig'>(() => {
+  readonly befund = computed<'offen' | 'laeuft' | 'zu-melden' | 'vollstaendig'>(() => {
     if (this.unvollstaendig() > 0) return 'zu-melden';
-    return this.stand().geprueft === 0 ? 'offen' : 'vollstaendig';
+    const { geprueft, gesamt } = this.stand();
+    if (geprueft === 0) return 'offen';
+    return geprueft < gesamt ? 'laeuft' : 'vollstaendig';
   });
 
   readonly verfallstext = computed(() => {

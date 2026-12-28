@@ -9,7 +9,14 @@ import {
 } from '../models/check.model';
 import { ApiCheckStorage } from '../storage/api-check-storage';
 import { CheckStorage, CheckUnschluessigFehler } from '../storage/check-storage';
-import { fachStand, fortschritt, heuteBerlin, leererStand, leerePosition } from './check-status';
+import {
+  fachStand,
+  fortschritt,
+  heuteBerlin,
+  leererStand,
+  leerePosition,
+  mitGeprueft,
+} from './check-status';
 import { leseEntwurf, merkeEntwurf, vergissEntwurf } from './check-entwurf';
 
 function fehlermeldung(fehler: unknown, ersatz: string): string {
@@ -260,6 +267,14 @@ export class CheckStoreService {
       ...stand,
       positionen: { ...stand.positionen, [artikelId]: { ...vorher, ...aenderung } },
     });
+    this.entwurfSichern();
+  }
+
+  /** Hakt die genannten Positionen gemeinsam ab oder wieder auf, ohne Mengen zu verändern. */
+  geprueftSetzen(artikelIds: readonly string[], geprueft: boolean): void {
+    const stand = this.stand();
+    if (!stand || artikelIds.length === 0) return;
+    this.stand.set(mitGeprueft(stand, artikelIds, geprueft));
     this.entwurfSichern();
   }
 

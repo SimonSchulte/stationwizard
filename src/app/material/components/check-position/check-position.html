@@ -5,7 +5,7 @@
   [class.abgelaufen]="zeigtVerfallsdaten() && verfallsstatus() === 'abgelaufen'"
   [class.bald]="zeigtVerfallsdaten() && verfallsstatus() === 'laeuft-ab'"
 >
-  <div class="kopf">
+  <div class="kopf" [class.ohne-steller]="!zeigtSteller()">
     <button
       type="button"
       class="haken-flaeche"
@@ -34,6 +34,16 @@
           }
         </span>
       </span>
+    </button>
+
+    <button
+      type="button"
+      class="abweichung"
+      [attr.aria-expanded]="zeigtSteller()"
+      [attr.aria-label]="'Abweichung erfassen: ' + artikel().bezeichnung"
+      (click)="aufgeklappt.set(!aufgeklappt())"
+    >
+      <mat-icon>tune</mat-icon>
     </button>
 
     <div class="menge">

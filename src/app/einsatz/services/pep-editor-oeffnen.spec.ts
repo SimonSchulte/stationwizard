@@ -111,7 +111,7 @@ describe('PepEditorOeffnenDienst', () => {
       expect(planung.einsatzleiter?.id).toBe('kraft-1');
       expect(kontext.ziel()).toEqual({ art: 'einsatz', einsatz });
       expect(store.hatUngesichertes()).toBe(false);
-      expect(navigate).toHaveBeenCalledWith(['/einsatzplanung/editor']);
+      expect(navigate).toHaveBeenCalledWith(['/einsatzplanung/einsatz', einsatz.id, 'pep']);
     });
 
     it('nimmt ohne Zeitangaben den Zeitpunkt jetzt, statt zu scheitern', async () => {
@@ -156,7 +156,7 @@ describe('PepEditorOeffnenDienst', () => {
       expect(gespeichert.daten.inhalt.posten[0].id).not.toBe(vorlage.inhalt.posten[0].id);
       expect(gespeichert.daten.inhalt.einsatzkraefte).toEqual([]);
       expect(store.active()?.id).toBe(einsatz.id);
-      expect(navigate).toHaveBeenCalledWith(['/einsatzplanung/editor']);
+      expect(navigate).toHaveBeenCalledWith(['/einsatzplanung/einsatz', einsatz.id, 'pep']);
       expect(planungOeffnen.planungAusVeranstaltungBauen).not.toHaveBeenCalled();
     });
 

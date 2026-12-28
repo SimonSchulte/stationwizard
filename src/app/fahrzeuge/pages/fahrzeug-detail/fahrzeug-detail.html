@@ -2,6 +2,7 @@
   [titel]="store.entwurf()?.bezeichnung || 'Neues Fahrzeug'"
   zurueck="/fahrzeuge/liste"
   zurueckText="Zurück zur Fahrzeugliste"
+  [ungespeichert]="store.hatUngesicherteAenderungen()"
 >
   <button matButton="filled" (click)="speichern()" [disabled]="!kannSpeichern()">
     <mat-icon>save</mat-icon>
@@ -333,8 +334,10 @@
               <ul class="ablesung-liste">
                 @for (ablesung of ablesungenAbsteigend(); track ablesung.id) {
                   <li class="ablesung-zeile">
-                    <span class="ablesung-datum">{{ ablesung.abgelesenAm }}</span>
-                    <span class="ablesung-stand">{{ ablesung.stand }} km</span>
+                    <span class="ablesung-datum">{{
+                      ablesung.abgelesenAm | date: 'dd.MM.yyyy'
+                    }}</span>
+                    <span class="ablesung-stand">{{ ablesung.stand | number }} km</span>
                     <span class="ablesung-quelle">{{ ablesung.quelle }}</span>
                     <span class="ablesung-erfasser">{{ ablesung.erfasstVon | anzeigename }}</span>
                     @if (ablesung.korrigiert) {

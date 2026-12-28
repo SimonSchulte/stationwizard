@@ -69,13 +69,24 @@ import { lokalerBeginn } from '../../services/einsatz-anzeige';
 import { EfsQuelle } from '../../services/efs-quelle.service';
 import { vergleichePersonal, type PersonalVergleich } from '../../services/efs-personal';
 import { ImportService } from '../../services/import.service';
-import { Leerzustand, Meldung, MeldungsDienst } from '../../../kern/zustand/zustand';
+import { PepEditorOeffnenDienst } from '../../services/pep-editor-oeffnen';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import {
+  Ladeanzeige,
+  Ladefehler,
+  Leerzustand,
+  Meldung,
+  MeldungsDienst,
+} from '../../../kern/zustand/zustand';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-planning-editor',
   imports: [
+    Ladeanzeige,
+    Ladefehler,
     Leerzustand,
+    MatButtonToggleModule,
     Meldung,
     MatButtonModule,
     MatDialogModule,
@@ -108,7 +119,11 @@ export class PlanningEditor implements OnDestroy {
   private readonly kontext = inject(PepEditorKontext);
   private readonly speichernDienst = inject(PepEditorSpeichernDienst);
   private readonly meldungen = inject(MeldungsDienst);
-  /** Schmale Fenster (Tablet hochkant, Handy): der Editor ist auf große Bildschirme ausgelegt. */
+  private readonly oeffnenDienst = inject(PepEditorOeffnenDienst);
+  /**
+   * Schmale Fenster (Tablet hochkant, Handy): ein Bereich zur Zeit, Zuteilen per Tippen statt
+   * per Ziehen – Ziehen und Scrollen kämen sich auf dem Touchscreen in die Quere.
+   */
   protected readonly schmal = toSignal(
     inject(BreakpointObserver)
       .observe('(max-width: 1023px)')
@@ -140,8 +155,21 @@ export class PlanningEditor implements OnDestroy {
     erzeugeTaktischesZeichen({ grundzeichen: 'person', funktion: 'fuehrungskraft' }).dataUrl,
   );
 
+  /** Bereich der schmalen Ansicht. */
+  readonly bereich = signal<'posten' | 'pool'>('posten');
+  readonly laedt = signal(false);
+  readonly ladeFehler = signal('');
+  private verlassen = false;
+  /** Ohne Änderung gibt es nichts zu speichern – außer die Planung liegt noch nirgends. */
+  readonly kannSpeichern = computed(() => {
+    const ziel = this.kontext.ziel();
+    const nochNirgends = ziel === null || (ziel.art === 'vorlage' && ziel.version === null);
+    return !this.speichert() && (nochNirgends || this.hatUngesichertes());
+  });
+
   constructor() {
     if (this.istVorlage) void this.vorlageStarten();
+    else void this.einsatzStarten();
     // Einmal beim Öffnen laden, nicht aus dem Template: dort schriebe das Laden während des
     // Renderns in ein Signal (NG0600).
     this.fahrzeugeQuelle.sicherstellenGeladen();
@@ -537,7 +565,26 @@ export class PlanningEditor implements OnDestroy {
     if (!ergebnis.ok) this.speicherFehler.set(ergebnis.fehler);
   }
 
+  /** Direkteinstieg über die Adresse: lädt die PEP, wenn sie nicht schon geöffnet übergeben wurde. */
+  async einsatzStarten(): Promise<void> {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (this.route.snapshot.data['modus'] !== 'einsatz' || !id) return;
+    if (this.einsatzZiel()?.id === id || this.laedt()) return;
+    this.laedt.set(true);
+    this.ladeFehler.set('');
+    try {
+      await this.oeffnenDienst.ueberAdresseLaden(id, () => !this.verlassen);
+    } catch (fehler) {
+      this.ladeFehler.set(
+        fehler instanceof Error ? fehler.message : 'Die PEP konnte nicht geladen werden.',
+      );
+    } finally {
+      this.laedt.set(false);
+    }
+  }
+
   ngOnDestroy(): void {
+    this.verlassen = true;
     this.speichernDienst.verlassen();
   }
 

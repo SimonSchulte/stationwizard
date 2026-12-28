@@ -39,7 +39,7 @@
     } @else {
       @if (ablesungStore.letzteAblesung(); as letzte) {
         <p class="kontext">
-          Kilometerstand: <strong>{{ letzte.stand }} km</strong>
+          Kilometerstand: <strong>{{ letzte.stand | number }} km</strong>
         </p>
       }
 

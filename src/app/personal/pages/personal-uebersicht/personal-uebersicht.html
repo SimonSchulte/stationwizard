@@ -84,11 +84,13 @@
               </ng-container>
               <ng-container matColumnDef="gruppen">
                 <th mat-header-cell *matHeaderCellDef>Gruppen</th>
-                <td mat-cell *matCellDef="let person">{{ person.gruppen.join(', ') }}</td>
+                <td mat-cell data-label="Gruppen" *matCellDef="let person">
+                  {{ person.gruppen.join(', ') }}
+                </td>
               </ng-container>
               <ng-container matColumnDef="qualifikationen">
                 <th mat-header-cell *matHeaderCellDef>Qualifikationen</th>
-                <td mat-cell *matCellDef="let person">
+                <td mat-cell data-label="Qualifikationen" *matCellDef="let person">
                   <ul class="qualifikationen">
                     @for (q of qualifikationen(person); track $index) {
                       <li>{{ q }}</li>
@@ -98,9 +100,11 @@
               </ng-container>
               <ng-container matColumnDef="telefon">
                 <th mat-header-cell *matHeaderCellDef>Handy</th>
-                <td mat-cell *matCellDef="let person">
+                <td mat-cell data-label="Handy" *matCellDef="let person">
                   @if (person.telefon) {
-                    <a [href]="'tel:' + person.telefon">{{ person.telefon }}</a>
+                    <a class="anruf" [href]="'tel:' + person.telefon">
+                      <mat-icon aria-hidden="true">call</mat-icon>{{ person.telefon }}</a
+                    >
                   }
                 </td>
               </ng-container>

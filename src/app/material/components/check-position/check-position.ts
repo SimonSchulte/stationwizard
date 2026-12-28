@@ -47,6 +47,15 @@ export class CheckPosition {
     artikelVerfallsstatus(this.position().verfallsdaten, this.heute()),
   );
 
+  /** Am Handy stehen Menge und Meldeknopf erst nach dem Aufklappen oder bei einer Abweichung da. */
+  readonly aufgeklappt = signal(false);
+  readonly zeigtSteller = computed(
+    () =>
+      this.aufgeklappt() ||
+      this.position().unbrauchbar ||
+      this.position().istMenge !== this.artikel().sollMenge,
+  );
+
   readonly mehrereStueck = computed(() => this.artikel().sollMenge > 1);
 
   /**

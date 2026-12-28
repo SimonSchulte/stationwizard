@@ -8,7 +8,9 @@
 
 <mat-dialog-content>
   @if (!gewaehlt()) {
-    <p class="einleitung">{{ daten.behaelterBezeichnung }} · geprüft am {{ daten.geprueftAm }}</p>
+    <p class="einleitung">
+      {{ daten.behaelterBezeichnung }} · geprüft am {{ daten.geprueftAm | date: 'dd.MM.yyyy' }}
+    </p>
     <mat-action-list class="auswahl">
       @for (art of arten; track art) {
         <button mat-list-item (click)="waehle(art)">

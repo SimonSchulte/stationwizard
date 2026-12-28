@@ -21,7 +21,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { DialogDienst } from '../../../kern/dialog/dialog-dienst';
 import {
   heuteIso,
@@ -90,6 +90,7 @@ function neuerWartungstermin(art: 'hu' | 'frei'): Wartungstermin {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-fahrzeug-detail',
   imports: [
+    DecimalPipe,
     Ladefehler,
     Zahlfeld,
     AnzeigenamePipe,
@@ -190,6 +191,7 @@ export class FahrzeugDetail {
     const entwurf = this.store.entwurf();
     return (
       !!entwurf &&
+      this.store.hatUngesicherteAenderungen() &&
       entwurf.bezeichnung.trim().length > 0 &&
       entwurf.kennzeichen.trim().length > 0 &&
       this.istFin() &&

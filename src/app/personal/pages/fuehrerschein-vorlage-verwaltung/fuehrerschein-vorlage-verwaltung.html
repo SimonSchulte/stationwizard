@@ -25,7 +25,8 @@
       @if (vorlage()!.vorhanden) {
         <p>
           <strong>{{ vorlage()!.dateiname }}</strong> (Version {{ vorlage()!.version }}), zuletzt
-          geändert am {{ vorlage()!.geaendertAm }} von {{ vorlage()!.geaendertVon | anzeigename }}.
+          geändert am {{ vorlage()!.geaendertAm | date: 'dd.MM.yyyy, HH:mm' }} von
+          {{ vorlage()!.geaendertVon | anzeigename }}.
         </p>
         <button
           matButton="outlined"

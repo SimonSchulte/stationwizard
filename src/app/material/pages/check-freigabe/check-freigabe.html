@@ -40,7 +40,7 @@
             <mat-checkbox
               [checked]="istAusgewaehlt(eintrag.id)"
               (change)="store.auswahlUmschalten(eintrag.id)"
-              [attr.aria-label]="'Meldung ' + eintrag.behaelterBezeichnung + ' auswählen'"
+              [aria-label]="'Meldung ' + eintrag.behaelterBezeichnung + ' auswählen'"
             />
             <div class="karte-text">
               <span class="karte-titel">
@@ -123,7 +123,7 @@
 </div>
 
 @if (hatAuswahl()) {
-  <div class="fussleiste">
+  <div class="fussleiste aktionsleiste">
     <button matButton="filled" [disabled]="arbeitet()" (click)="freigeben()">
       @if (arbeitet()) {
         Wird freigegeben …

@@ -79,19 +79,23 @@
         </ng-container>
         <ng-container matColumnDef="gruppen">
           <th mat-header-cell *matHeaderCellDef>Gruppen</th>
-          <td mat-cell *matCellDef="let zeile">{{ gruppenText(zeile) }}</td>
+          <td mat-cell data-label="Gruppen" *matCellDef="let zeile">{{ gruppenText(zeile) }}</td>
         </ng-container>
         <ng-container matColumnDef="grundlage">
           <th mat-header-cell *matHeaderCellDef>Grundlage</th>
-          <td mat-cell *matCellDef="let zeile">{{ zeile.eintrag.grundlage }}</td>
+          <td mat-cell data-label="Grundlage" *matCellDef="let zeile">
+            {{ zeile.eintrag.grundlage }}
+          </td>
         </ng-container>
         <ng-container matColumnDef="bisher">
           <th mat-header-cell *matHeaderCellDef>Bisher erhalten</th>
-          <td mat-cell *matCellDef="let zeile">{{ zeile.eintrag.bisher || '–' }}</td>
+          <td mat-cell data-label="Bisher erhalten" *matCellDef="let zeile">
+            {{ zeile.eintrag.bisher || '–' }}
+          </td>
         </ng-container>
         <ng-container matColumnDef="ov">
           <th mat-header-cell *matHeaderCellDef>Zuständiger OV</th>
-          <td mat-cell *matCellDef="let zeile">
+          <td mat-cell data-label="Zuständiger OV" *matCellDef="let zeile">
             <mat-select
               class="ov-auswahl"
               [value]="zeile.ov"
@@ -109,7 +113,7 @@
         </ng-container>
         <ng-container matColumnDef="abgestimmtOb">
           <th mat-header-cell *matHeaderCellDef>Abgestimmt OB</th>
-          <td mat-cell *matCellDef="let zeile">
+          <td mat-cell data-label="Abgestimmt OB" *matCellDef="let zeile">
             <mat-checkbox
               [checked]="zeile.abgestimmtOb"
               [disabled]="!vorgaengeVerfuegbar() || speichernd().has(zeile.id)"
@@ -120,7 +124,7 @@
         </ng-container>
         <ng-container matColumnDef="begruendung">
           <th mat-header-cell *matHeaderCellDef>Begründung</th>
-          <td mat-cell *matCellDef="let zeile" class="begruendung-zelle">
+          <td mat-cell data-label="Begründung" *matCellDef="let zeile" class="begruendung-zelle">
             <mat-form-field appearance="outline" subscriptSizing="dynamic" class="begruendung">
               <textarea
                 matInput
@@ -140,7 +144,7 @@
         </ng-container>
         <ng-container matColumnDef="antrag">
           <th mat-header-cell *matHeaderCellDef>Antrag</th>
-          <td mat-cell *matCellDef="let zeile">
+          <td mat-cell data-label="Antrag" *matCellDef="let zeile">
             <button
               matButton="outlined"
               type="button"
@@ -162,7 +166,7 @@
         </ng-container>
         <ng-container matColumnDef="hinweis">
           <th mat-header-cell *matHeaderCellDef>Hinweis</th>
-          <td mat-cell *matCellDef="let zeile" class="hinweis-zelle">
+          <td mat-cell data-label="Hinweis" *matCellDef="let zeile" class="hinweis-zelle">
             @if (zeile.eintrag.hinweis) {
               <span class="staffel-hinweis" role="note">
                 <mat-icon aria-hidden="true">warning</mat-icon> {{ zeile.eintrag.hinweis }}

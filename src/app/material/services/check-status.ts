@@ -83,6 +83,36 @@ export function leererStand(
   return { behaelterId, verfallsdatumErfasst, bemerkung: '', positionen };
 }
 
+/** Die noch nicht abgehakten Artikel eines Fachs. */
+export function offeneArtikel(stand: Checkstand, fach: PruefFach): string[] {
+  return fach.artikel
+    .map((artikel) => artikel.id)
+    .filter((id) => stand.positionen[id] && !stand.positionen[id].geprueft);
+}
+
+/**
+ * Hakt mehrere Positionen auf einmal ab oder wieder auf. Mengen, Meldungen und Verfallsdaten
+ * bleiben, wie sie sind: „Rest vollständig“ darf keine erfasste Abweichung überschreiben.
+ */
+export function mitGeprueft(
+  stand: Checkstand,
+  artikelIds: readonly string[],
+  geprueft: boolean,
+): Checkstand {
+  const positionen = { ...stand.positionen };
+  for (const id of artikelIds) {
+    const vorher = positionen[id];
+    if (vorher) positionen[id] = { ...vorher, geprueft };
+  }
+  return { ...stand, positionen };
+}
+
+/** Der letzte „Rest vollständig“-Schritt, damit er sich zurücknehmen lässt. */
+export interface RestSchritt {
+  fachId: string;
+  artikelIds: readonly string[];
+}
+
 export interface Fortschritt {
   gesamt: number;
   geprueft: number;

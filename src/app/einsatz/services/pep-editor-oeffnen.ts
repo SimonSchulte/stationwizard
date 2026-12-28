@@ -10,6 +10,7 @@ import { namensSchluessel } from './efs-personal';
 import { pepInhaltZuPlanung } from './pep-abbildung';
 import { PepEditorKontext } from './pep-editor-kontext';
 import { HiorgVeranstaltungenQuelle } from './hiorg-veranstaltungen-quelle.service';
+import { EinsatzStoreService } from './einsatz-store.service';
 import { PepStoreService } from './pep-store.service';
 import { PlanungOeffnenDienst } from './planung-oeffnen';
 import { PlanungStoreService } from './planung-store.service';
@@ -42,6 +43,7 @@ export class PepEditorOeffnenDienst {
   private readonly dialog = inject(MatDialog);
   private readonly meldungen = inject(MeldungsDienst);
   private readonly pepStore = inject(PepStoreService);
+  private readonly einsatzStore = inject(EinsatzStoreService);
   private readonly planungStore = inject(PlanungStoreService);
   private readonly kontext = inject(PepEditorKontext);
   private readonly planungOeffnen = inject(PlanungOeffnenDienst);
@@ -51,7 +53,30 @@ export class PepEditorOeffnenDienst {
 
   /** Lädt die vorhandene PEP des Einsatzes und öffnet sie im Editor; wirft bei Fehlern. */
   async oeffnen(einsatz: Einsatz): Promise<void> {
+    await this.bereitstellen(einsatz);
+    await this.router.navigate(['/einsatzplanung/einsatz', einsatz.id, 'pep']);
+  }
+
+  /**
+   * Lädt Einsatz und PEP für einen Direkteinstieg (Lesezeichen, neu geladene Seite) ohne
+   * Navigation. `nochGefragt` verhindert, dass eine späte Antwort nach dem Verlassen der Seite
+   * eine Planung öffnet, zu der es keinen Editor mehr gibt.
+   */
+  async ueberAdresseLaden(einsatzId: string, nochGefragt: () => boolean): Promise<void> {
+    const einsatz = await this.einsatzStore.einsatzLaden(einsatzId);
+    if (!nochGefragt()) return;
+    if (!einsatz) {
+      throw new Error(this.einsatzStore.fehler() || 'Der Einsatz wurde nicht gefunden.');
+    }
+    await this.bereitstellen(einsatz.daten, nochGefragt);
+  }
+
+  private async bereitstellen(
+    einsatz: Einsatz,
+    nochGefragt: () => boolean = () => true,
+  ): Promise<void> {
     const stand = await this.pepStore.laden(einsatz.id);
+    if (!nochGefragt()) return;
     if (!stand) {
       throw new Error(this.pepStore.fehler() || 'Der Einsatz hat noch keine PEP.');
     }
@@ -65,7 +90,6 @@ export class PepEditorOeffnenDienst {
     });
     this.kontext.setzen({ art: 'einsatz', einsatz });
     this.planungStore.oeffneGespeichert(planung);
-    await this.router.navigate(['/einsatzplanung/editor']);
   }
 
   /**

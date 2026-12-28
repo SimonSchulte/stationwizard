@@ -100,9 +100,40 @@ body {
   /* Der Jahresplan zeigt hier seine untere Mobil-Navigation. Der Snackbar-
      Container hängt am globalen CDK-Overlay außerhalb der Komponentenkapselung
      und würde sie sonst verdecken. */
-  .mat-mdc-snack-bar-container {
+  body:has(.mobil-nav) .mat-mdc-snack-bar-container.meldung-snack {
     margin-bottom: calc(var(--space-2xl) + var(--space-md));
   }
+}
+
+/* Feste Aktionsleiste am unteren Rand (Klasse `aktionsleiste`, etwa im Fahrzeugcheck): Meldungen
+   stehen darüber, sonst verdecken sie genau den nächsten Schritt. */
+body:has(.aktionsleiste) .mat-mdc-snack-bar-container.meldung-snack {
+  margin-bottom: calc(var(--tap-ziel) + var(--space-xl));
+}
+
+/* Dialog über den ganzen Bildschirm (Handy): ohne runde Ecken, der Inhalt füllt die Höhe. */
+.dialog-vollbild {
+  --mat-dialog-container-shape: 0;
+
+  .mat-mdc-dialog-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+/* Eine Auswahlgruppe wird nie breiter als ihr Platz, sondern bricht um. */
+.mat-button-toggle-group {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+/* Kopf des Kontomenüs: am Handy steht der Name nur hier. */
+.menue-konto {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--border-light);
+  font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {
   *,

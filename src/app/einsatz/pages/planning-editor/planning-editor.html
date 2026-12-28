@@ -1,10 +1,3 @@
-@if (schmal()) {
-  <app-meldung art="info">
-    Der Planungseditor ist für große Bildschirme optimiert. Auf kleinen Bildschirmen kannst du
-    Helferpool und Postenbereich seitlich scrollen. Für umfangreiche Zuordnungen empfehlen wir einen
-    Computer.
-  </app-meldung>
-}
 @if (planung(); as p) {
   <div class="editor-shell">
     <!-- Invisible context menu trigger positioned at cursor -->
@@ -105,7 +98,11 @@
           kopfGesperrt() ? 'Titel und Zeitraum gehören zum Einsatz und sind dort änderbar.' : ''
         "
       />
-      @if (!istVorlage) {
+      @if (hatUngesichertes()) {
+        <span class="ungespeichert">Nicht gespeichert</span>
+      }
+      <!-- Am Handy steht der gesperrte Zeitraum nur im Datumsblock darunter. -->
+      @if (!istVorlage && !(schmal() && kopfGesperrt())) {
         <div class="zeitraum-feld">
           <mat-form-field class="date-field" appearance="outline" subscriptSizing="dynamic">
             <input
@@ -181,10 +178,9 @@
         </div>
       }
       @if (!istVorlage) {
-        <div class="einsatzleiter-field">
-          <span class="einsatzleiter-label">EinsatzleiterIn</span>
+        <mat-form-field class="einsatzleiter-field" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Einsatzleitung</mat-label>
           <mat-select
-            class="einsatzleiter-select"
             [value]="p.einsatzleiter?.id ?? null"
             (selectionChange)="setEinsatzleiter($event.value)"
           >
@@ -193,7 +189,7 @@
               <mat-option [value]="ek.id">{{ ek.name }}</mat-option>
             }
           </mat-select>
-        </div>
+        </mat-form-field>
       }
       <button
         matIconButton
@@ -205,39 +201,41 @@
         <mat-icon>undo</mat-icon>
       </button>
       <span class="spacer"></span>
-      <button
-        matIconButton
-        (click)="importTemplate()"
-        matTooltip="Vorlage importieren"
-        aria-label="Vorlage importieren"
-      >
-        <mat-icon>file_upload</mat-icon>
-      </button>
-      <button
-        matIconButton
-        matTooltip="JSON herunterladen"
-        aria-label="JSON herunterladen"
-        (click)="save()"
-      >
-        <mat-icon>download</mat-icon>
-      </button>
-      <button
-        matIconButton
-        matTooltip="Drucken"
-        aria-label="Drucken"
-        (click)="exportPdf('drucken')"
-      >
-        <mat-icon>print</mat-icon>
-      </button>
-      <button
-        matIconButton
-        matTooltip="PDF herunterladen"
-        aria-label="PDF herunterladen"
-        (click)="exportPdf('herunterladen')"
-      >
-        <mat-icon>picture_as_pdf</mat-icon>
-      </button>
-      @if (!istVorlage) {
+      @if (!schmal()) {
+        <button
+          matIconButton
+          (click)="importTemplate()"
+          matTooltip="Vorlage importieren"
+          aria-label="Vorlage importieren"
+        >
+          <mat-icon>file_upload</mat-icon>
+        </button>
+        <button
+          matIconButton
+          matTooltip="JSON herunterladen"
+          aria-label="JSON herunterladen"
+          (click)="save()"
+        >
+          <mat-icon>download</mat-icon>
+        </button>
+        <button
+          matIconButton
+          matTooltip="Drucken"
+          aria-label="Drucken"
+          (click)="exportPdf('drucken')"
+        >
+          <mat-icon>print</mat-icon>
+        </button>
+        <button
+          matIconButton
+          matTooltip="PDF herunterladen"
+          aria-label="PDF herunterladen"
+          (click)="exportPdf('herunterladen')"
+        >
+          <mat-icon>picture_as_pdf</mat-icon>
+        </button>
+      }
+      @if (schmal() || !istVorlage) {
         <button
           matIconButton
           [matMenuTriggerFor]="weitereAktionen"
@@ -247,16 +245,36 @@
           <mat-icon>more_vert</mat-icon>
         </button>
         <mat-menu #weitereAktionen="matMenu">
-          <button mat-menu-item (click)="alsVorlageSpeichern()">
-            <mat-icon>bookmark_add</mat-icon>
-            <span>Als Vorlage speichern</span>
-          </button>
+          @if (schmal()) {
+            <button mat-menu-item (click)="exportPdf('drucken')">
+              <mat-icon>print</mat-icon>
+              <span>Drucken</span>
+            </button>
+            <button mat-menu-item (click)="exportPdf('herunterladen')">
+              <mat-icon>picture_as_pdf</mat-icon>
+              <span>PDF herunterladen</span>
+            </button>
+            <button mat-menu-item (click)="save()">
+              <mat-icon>download</mat-icon>
+              <span>JSON herunterladen</span>
+            </button>
+            <button mat-menu-item (click)="importTemplate()">
+              <mat-icon>file_upload</mat-icon>
+              <span>Vorlage importieren</span>
+            </button>
+          }
+          @if (!istVorlage) {
+            <button mat-menu-item (click)="alsVorlageSpeichern()">
+              <mat-icon>bookmark_add</mat-icon>
+              <span>Als Vorlage speichern</span>
+            </button>
+          }
         </mat-menu>
       }
       <button
         matButton="filled"
         class="speichern-knopf"
-        [disabled]="speichert()"
+        [disabled]="!kannSpeichern()"
         [matTooltip]="
           hatUngesichertes()
             ? 'Änderungen in der Datenbank speichern'
@@ -315,7 +333,21 @@
     }
 
     <!-- Posten-Schiene, gewählter Posten, Helferpool -->
-    <div class="editor-body" cdkDropListGroup>
+    @if (schmal() && !istVorlage) {
+      <mat-button-toggle-group
+        class="bereich-wahl"
+        hideSingleSelectionIndicator
+        aria-label="Bereich der Planung"
+        [value]="bereich()"
+        (change)="bereich.set($event.value)"
+      >
+        <mat-button-toggle value="posten">Posten</mat-button-toggle>
+        <mat-button-toggle value="pool"
+          >Helferpool ({{ verfuegbar().length }} frei)</mat-button-toggle
+        >
+      </mat-button-toggle-group>
+    }
+    <div class="editor-body" [class.zeigt-pool]="bereich() === 'pool'" cdkDropListGroup>
       <aside class="pane pane-posten" aria-label="Posten">
         <app-posten-schiene
           [posten]="p.posten"
@@ -394,6 +426,7 @@
                 [besetzung]="assignedPerson(position)"
                 [gezogen]="draggingEinsatzkraft()"
                 [postenfuehrerSymbol]="postenfuehrerIconUrl"
+                [ziehbar]="!schmal()"
                 [vorschlaege]="vorschlaege().get(position.id) ?? []"
                 (kontextmenue)="onPositionContextMenu($event, posten.id, position.id)"
                 (postenfuehrerUmschalten)="
@@ -437,6 +470,7 @@
             [verfuegbar]="verfuegbar()"
             [eingeteilt]="eingeteilt()"
             [hinweise]="poolHinweise()"
+            [ziehbar]="!schmal()"
             [efsMoeglich]="efsMoeglich()"
             [efsLaedt]="efsLaedt()"
             [efsVergleich]="efsVergleich()"
@@ -469,8 +503,16 @@
       <span class="planung-name">Personaleinsatzplanung</span>
     </mat-toolbar>
     <div class="no-planung">
-      <p>Keine Planung geöffnet.</p>
-      <button matButton="filled" (click)="goBack()">Zur Übersicht</button>
+      @if (laedt()) {
+        <app-ladeanzeige text="PEP wird geladen …" />
+      } @else if (ladeFehler()) {
+        <app-meldung art="fehler">{{ ladeFehler() }}</app-meldung>
+        <app-ladefehler (erneut)="einsatzStarten()" />
+        <button matButton (click)="goBack()">Zur Übersicht</button>
+      } @else {
+        <p>Keine Planung geöffnet.</p>
+        <button matButton="filled" (click)="goBack()">Zur Übersicht</button>
+      }
     </div>
   </div>
 }
