@@ -8,6 +8,8 @@
 
   @if (store.laedt() && zeilen().length === 0) {
     <app-ladeanzeige text="Einsätze werden geladen …" />
+  } @else if (store.fehler() && zeilen().length === 0) {
+    <app-ladefehler kompakt (erneut)="store.laden()" />
   } @else if (zeilen().length === 0) {
     <app-leerzustand icon="event_busy" titel="Kein Einsatz ohne PEP" [kompakt]="true">
       Lege in der Einsatzübersicht einen Einsatz an. Jeder Einsatz hat höchstens eine PEP.

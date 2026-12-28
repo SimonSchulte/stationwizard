@@ -25,6 +25,8 @@
 
   @if (laedt()) {
     <app-ladeanzeige text="Meldungen werden geladen …" />
+  } @else if (leer() && ladeFehler()) {
+    <app-ladefehler (erneut)="laden()" />
   } @else if (leer()) {
     <app-leerzustand icon="task_alt" titel="Keine offenen Kilometermeldungen.">
       Hier erscheinen nur Fahrzeuge der Gruppen, für die du freigeben darfst.

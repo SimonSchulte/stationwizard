@@ -11,11 +11,14 @@ import { AblesungHinweis, pruefeAblesungPlausibilitaet } from '../../services/ab
 import { ApiFahrzeugStorage } from '../../storage/api-fahrzeug-storage';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
+import { leseGanzzahl } from '../../../kern/zahlfeld/zahl-lesen';
+import { Zahlfeld } from '../../../kern/zahlfeld/zahlfeld';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-km-erfassung',
   imports: [
+    Zahlfeld,
     Meldung,
     Ladeanzeige,
     Seitenkopf,
@@ -46,10 +49,7 @@ export class KmErfassung {
   readonly bemerkung = signal('');
   readonly erfolgreichErfasst = signal(false);
 
-  readonly standZahl = computed<number | null>(() => {
-    const wert = Number(this.stand());
-    return this.stand().trim() !== '' && Number.isFinite(wert) && wert >= 0 ? wert : null;
-  });
+  readonly standZahl = computed(() => leseGanzzahl(this.stand()));
 
   readonly hinweis = computed<AblesungHinweis>(() => {
     const wert = this.standZahl();

@@ -41,6 +41,8 @@ describe('MeldungSeite', () => {
     expect(komponente.standFehler()).toContain('zwischen 0 und');
     komponente.standRoh.set('99999999');
     expect(komponente.standFehler()).toContain('zwischen 0 und');
+    komponente.standRoh.set('45.678');
+    expect(komponente.stand()).toBe(45678);
     komponente.standRoh.set('45678');
     expect(komponente.standFehler()).toBe('');
     komponente.standRoh.set('');

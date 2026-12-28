@@ -18,7 +18,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
-import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 
 const HINWEIS_TEXT: Readonly<Record<'rueckschritt' | 'unplausibler-sprung', string>> = {
   rueckschritt:
@@ -41,6 +41,7 @@ const HINWEIS_TEXT: Readonly<Record<'rueckschritt' | 'unplausibler-sprung', stri
 @Component({
   selector: 'app-ablesung-freigabe',
   imports: [
+    Ladefehler,
     DatePipe,
     DecimalPipe,
     Ladeanzeige,

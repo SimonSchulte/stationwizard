@@ -8,6 +8,8 @@
 
   @if (store.laedt() && zeilen().length === 0) {
     <app-ladeanzeige text="Vorlagen werden geladen …" />
+  } @else if (store.fehler() && zeilen().length === 0) {
+    <app-ladefehler kompakt (erneut)="store.laden()" />
   } @else if (zeilen().length === 0) {
     <app-leerzustand icon="content_copy" titel="Noch keine Vorlagen" [kompakt]="true">
       Lege zuerst in der Verwaltung unter „Einsatz-Vorlagen“ eine Vorlage an oder beginne leer.

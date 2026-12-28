@@ -20,7 +20,7 @@ describe('formatStunden', () => {
 
 describe('centZuEuroEingabe', () => {
   it('liefert zwei Nachkommastellen ohne Währungszeichen', () => {
-    expect(centZuEuroEingabe(1200)).toBe('12.00');
+    expect(centZuEuroEingabe(1200)).toBe('12,00');
   });
 });
 
@@ -31,6 +31,11 @@ describe('euroEingabeZuCent', () => {
 
   it('akzeptiert ein Komma als Dezimaltrenner', () => {
     expect(euroEingabeZuCent('12,50')).toBe(1250);
+  });
+
+  it('versteht Tausenderpunkte', () => {
+    expect(euroEingabeZuCent('1.250')).toBe(125000);
+    expect(euroEingabeZuCent('1.250,50')).toBe(125050);
   });
 
   it('lehnt eine negative Eingabe ab', () => {

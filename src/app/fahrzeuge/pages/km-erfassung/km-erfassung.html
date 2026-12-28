@@ -47,9 +47,7 @@
         <mat-label>Kilometerstand</mat-label>
         <input
           matInput
-          type="number"
-          inputmode="numeric"
-          min="0"
+          appZahlfeld
           [value]="stand()"
           (input)="stand.set($any($event.target).value)"
           autofocus

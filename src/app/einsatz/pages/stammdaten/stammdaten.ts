@@ -11,7 +11,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { DialogDienst } from '../../../kern/dialog/dialog-dienst';
 import { MeldungsDienst } from '../../../kern/zustand/meldungs-dienst';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
-import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { ArtikelTabelle } from '../../components/artikel-tabelle/artikel-tabelle';
 import { LagerListe } from '../../components/lager-liste/lager-liste';
 import { KisteEditor, KisteAenderung } from '../../components/kiste-editor/kiste-editor';
@@ -28,6 +28,7 @@ import { StammdatenStoreService } from '../../services/stammdaten-store.service'
 @Component({
   selector: 'app-stammdaten',
   imports: [
+    Ladefehler,
     ArtikelTabelle,
     KisteEditor,
     KisteListe,
@@ -54,6 +55,15 @@ export class Stammdaten implements OnInit {
   protected readonly kisteUngespeichert = signal(false);
   protected readonly gewaehlteKiste = computed(
     () => this.store.kisten().find((k) => k.id === this.gewaehlteKisteId()) ?? null,
+  );
+
+  /** Ohne Bestand keine leeren Listen zeigen, in die jemand Vorhandenes noch einmal einträgt. */
+  readonly ladenGescheitert = computed(
+    () =>
+      this.store.ladeFehler() !== '' &&
+      this.store.lager().length === 0 &&
+      this.store.artikel().length === 0 &&
+      this.store.kisten().length === 0,
   );
 
   ngOnInit(): void {

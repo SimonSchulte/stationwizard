@@ -3942,3 +3942,23 @@ Ausgenommen: die öffentlichen Erfassungsseiten (`oeffentlich/`) behalten die Sy
 vorgegeben ist; die älteren PDFs (Aufbau, Fahrzeugbogen) nutzen weiter die pdfmake-Standardschrift; die Unterschriftsschriften bleiben.
 Geprüft: Build, Specs, Chromium (Schrift geladen, Kalender-Jahresraster auf Desktop und Mobil). **Nicht geprüft:** alle übrigen Seiten einzeln
 auf Umbrüche (Maven Pro ist etwas breiter als Roboto).
+
+### Erkenntnisse aus Coffeediary: Zahlenfelder, Ladefehler, doppeltes Speichern
+
+Das Frontend-Review der Schwester-App Coffeediary wurde gegen Stationwizard geprüft. Übernommen ist, was hier ebenfalls zutraf:
+
+- **Dezimalkomma:** In `type="number"` verschluckt Chromium das Komma (nachgemessen: „12,50“ → 1250, „7,5“ → 75), „84.500“ las die App als
+  84,5. Preise, Pauschalen, Stunden und Anzahl im Angebotswesen, Mengen in Kisten und alle Kilometerstände (auch die öffentliche Meldeseite)
+  nutzen jetzt Textfelder mit deutscher Schreibweise (`kern/zahlfeld/`). Unverändert `type="number"`: Jahreszahlen, Vorlauf in Tagen,
+  Ampelmonate, Stückzahlen in Prüfvorlagen und Checks.
+- **Ladefehler:** Freigaben (Kilometer, Checks), offene Aufgaben, Angebote, Preiskatalog, Ehrungen, Lager und Artikel, PEP-Vorlagen, zwei
+  Auswahldialoge sowie Ablesungen und Verlauf am Fahrzeug zeigten nach einem Fehler „Keine …“. Jetzt `app-ladefehler` mit „Erneut versuchen“.
+- **Doppelte Ablesungen:** Nachtrag und Korrektur am Fahrzeug ließen sich während des Speicherns erneut auslösen; ein leerer Nachtrag wurde als
+  0 km gespeichert. Beides ist gesperrt.
+- **Bildschirmtastatur:** `interactive-widget=resizes-content`, damit Aktionsleisten unter Android über der Tastatur bleiben.
+
+Bestehende Daten sind nicht geprüft oder korrigiert: Preise und Stände, die um den Faktor 10, 100 oder 1000 abweichen, können vorhanden sein.
+
+Geprüft: Angular-, Worker- und öffentliche Tests, beide Builds, Prettier; in Headless-Chromium (375 px, gestubbte API) Preiseingabe sowie der
+Ladefehler in Preiskatalog, Angeboten, Aufgaben und Ehrungen. **Nicht geprüft:** echte Geräte und Bildschirmtastatur, Safari, die übrigen
+umgestellten Seiten im Browser.

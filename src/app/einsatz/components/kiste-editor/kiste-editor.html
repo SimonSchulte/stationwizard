@@ -78,11 +78,9 @@
               <mat-form-field appearance="outline" subscriptSizing="dynamic" class="menge">
                 <input
                   matInput
-                  type="number"
-                  min="0.001"
-                  step="any"
+                  appZahlfeld="dezimal"
                   aria-label="Menge"
-                  [value]="eintrag.zeile.menge ?? ''"
+                  [value]="zahlAlsEingabe(eintrag.zeile.menge)"
                   [disabled]="beschaeftigt()"
                   (input)="mengeGeaendert(eintrag.zeile, $event)"
                 />

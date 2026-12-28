@@ -50,7 +50,7 @@ import {
   type OvSchluessel,
 } from '../../services/ehrungen.service';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
-import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 
 type Bearbeitung = 'alle' | 'offen' | 'abgestimmt' | 'beantragt';
 
@@ -92,6 +92,7 @@ function dateinamenTeil(text: string): string {
 @Component({
   selector: 'app-offene-ehrungen',
   imports: [
+    Ladefehler,
     Leerzustand,
     Meldung,
     Ladeanzeige,
@@ -135,6 +136,8 @@ export class OffeneEhrungen implements OnInit {
   readonly laedt = signal(false);
   readonly arbeitet = signal(false);
   readonly fehler = signal('');
+  /** Nur der Ladevorgang selbst; `fehler` trägt auch die Fehler anderer Aktionen. */
+  readonly ladenGescheitert = signal(false);
   readonly rueckmeldung = signal('');
   readonly bearbeitung = signal<Bearbeitung>('alle');
   /** Begründungen, die gerade bearbeitet und noch nicht gespeichert sind, je Zeilen-Id. */
@@ -225,10 +228,12 @@ export class OffeneEhrungen implements OnInit {
     if (this.laedt()) return;
     this.laedt.set(true);
     this.fehler.set('');
+    this.ladenGescheitert.set(false);
     this.vorgaengeVerfuegbar.set(true);
     try {
       await this.dienst.laden();
     } catch (fehler) {
+      this.ladenGescheitert.set(true);
       this.fehler.set(
         fehler instanceof Error ? fehler.message : 'Die Ehrungen konnten nicht geladen werden.',
       );

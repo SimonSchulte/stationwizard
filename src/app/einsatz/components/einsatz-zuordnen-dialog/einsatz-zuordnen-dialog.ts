@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatRadioModule } from '@angular/material/radio';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
-import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { EinsatzStoreService } from '../../services/einsatz-store.service';
 import { EinsatzListenEintrag } from '../../models/einsatz.model';
 import { datumsblock } from '../../services/einsatz-anzeige';
@@ -15,6 +15,7 @@ import { datumsblock } from '../../services/einsatz-anzeige';
 @Component({
   selector: 'app-einsatz-zuordnen-dialog',
   imports: [
+    Ladefehler,
     Ladeanzeige,
     Leerzustand,
     Meldung,

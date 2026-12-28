@@ -22,7 +22,9 @@
     <app-meldung art="info">{{ meldung() }}</app-meldung>
   }
 
-  @if (!laedt() && offene().length === 0) {
+  @if (!laedt() && fehler() && offene().length === 0) {
+    <app-ladefehler (erneut)="store.laden()" />
+  } @else if (!laedt() && offene().length === 0) {
     <app-leerzustand icon="inbox" titel="Keine offenen Meldungen." />
   } @else {
     <div class="werkzeuge">

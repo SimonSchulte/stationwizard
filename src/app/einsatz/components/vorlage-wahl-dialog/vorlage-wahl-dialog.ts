@@ -16,7 +16,7 @@ import {
 import { MatRadioModule } from '@angular/material/radio';
 import { firstValueFrom } from 'rxjs';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
-import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { PepVorlagenStoreService } from '../../services/pep-vorlagen-store.service';
 
 /** Ergebnis des Dialogs: eine Vorlage kopieren oder leer beginnen; Abbrechen schließt ohne Wert. */
@@ -63,6 +63,7 @@ export async function vorlageWaehlen(
 @Component({
   selector: 'app-vorlage-wahl-dialog',
   imports: [
+    Ladefehler,
     Ladeanzeige,
     Leerzustand,
     Meldung,

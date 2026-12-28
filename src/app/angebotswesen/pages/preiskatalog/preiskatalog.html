@@ -30,7 +30,9 @@
     </app-meldung>
   }
 
-  @if (!store.listeLaedt() && store.eintraege().length === 0) {
+  @if (!store.listeLaedt() && store.listeFehler() && store.eintraege().length === 0) {
+    <app-ladefehler (erneut)="store.laden()" />
+  } @else if (!store.listeLaedt() && store.eintraege().length === 0) {
     <app-leerzustand titel="Noch keine Einträge im Preiskatalog." />
   } @else {
     <div class="tabelle-rahmen">
@@ -75,10 +77,8 @@
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="preis-feld">
                   <input
                     matInput
-                    type="number"
+                    appZahlfeld="betrag"
                     [attr.aria-label]="'Einzelpreis in Euro: ' + eintrag.bezeichnung"
-                    min="0"
-                    step="0.01"
                     [value]="centZuEuroEingabe(eintrag.einzelpreisCent)"
                     [disabled]="store.speichertId() === eintrag.id"
                     (change)="preisAktualisieren(eintrag, $any($event.target).value)"
