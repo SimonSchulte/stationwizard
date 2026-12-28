@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { DialogDienst } from '../../../kern/dialog/dialog-dienst';
 import { AngebotListe } from './angebot-liste';
@@ -40,6 +40,31 @@ describe('AngebotListe', () => {
     const liste = erzeuge(store);
     liste.ngOnInit();
     expect(store.listeLaden).toHaveBeenCalledOnce();
+  });
+
+  it('zeigt nach einem Ladefehler nicht „Noch keine Angebote“, sondern einen neuen Versuch', () => {
+    const listeLaden = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: AngebotStoreService,
+          useValue: {
+            listeLaden,
+            angebote: () => [],
+            listeLaedt: () => false,
+            listeFehler: () => 'Server nicht erreichbar',
+            loeschtId: () => null,
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(AngebotListe);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).not.toContain('Noch keine Angebote');
+    element.querySelector<HTMLButtonElement>('app-ladefehler button')!.click();
+    expect(listeLaden).toHaveBeenCalledTimes(2);
   });
 
   it('berechnet die Gesamtsumme je Angebot und sortiert alphabetisch', () => {

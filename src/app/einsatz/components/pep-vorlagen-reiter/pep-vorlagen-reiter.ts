@@ -16,7 +16,12 @@ import { MatMenuModule } from '@angular/material/menu';
 import { firstValueFrom } from 'rxjs';
 import { DateiQuelle } from '../../../kern/dateien/datei-quelle';
 import { DialogDienst } from '../../../kern/dialog/dialog-dienst';
-import { Ladeanzeige, Leerzustand, MeldungsDienst } from '../../../kern/zustand/zustand';
+import {
+  Ladeanzeige,
+  Ladefehler,
+  Leerzustand,
+  MeldungsDienst,
+} from '../../../kern/zustand/zustand';
 import { PEP_GRENZEN, PepVorlage } from '../../models/pep.model';
 import { planungZuPepVorlageInhalt } from '../../services/pep-abbildung';
 import { lesePepDatei } from '../../services/pep-datei';
@@ -36,6 +41,7 @@ import {
 @Component({
   selector: 'app-pep-vorlagen-reiter',
   imports: [
+    Ladefehler,
     RouterLink,
     MatButtonModule,
     MatIconModule,
@@ -58,6 +64,7 @@ export class PepVorlagenReiter implements OnInit {
 
   readonly vorlagen = this.store.vorlagen;
   readonly listeLaedt = this.store.laedt;
+  readonly listeFehler = this.store.fehler;
 
   readonly gewaehlteId = signal<string | null>(null);
   readonly stand = signal<MitVersion<PepVorlage> | null>(null);
@@ -65,6 +72,10 @@ export class PepVorlagenReiter implements OnInit {
   readonly arbeitet = signal(false);
 
   ngOnInit(): void {
+    this.laden();
+  }
+
+  laden(): void {
     void this.store.laden();
   }
 

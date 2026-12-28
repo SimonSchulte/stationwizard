@@ -70,7 +70,7 @@ import {
 import { AuszeichnungsGruppe } from '../../components/auszeichnungs-gruppe/auszeichnungs-gruppe';
 import { EhrungenVerlauf, type VerlaufDaten } from './ehrungen-verlauf/ehrungen-verlauf';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
-import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
 
 /**
@@ -85,6 +85,7 @@ import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-ehrungen',
   imports: [
+    Ladefehler,
     Suchfeld,
     Leerzustand,
     Meldung,
@@ -155,6 +156,8 @@ export class Ehrungen implements OnInit {
   readonly laedt = signal(false);
   readonly arbeitet = signal(false);
   readonly fehler = signal('');
+  /** Nur der Ladevorgang selbst; `fehler` trägt auch die Fehler anderer Aktionen. */
+  readonly ladenGescheitert = signal(false);
   readonly rueckmeldung = signal('');
   readonly suche = signal('');
   /** Gewählte Auszeichnungen; leer heißt alle. */
@@ -343,9 +346,11 @@ export class Ehrungen implements OnInit {
     if (this.laedt()) return;
     this.laedt.set(true);
     this.fehler.set('');
+    this.ladenGescheitert.set(false);
     try {
       await this.dienst.laden();
     } catch (fehler) {
+      this.ladenGescheitert.set(true);
       this.fehler.set(
         fehler instanceof Error ? fehler.message : 'Die Ehrungen konnten nicht geladen werden.',
       );

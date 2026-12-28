@@ -19,6 +19,8 @@
   <section class="liste" aria-label="PEP-Vorlagen">
     @if (listeLaedt() && vorlagen().length === 0) {
       <app-ladeanzeige text="Vorlagen werden geladen …" />
+    } @else if (listeFehler() && vorlagen().length === 0) {
+      <app-ladefehler kompakt (erneut)="laden()" />
     } @else if (vorlagen().length === 0) {
       <app-leerzustand icon="groups" titel="Noch keine PEP-Vorlage" kompakt />
     } @else {

@@ -279,8 +279,7 @@
                     <mat-label>Stand (km)</mat-label>
                     <input
                       matInput
-                      type="number"
-                      min="0"
+                      appZahlfeld
                       [value]="nachtragStand()"
                       (input)="nachtragStand.set($any($event.target).value)"
                     />
@@ -294,7 +293,13 @@
                     />
                   </mat-form-field>
                   <div class="nachtrag-aktionen">
-                    <button matButton="filled" (click)="nachtragSpeichern()">Speichern</button>
+                    <button
+                      matButton="filled"
+                      [disabled]="nachtragStandZahl() === null || ablesungStore.erfasstGerade()"
+                      (click)="nachtragSpeichern()"
+                    >
+                      Speichern
+                    </button>
                     <button matButton (click)="nachtragAbbrechen()">Abbrechen</button>
                   </div>
                 </div>
@@ -315,7 +320,13 @@
               @if (ablesungStore.loeschFehler()) {
                 <app-meldung art="fehler">{{ ablesungStore.loeschFehler() }}</app-meldung>
               }
-              @if (!ablesungStore.laedt() && ablesungenAbsteigend().length === 0) {
+              @if (
+                !ablesungStore.laedt() &&
+                ablesungStore.fehler() &&
+                ablesungenAbsteigend().length === 0
+              ) {
+                <app-ladefehler kompakt (erneut)="ablesungStore.laden(entwurf.id)" />
+              } @else if (!ablesungStore.laedt() && ablesungenAbsteigend().length === 0) {
                 <app-leerzustand kompakt titel="Noch keine Kilometerablesung erfasst." />
               }
 
@@ -369,8 +380,7 @@
                         <mat-label>Korrigierter Stand (km)</mat-label>
                         <input
                           matInput
-                          type="number"
-                          min="0"
+                          appZahlfeld
                           [value]="korrekturStand()"
                           (input)="korrekturStand.set($any($event.target).value)"
                         />
@@ -384,7 +394,13 @@
                         />
                       </mat-form-field>
                       <div class="korrektur-aktionen">
-                        <button matButton="filled" (click)="korrekturSpeichern()">
+                        <button
+                          matButton="filled"
+                          [disabled]="
+                            korrekturStandZahl() === null || ablesungStore.erfasstGerade()
+                          "
+                          (click)="korrekturSpeichern()"
+                        >
                           Korrektur speichern
                         </button>
                         <button matButton (click)="korrekturAbbrechen()">Abbrechen</button>
@@ -506,6 +522,12 @@
                 <app-meldung art="fehler">{{ aenderungsprotokollStore.fehler() }}</app-meldung>
               }
               @if (
+                !aenderungsprotokollStore.laedt() &&
+                aenderungsprotokollStore.fehler() &&
+                aenderungsprotokollStore.eintraege().length === 0
+              ) {
+                <app-ladefehler kompakt (erneut)="protokollOeffnen()" />
+              } @else if (
                 !aenderungsprotokollStore.laedt() &&
                 aenderungsprotokollStore.eintraege().length === 0
               ) {

@@ -9,7 +9,7 @@ import { angebotGesamtCent } from '../../services/angebot-kalkulation';
 import { AngebotStoreService } from '../../services/angebot-store.service';
 import { formatEuro } from '../../services/waehrung';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
-import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Meldung } from '../../../kern/zustand/zustand';
 import { Leerzustand } from '../../../kern/zustand/leerzustand';
 
 interface AngebotZeile {
@@ -21,6 +21,7 @@ interface AngebotZeile {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-angebot-liste',
   imports: [
+    Ladefehler,
     Leerzustand,
     Meldung,
     Ladeanzeige,
@@ -51,6 +52,10 @@ export class AngebotListe implements OnInit {
   );
 
   ngOnInit(): void {
+    this.laden();
+  }
+
+  laden(): void {
     void this.store.listeLaden();
   }
 

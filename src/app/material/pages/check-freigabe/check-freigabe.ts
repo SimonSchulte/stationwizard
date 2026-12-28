@@ -18,7 +18,7 @@ import { HERKUNFT_LABEL } from '../../models/pruefvorlage.model';
 import { artikelVerfallsstatus, heuteBerlin } from '../../services/check-status';
 import { EinreichungStoreService } from '../../services/einreichung-store.service';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
-import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
@@ -36,6 +36,7 @@ import { MatInputModule } from '@angular/material/input';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-check-freigabe',
   imports: [
+    Ladefehler,
     MatInputModule,
     MatFormFieldModule,
     Leerzustand,

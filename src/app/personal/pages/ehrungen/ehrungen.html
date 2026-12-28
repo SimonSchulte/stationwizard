@@ -126,6 +126,8 @@
 
   @if (laedt()) {
     <app-ladeanzeige text="Ehrungen werden geladen…" />
+  } @else if (ladenGescheitert() && zeilen().length === 0) {
+    <app-ladefehler kompakt (erneut)="laden()" />
   } @else if (zeilen().length === 0) {
     <app-leerzustand
       kompakt

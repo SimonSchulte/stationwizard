@@ -19,6 +19,8 @@ import { PreiskatalogEintrag } from '../../models/preiskatalog.model';
 import { istGueltigeSchichtzeit } from '../../services/schicht-validierung';
 import { centZuEuroEingabe, euroEingabeZuCent } from '../../services/waehrung';
 import { Leerzustand } from '../../../kern/zustand/leerzustand';
+import { leseDezimalzahl, leseGanzzahl, zahlAlsEingabe } from '../../../kern/zahlfeld/zahl-lesen';
+import { Zahlfeld } from '../../../kern/zahlfeld/zahlfeld';
 
 function positionAusKatalog(eintrag: PreiskatalogEintrag, schicht: Schicht): Position {
   return {
@@ -53,6 +55,7 @@ function positionManuell(schicht: Schicht): Position {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-schicht-editor',
   imports: [
+    Zahlfeld,
     Leerzustand,
     MatButtonModule,
     MatDatepickerModule,
@@ -75,6 +78,7 @@ export class SchichtEditor {
   readonly schichtDupliziert = output<void>();
 
   readonly centZuEuroEingabe = centZuEuroEingabe;
+  readonly zahlAlsEingabe = zahlAlsEingabe;
 
   /**
    * `mat-timepicker`/`mat-datepicker` binden `value` als Modellsignal und
@@ -165,14 +169,14 @@ export class SchichtEditor {
   }
 
   positionAnzahlAktualisieren(position: Position, wert: string): void {
-    const anzahl = Number(wert);
-    if (!Number.isInteger(anzahl) || anzahl < 1) return;
+    const anzahl = leseGanzzahl(wert);
+    if (anzahl === null || anzahl < 1) return;
     this.positionAktualisieren(position.id, { anzahl });
   }
 
   positionStundenAktualisieren(position: Position, wert: string): void {
-    const stunden = Number(wert.replace(',', '.'));
-    if (!Number.isFinite(stunden) || stunden <= 0) return;
+    const stunden = leseDezimalzahl(wert);
+    if (stunden === null || stunden <= 0) return;
     this.positionAktualisieren(position.id, { stunden });
   }
 

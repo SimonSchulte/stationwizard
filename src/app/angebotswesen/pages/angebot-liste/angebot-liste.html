@@ -12,7 +12,9 @@
     <app-meldung art="fehler">{{ fehler() }}</app-meldung>
   }
 
-  @if (!laedt() && zeilen().length === 0) {
+  @if (!laedt() && fehler() && zeilen().length === 0) {
+    <app-ladefehler (erneut)="laden()" />
+  } @else if (!laedt() && zeilen().length === 0) {
     <app-leerzustand titel="Noch keine Angebote angelegt." />
   } @else {
     <ul class="angebot-liste">

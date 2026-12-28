@@ -21,6 +21,8 @@ import {
   STAMMDATEN_GRENZEN,
 } from '../../models/stammdaten.model';
 import { istGueltigeMenge } from '../../services/stammdaten-pruefung';
+import { leseDezimalzahl, zahlAlsEingabe } from '../../../kern/zahlfeld/zahl-lesen';
+import { Zahlfeld } from '../../../kern/zahlfeld/zahlfeld';
 
 /** Eine Zeile im Entwurf: `artikelId` und `menge` können noch fehlen. */
 interface Zeile {
@@ -51,6 +53,7 @@ function zuZeilen(kiste: Kiste): Zeile[] {
 @Component({
   selector: 'app-kiste-editor',
   imports: [
+    Zahlfeld,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -164,9 +167,11 @@ export class KisteEditor {
     );
   }
 
+  protected readonly zahlAlsEingabe = zahlAlsEingabe;
+
   protected mengeGeaendert(zeile: Zeile, ereignis: Event): void {
-    const wert = (ereignis.target as HTMLInputElement).valueAsNumber;
-    this.zeileAendern(zeile, { menge: Number.isNaN(wert) ? null : wert });
+    const text = (ereignis.target as HTMLInputElement).value;
+    this.zeileAendern(zeile, { menge: leseDezimalzahl(text) });
   }
 
   protected bemerkungGeaendert(zeile: Zeile, ereignis: Event): void {

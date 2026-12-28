@@ -13,8 +13,9 @@ import {
 import { PreiskatalogStoreService } from '../../services/preiskatalog-store.service';
 import { centZuEuroEingabe, euroEingabeZuCent } from '../../services/waehrung';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
-import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Meldung } from '../../../kern/zustand/zustand';
 import { Leerzustand } from '../../../kern/zustand/leerzustand';
+import { Zahlfeld } from '../../../kern/zahlfeld/zahlfeld';
 
 const PREISKATALOG_ART_LABEL: Readonly<Record<PreiskatalogArt, string>> = {
   einsatzkraft: 'Einsatzkraft (je Stunde)',
@@ -39,6 +40,8 @@ function neuerEintragEingabe(): {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-preiskatalog',
   imports: [
+    Ladefehler,
+    Zahlfeld,
     Leerzustand,
     Meldung,
     Ladeanzeige,

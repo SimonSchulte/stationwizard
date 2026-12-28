@@ -58,9 +58,9 @@ describe('KisteEditor', () => {
     expect(element.textContent).toContain('Inhalt (2)');
     const [erste, zweite] = zeilen(element);
     expect(erste.querySelector('.einheit')?.textContent?.trim()).toBe('Liter');
-    expect(erste.querySelector<HTMLInputElement>('td input[type="number"]')?.value).toBe('1');
+    expect(erste.querySelector<HTMLInputElement>('td input[appZahlfeld]')?.value).toBe('1');
     expect(erste.querySelectorAll<HTMLInputElement>('td input')[1].value).toBe('voll');
-    expect(zweite.querySelector<HTMLInputElement>('input[type="number"]')?.value).toBe('2.5');
+    expect(zweite.querySelector<HTMLInputElement>('input[appZahlfeld]')?.value).toBe('2,5');
     expect(zweite.querySelector('.einheit')?.textContent?.trim()).toBe('Packung');
   });
 
@@ -118,8 +118,8 @@ describe('KisteEditor', () => {
     ['Menge mit vier Nachkommastellen', 1.2345, 'Die Menge muss größer 0 sein'],
   ])('sperrt das Speichern bei %s', (_titel, menge, hinweis) => {
     const { fixture, element } = erzeuge(kiste);
-    const feld = element.querySelector<HTMLInputElement>('input[type="number"]')!;
-    feld.value = String(menge);
+    const feld = element.querySelector<HTMLInputElement>('input[appZahlfeld]')!;
+    feld.value = String(menge).replace('.', ',');
     feld.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(knopf(element, 'Speichern').disabled).toBe(true);
@@ -128,7 +128,7 @@ describe('KisteEditor', () => {
 
   it('sperrt das Speichern bei leerer Menge und bei leerem Namen', () => {
     const { fixture, element } = erzeuge(kiste);
-    const menge = element.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const menge = element.querySelector<HTMLInputElement>('input[appZahlfeld]')!;
     menge.value = '';
     menge.dispatchEvent(new Event('input'));
     fixture.detectChanges();

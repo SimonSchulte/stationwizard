@@ -55,8 +55,10 @@ import { erzeugeQrDataUrl, erzeugeQrSvg, fahrzeugQrZiele } from '../../services/
 import { ermittleWartungsstatus, WartungsAmpel } from '../../services/wartungsstatus';
 import { FahrzeugStoreService } from '../../services/fahrzeug-store.service';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
-import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Meldung } from '../../../kern/zustand/zustand';
 import { Leerzustand } from '../../../kern/zustand/leerzustand';
+import { leseGanzzahl, zahlAlsEingabe } from '../../../kern/zahlfeld/zahl-lesen';
+import { Zahlfeld } from '../../../kern/zahlfeld/zahlfeld';
 
 /** Die Reiter der Fahrzeugakte; der Name steht im Adressparameter `reiter`. */
 export type Reiter =
@@ -88,6 +90,8 @@ function neuerWartungstermin(art: 'hu' | 'frei'): Wartungstermin {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-fahrzeug-detail',
   imports: [
+    Ladefehler,
+    Zahlfeld,
     AnzeigenamePipe,
     Leerzustand,
     Meldung,
@@ -362,9 +366,12 @@ export class FahrzeugDetail {
     await this.store.neuLadenNachKonflikt(id);
   }
 
+  readonly korrekturStandZahl = computed(() => leseGanzzahl(this.korrekturStand()));
+  readonly nachtragStandZahl = computed(() => leseGanzzahl(this.nachtragStand()));
+
   korrekturBeginnen(ablesung: Kilometerstand): void {
     this.korrigiertId.set(ablesung.id);
-    this.korrekturStand.set(String(ablesung.stand));
+    this.korrekturStand.set(zahlAlsEingabe(ablesung.stand));
     this.korrekturDatum.set(ablesung.abgelesenAm);
     this.korrekturBemerkung.set('');
   }
@@ -380,8 +387,8 @@ export class FahrzeugDetail {
   async korrekturSpeichern(): Promise<void> {
     const fahrzeugId = this.store.entwurf()?.id;
     const korrigiert = this.korrigiertId();
-    const stand = Number(this.korrekturStand());
-    if (!fahrzeugId || !korrigiert || !Number.isFinite(stand) || stand < 0) return;
+    const stand = this.korrekturStandZahl();
+    if (!fahrzeugId || !korrigiert || stand === null) return;
     const erfolg = await this.ablesungStore.erfassen({
       fahrzeugId,
       abgelesenAm: this.korrekturDatum(),
@@ -430,8 +437,8 @@ export class FahrzeugDetail {
 
   async nachtragSpeichern(): Promise<void> {
     const fahrzeugId = this.store.entwurf()?.id;
-    const stand = Number(this.nachtragStand());
-    if (!fahrzeugId || !Number.isFinite(stand) || stand < 0) return;
+    const stand = this.nachtragStandZahl();
+    if (!fahrzeugId || stand === null) return;
     const erfolg = await this.ablesungStore.erfassen({
       fahrzeugId,
       abgelesenAm: this.nachtragDatum(),

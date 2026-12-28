@@ -29,6 +29,8 @@
 
   @if (laedt()) {
     <app-ladeanzeige text="Offene Ehrungen werden geladen…" />
+  } @else if (ladenGescheitert() && anzahlGesamt() === 0) {
+    <app-ladefehler kompakt (erneut)="laden()" />
   } @else if (anzahlGesamt() === 0) {
     <app-leerzustand
       kompakt

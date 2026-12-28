@@ -25,7 +25,12 @@ export class AblesungStoreService {
     return liste.length > 0 ? liste[liste.length - 1] : null;
   });
 
+  private fahrzeugId: string | null = null;
+
   async laden(fahrzeugId: string): Promise<void> {
+    // Scheitert der Abruf, dürfen nicht die Ablesungen des vorigen Fahrzeugs stehen bleiben.
+    if (this.fahrzeugId !== fahrzeugId) this.ablesungen.set([]);
+    this.fahrzeugId = fahrzeugId;
     this.laedt.set(true);
     this.fehler.set('');
     try {
@@ -40,8 +45,13 @@ export class AblesungStoreService {
     }
   }
 
-  /** `true` bei Erfolg. Blockiert nicht bei unplausiblen Werten – das ist Sache des Aufrufers. */
+  /**
+   * `true` bei Erfolg. Während eine Ablesung gespeichert wird, bleibt jede weitere unbeachtet: ein
+   * zweiter Tipp bei langsamem Netz legte sie sonst doppelt an. Blockiert nicht bei unplausiblen Werten – das
+   * ist Sache des Aufrufers.
+   */
   async erfassen(eingabe: AblesungEingabe): Promise<boolean> {
+    if (this.erfasstGerade()) return false;
     this.erfasstGerade.set(true);
     this.erfassungsFehler.set('');
     try {

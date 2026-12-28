@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { ERFASSUNG_TOKEN_MUSTER, tokenAusPfad } from './token-aus-pfad';
 import { leseGemerktenNamen, merkeNamen, vergissNamen } from './gemerkter-name';
 import { ladeFahrzeug, sendeMeldung, type OeffentlichesFahrzeug } from './oeffentlich-api';
+import { leseGanzzahl } from '../../../src/app/kern/zahlfeld/zahl-lesen';
 
 type Zustand = 'laedt' | 'formular' | 'sendet' | 'gesendet' | 'unbekannt';
 
@@ -49,17 +50,15 @@ export class MeldungSeite {
   readonly stand = computed<number | null>(() => {
     const roh = this.standRoh().trim();
     if (roh === '') return null;
-    const wert = Number(roh);
-    if (!Number.isInteger(wert) || wert < 0 || wert > STAND_MAX) return null;
-    return wert;
+    const wert = leseGanzzahl(roh);
+    return wert !== null && wert <= STAND_MAX ? wert : null;
   });
 
   /** Warum der Stand nicht gilt – „keine ganze Zahl“ und „außerhalb des Bereichs“ sind verschiedene Fehler. */
   readonly standFehler = computed<string>(() => {
     const roh = this.standRoh().trim();
     if (roh === '' || this.stand() !== null) return '';
-    const wert = Number(roh);
-    return Number.isInteger(wert)
+    return leseGanzzahl(roh.replace(/^-/, '')) !== null
       ? `Bitte einen Stand zwischen 0 und ${STAND_MAX.toLocaleString('de-DE')} km angeben.`
       : 'Bitte eine ganze Zahl ohne Nachkommastellen angeben.';
   });

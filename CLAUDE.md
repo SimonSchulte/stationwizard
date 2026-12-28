@@ -87,8 +87,17 @@ Prüfungen und offene Abnahmegrenzen.
     `meldungen.fehler(…)` usw. Kein `MatSnackBar.open()` direkt, keine Inline-Hinweiskästen.
     Ausgenommen sind Fehler eines Formularfelds (`mat-error`) und Hinweise an einer
     Tabellenzeile oder Karte (etwa Staffelhinweise, „Name weicht ab“, Importvorschau).
-  - **Zustände** `kern/zustand/`: `app-leerzustand`, `app-ladeanzeige` – keine eigenen
-    `.empty-state` oder Spinner-Blöcke.
+  - **Zustände** `kern/zustand/`: `app-leerzustand`, `app-ladeanzeige`, `app-ladefehler` – keine
+    eigenen `.empty-state` oder Spinner-Blöcke. Eine Liste, die nicht geladen werden konnte, zeigt
+    `<app-ladefehler (erneut)="…">` und nie den Leerzustand: „Keine Einträge“ nach einem Fehler
+    führt zu doppelt angelegten Daten und übersehenen Aufgaben.
+  - **Zahlenfelder**: `<input matInput appZahlfeld>` (`kern/zahlfeld/`; `"dezimal"` für
+    Nachkommastellen, `"betrag"` für Geld), gelesen mit `leseGanzzahl()`, `leseDezimalzahl()` oder
+    `euroEingabeZuCent()`, angezeigt mit `zahlAlsEingabe()`. Kein `type="number"` für Werte mit
+    Nachkommastellen oder Tausenderpunkten: Chromium macht dort aus „12,50“ ohne Meldung 1250.
+  - **Speichern**: Jeder Speichervorgang sperrt sich selbst, bis die Antwort da ist (Prüfung im
+    Store, zusätzlich `[disabled]` am Knopf). Ein zweiter Tipp bei langsamem Netz legt sonst
+    doppelt an.
   - **Suche** `kern/suchfeld/` (`[(wert)]` an ein Signal); **Filter** als
     `mat-button-toggle-group` (eine Auswahl aus wenigen Werten) oder `mat-chip-listbox`
     (Mehrfachauswahl, Kategorien); Eingaben immer in `mat-form-field` mit `appearance="outline"`. Fachliche Labels bleiben
@@ -1140,6 +1149,12 @@ persistiert. Die Schreibweise „CALENDER" ist bewusst übernommen und wird nich
   Kalenders). Die Nextcloud-Anbindung ist vollständig entfallen (frühere Excel-Dateifreigabe
   und PEP-Ordner, `NEXTCLOUD_*`, `/api/nextcloud/*`) und wird nicht wieder eingeführt; die PEP
   liegt in `EINSATZPLANUNG_DB`.
+
+## D1-Migrationen
+
+Eine Tabelle, auf die andere verweisen, nie neu aufbauen (`DROP TABLE` und neu anlegen): D1
+erzwingt Fremdschlüssel, `ON DELETE CASCADE` löscht dabei abhängige Zeilen (etwa PEP und Aufbau zu
+`einsaetze`, Meldungen und Angebote zu `vorgaenge`). Spalten per `ALTER TABLE` ergänzen.
 
 ## Sparsamkeit im Free-Tier
 

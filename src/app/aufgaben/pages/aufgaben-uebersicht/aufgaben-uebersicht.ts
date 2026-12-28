@@ -7,7 +7,7 @@ import type { Aufgabe } from '../../../kern/aufgaben/aufgabenquelle';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
-import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 
 interface Gruppe {
   kennung: string;
@@ -24,6 +24,7 @@ interface Gruppe {
 @Component({
   selector: 'app-aufgaben-uebersicht',
   imports: [
+    Ladefehler,
     DatePipe,
     Ladeanzeige,
     Leerzustand,

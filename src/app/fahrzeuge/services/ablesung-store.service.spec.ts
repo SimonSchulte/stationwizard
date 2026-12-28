@@ -27,6 +27,11 @@ describe('AblesungStoreService', () => {
     storage.ladeAblesungen.mockRejectedValue(new Error('kaputt'));
     await service.laden('f1');
     expect(service.fehler()).toBe('kaputt');
+    expect(service.ablesungen()).toHaveLength(2);
+
+    // Bei einem anderen Fahrzeug bleiben keine fremden Ablesungen stehen.
+    await service.laden('f2');
+    expect(service.ablesungen()).toEqual([]);
   });
 
   it('hängt eine neue Ablesung an und hält die Liste sortiert', async () => {
@@ -43,6 +48,21 @@ describe('AblesungStoreService', () => {
     expect(erfolg).toBe(true);
     expect(service.ablesungen()).toHaveLength(1);
     expect(service.erfassungsFehler()).toBe('');
+  });
+
+  it('legt bei einem zweiten Tipp während des Speicherns nichts doppelt an', async () => {
+    const eingabe = {
+      fahrzeugId: 'f1',
+      abgelesenAm: '2026-03-01',
+      stand: 150,
+      quelle: 'formular' as const,
+      korrigiert: null,
+      bemerkung: '',
+    };
+    storage.ergaenzeAblesung.mockResolvedValue(erzeugeTestablesung({ ...eingabe, id: 'neu' }));
+    const ergebnisse = await Promise.all([service.erfassen(eingabe), service.erfassen(eingabe)]);
+    expect(ergebnisse).toEqual([true, false]);
+    expect(storage.ergaenzeAblesung).toHaveBeenCalledOnce();
   });
 
   it('meldet einen Fehler bei der Erfassung, statt zu werfen', async () => {
