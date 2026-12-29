@@ -12,6 +12,7 @@
   </button>
   <input
     class="position-label-input"
+    aria-label="Bezeichnung der Position"
     [value]="position().label"
     (click)="$event.stopPropagation()"
     (blur)="bezeichnungUebernehmen($event)"
@@ -48,6 +49,7 @@
   @if (position().assigned; as besetzt) {
     <div
       cdkDrag
+      [cdkDragDisabled]="!ziehbar()"
       [cdkDragData]="ziehDaten()"
       (cdkDragStarted)="ziehenGestartet.emit($event)"
       (cdkDragEnded)="ziehenBeendet.emit()"
@@ -98,5 +100,14 @@
         }
       </span>
     }
+    <button
+      matIconButton
+      class="auswahl-btn"
+      matTooltip="Einsatzkraft auswählen"
+      [attr.aria-label]="'Einsatzkraft für ' + (position().label || 'Position') + ' auswählen'"
+      (click)="kontextmenue.emit($event); $event.stopPropagation()"
+    >
+      <mat-icon>person_search</mat-icon>
+    </button>
   }
 </div>

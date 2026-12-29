@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
 }
 
 .list-content {
@@ -63,5 +63,19 @@
   .filter {
     max-width: 100%;
     overflow-x: auto;
+  }
+}
+
+.nur-schmal {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .nur-breit {
+    display: none;
+  }
+
+  .nur-schmal {
+    display: flex;
   }
 }

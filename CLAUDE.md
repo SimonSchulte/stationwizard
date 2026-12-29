@@ -24,7 +24,9 @@ Prüfungen und offene Abnahmegrenzen.
   `AnforderungsAuswahl`, `PostenSchiene`, `Helferpool`, `BesetzungsBand`, `KuerzelAvatar`), `personal/components/` (`AuszeichnungsGruppe`, `StundenZelle`,
   `StundenImport`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`),
   `kern/` (`Seitenkopf`, `Datumsblock`, `MeldungsDienst`/`Meldung`, `Leerzustand`, `Ladeanzeige`, `Suchfeld`,
-  `Verbindungsstatus`, `StatusChip`, LESS-Vorlagen `kopfleiste.less`, `marke.less`).
+  `Verbindungsstatus`, `StatusChip`, `Filterbereich`, `schmalerBildschirm()`, `zurueckZiel()`, LESS-Vorlagen
+  `kopfleiste.less`, `marke.less`, `tabelle-karten.less`), `fahrzeuge/components/FahrzeugZeile`.
+  Die Startseite liegt unter `src/app/startseite/` (nicht in `kern/`), weil sie Fachmodule zusammenführt.
   Vor einer neuen Komponente nach einer vorhandenen suchen.
 - Worker-Module nach demselben Muster: `<modul>.ts` verteilt nur die festen Pfade,
   `<modul>-gemeinsam.ts` hält Konfiguration, Grenzen und Körperlesen, je Ressource eine
@@ -71,8 +73,10 @@ Prüfungen und offene Abnahmegrenzen.
   Einsatz-Editors). Material wird über seine CSS-Tokens (`--mat-…`) und die zentralen
   `--…`-Tokens angepasst, nicht nachgebaut. Feste Bausteine statt eigener Fassungen je Seite:
   - **Seitenkopf** `kern/seitenkopf/` (`mat-toolbar`): jede Fachseite, Zurück-Pfeil links
-    (`zurueck`, nie ein Textknopf „Zurück zu …“), Symbol, Titel, Aktionen rechts; mobil eine
-    eigene Aktionszeile. Ausnahmen mit eigener Werkzeugleiste: Kalender und Einsatz-Editor.
+    (`zurueck`, nie ein Textknopf „Zurück zu …“), Symbol, Titel, Aktionen rechts; mobil teilen sich
+    Titel und Aktionen eine Zeile, deshalb dort höchstens ein beschrifteter Knopf und der Rest im
+    `more_vert`-Menü (`.nur-breit`/`.nur-schmal`). `ungespeichert` zeigt „Nicht gespeichert“. Damit der
+    Kopf kleben bleibt, braucht die Seite `:host { min-height: 100% }`. Ausnahmen mit eigener Werkzeugleiste: Kalender und Einsatz-Editor.
   - **Knöpfe**: höchstens eine Hauptaktion `matButton="filled"`, weitere `matButton="outlined"`,
     Nebenaktionen `matButton`, Symbolknöpfe `matIconButton`; viele Nebenaktionen in ein
     `more_vert`-Menü. Keine nativen `<button>` mit eigener Gestaltung, keine
@@ -103,10 +107,20 @@ Prüfungen und offene Abnahmegrenzen.
     (Mehrfachauswahl, Kategorien); Eingaben immer in `mat-form-field` mit `appearance="outline"`. Fachliche Labels bleiben
     deutsch. Umsetzungshinweise gehören in die Dokumentation, sofern sie keine
     Nutzerentscheidung unterstützen.
+- **Handy (bis 780 px)** ist gleichrangig. Filter außer der Suche stehen in `<app-filterbereich [aktiv]="…">` (am
+  Desktop wirkungslos, am Handy hinter „Filter (n)“). Breite Tabellen werden mit `.tabelle-karten()` zu Karten:
+  `data-label` je Zelle, nur bei `mat-table` oder ausdrücklichen Tabellenrollen. Klebende Leisten am unteren Rand
+  tragen die Klasse `aktionsleiste`, damit Snackbars darüber erscheinen. Roter Text nutzt `--ci-red-text`, nicht
+  `--ci-red` (Kontrast). Jede Ziehgeste braucht einen Weg per Tipp und Tastatur.
+- **Navigation**: Der Name eines Bereichs mit `link` öffnet dessen Seite, erst der Pfeil daneben klappt auf.
+  Seiten mit mehreren Einstiegen nehmen als Zurück-Ziel `zurueckZiel()`.
+- **Startseite**: Schnellaktionen (Kilometer, Fahrzeugcheck, Schaden), Offenes, nächste HiOrg-Einträge, Bereiche. Die ersten
+  Aktionen führen über `/fahrzeuge/liste?zweck=kilometer|schaden` mit einem Tipp zum Fahrzeug.
 - Ausbildungs-`mobilAnsicht` und die untere Navigation bei kleinen Displays erhalten.
   Das Raster der Monatsansicht (gebaut aus `baueWochenraster()`, eine Zeile je Kalenderwoche
-  mit KW-Spalte) kontrolliert horizontal in seinem Rahmen scrollen lassen. PEP bleibt bei
-  komplexen Zuordnungen auf Desktopbedienung ausgerichtet; mobile Grenzen ehrlich benennen.
+  mit KW-Spalte) kontrolliert horizontal in seinem Rahmen scrollen lassen. Der
+  PEP-Editor ist bis 1023 px einspaltig (Umschalter Posten/Helferpool, Zuordnen per Tipp statt Ziehen);
+  große Pläne bleiben am Desktop bequemer, mobile Grenzen ehrlich benennen.
 - UI-Änderungen real im Browser auf Desktop und Mobil prüfen. Ein blockierter Browserlauf
   ist keine bestandene Sichtprüfung.
 
@@ -144,6 +158,9 @@ Prüfungen und offene Abnahmegrenzen.
 - Vorhandenes EFS-Mapping für `med_qual`, `fuehr_qual`, `bes_ausbild` und `fw_qual`
   übernehmen. Keine neu erfundene Qualifikationshierarchie und keine vermeintliche
   Vervollständigung ohne fachlichen Nachweis.
+- Die PEP eines Einsatzes hat die eigene Adresse `/einsatzplanung/einsatz/:id/pep`
+  (`PepEditorOeffnenDienst.ueberAdresseLaden()`, Neuladen und Lesezeichen funktionieren);
+  `/einsatzplanung/editor` bleibt für eine Datei ohne Einsatz.
 - Der PEP-Editor zeigt drei Bereiche (Entwurf „Posten im Fokus“): links die `PostenSchiene`, in
   der Mitte den gewählten Posten mit seinen Positionen (Vorschläge passender verfügbarer
   Einsatzkräfte je freier Position per Klick), rechts den `Helferpool`; darüber das
@@ -820,6 +837,11 @@ räumt der Worker den eigenen Entwurf in derselben `db.batch()`-Folge weg. Auf d
 Zwischenstand also je Behälter geteilt und für jeden Scan des Aufklebers les- und
 überschreibbar; dazu käme ein weiteres Muster im Access-Bypass und ein unangemeldeter
 Schreibzugriff, der keine Einreichung ist.
+
+Am Handy zeigt eine Checkposition Menge und Meldeknopf erst nach dem Aufklappen oder bei einer Abweichung
+(`zeigtSteller`). „Rest vollständig (n)“ je Fach hakt nur noch Offenes ab, lässt erfasste Abweichungen und
+Verfallsdaten unverändert und lässt sich zurücknehmen (`offeneArtikel()`, `mitGeprueft()` in `check-status.ts`);
+angemeldete und öffentliche Seite verhalten sich gleich.
 
 Der **öffentliche Check** (`/c/<TOKEN>`, `worker/src/oeffentlicher-check.ts`) ist der zweite
 Weg am Zugangsschutz vorbei und folgt der öffentlichen Kilometermeldung Zug um Zug: eigenes

@@ -1,9 +1,13 @@
 @if (!eingebettet()) {
-  <app-seitenkopf titel="Fahrzeuge" icon="local_shipping">
-    <button matButton="filled" (click)="neuesFahrzeug()">
-      <mat-icon>add</mat-icon>
-      Neues Fahrzeug
-    </button>
+  <app-seitenkopf [titel]="titel()" icon="local_shipping">
+    @if (zweckGewaehlt() === 'akte') {
+      <button matButton="filled" (click)="neuesFahrzeug()">
+        <mat-icon>add</mat-icon>
+        Neues Fahrzeug
+      </button>
+    } @else {
+      <a matButton routerLink="/fahrzeuge/liste">Abbrechen</a>
+    }
   </app-seitenkopf>
 }
 
@@ -53,16 +57,7 @@
 
   <div class="fahrzeug-liste">
     @for (fahrzeug of gefiltert(); track fahrzeug.id) {
-      <a class="fahrzeug-karte" [routerLink]="['/fahrzeuge', fahrzeug.id]">
-        <mat-icon aria-hidden="true">local_shipping</mat-icon>
-        <div class="fahrzeug-info">
-          <span class="fahrzeug-bezeichnung">{{ fahrzeug.bezeichnung }}</span>
-          <span class="fahrzeug-details">
-            {{ fahrzeug.funkrufname || 'ohne Funkrufname' }} · {{ fahrzeug.kennzeichen }}
-          </span>
-        </div>
-        <span class="eigentuemer-badge">{{ EIGENTUEMER_LABEL[fahrzeug.eigentuemer] }}</span>
-      </a>
+      <app-fahrzeug-zeile [fahrzeug]="fahrzeug" [zweck]="zweckGewaehlt()" />
     }
   </div>
 </div>

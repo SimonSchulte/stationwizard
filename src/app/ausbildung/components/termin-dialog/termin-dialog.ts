@@ -56,7 +56,13 @@ export function oeffneTerminDialog(dialog: MatDialog, daten: TerminDialogDaten):
   dialog.open(TerminDialog, {
     data: daten,
     ...(schmal
-      ? { width: '100vw', maxWidth: '100vw', height: '100dvh', maxHeight: '100dvh' }
+      ? {
+          width: '100vw',
+          maxWidth: '100vw',
+          height: '100dvh',
+          maxHeight: '100dvh',
+          panelClass: 'dialog-vollbild',
+        }
       : { width: '760px', maxWidth: '94vw' }),
   });
 }

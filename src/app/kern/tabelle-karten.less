@@ -1,0 +1,62 @@
+/*
+ * Breite Tabelle auf schmalen Bildschirmen als Karten: jede Zeile wird eine Karte, jede Zelle eine
+ * Zeile „Beschriftung – Wert“. Die Beschriftung kommt aus `data-label` der Zelle; eine Zelle ohne
+ * Angabe (etwa der Name oder Aktionen) nutzt die ganze Breite.
+ *
+ * Verwendung innerhalb der Medienabfrage der Komponente: `.meine-tabelle { .tabelle-karten(); }`
+ * Nur für `mat-table` oder Tabellen mit ausdrücklichen Rollen: `display: block` nimmt einer
+ * nativen Tabelle sonst ihre Bedeutung für Vorlesehilfen. `::ng-deep` ist nötig, weil `mat-table`
+ * Kopf und Rumpf selbst erzeugt und sie deshalb nicht zur Komponente gehören.
+ */
+.tabelle-karten() {
+  display: block;
+  min-width: 0;
+  background: transparent;
+
+  ::ng-deep thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  ::ng-deep tbody {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  ::ng-deep tbody tr {
+    display: block;
+    height: auto;
+    padding: var(--space-sm) var(--space-base);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    background: var(--surface-primary);
+  }
+
+  ::ng-deep tbody td {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-sm);
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--space-xs) 0;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  ::ng-deep tbody td:empty {
+    display: none;
+  }
+
+  ::ng-deep tbody td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 8rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+  }
+}

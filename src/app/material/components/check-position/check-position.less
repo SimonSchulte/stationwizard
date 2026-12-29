@@ -153,6 +153,10 @@
   }
 }
 
+.abweichung {
+  display: none;
+}
+
 .unbrauchbar {
   flex: none;
   width: var(--tap-ziel);
@@ -240,10 +244,29 @@
     flex-wrap: wrap;
   }
 
-  // Auf dem Telefon bekommt der Name die volle Breite, Menge und Meldeknopf
-  // rutschen darunter – nie in einen waagerechten Lauf.
+  // Auf dem Telefon bleibt eine Position eine Zeile: Name antippen hakt ab. Menge und
+  // Meldeknopf erscheinen darunter, sobald etwas abweicht oder die Person sie aufklappt.
   .haken-flaeche {
-    flex: 1 0 100%;
+    flex: 1 0 calc(100% - var(--tap-ziel) - var(--space-sm));
+  }
+
+  .abweichung {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap-ziel);
+    height: var(--tap-ziel);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .ohne-steller .menge,
+  .ohne-steller .unbrauchbar {
+    display: none;
   }
 
   .menge {
@@ -251,6 +274,13 @@
   }
 
   .verfall {
-    padding-left: 0;
+    padding: 0 0 var(--space-xs) calc(26px + var(--space-sm));
+  }
+
+  .verfall-feld {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
   }
 }

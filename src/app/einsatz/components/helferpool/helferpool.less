@@ -180,3 +180,23 @@
 .cdk-drag-animating {
   transition: transform 200ms ease;
 }
+
+.zuteilen {
+  flex: none;
+  align-self: center;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1023px) {
+  .liste {
+    overflow: visible;
+  }
+
+  .person {
+    padding-left: var(--space-base);
+
+    &:not(.eingeteilt) {
+      cursor: default;
+    }
+  }
+}

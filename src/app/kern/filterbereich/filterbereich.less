@@ -1,0 +1,31 @@
+/* Breit: Der Baustein ist nicht zu sehen, die Filter fließen in die Zeile der Seite. */
+:host,
+.filter-inhalt {
+  display: contents;
+}
+
+.schalter {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .schalter {
+    display: inline-flex;
+    flex: 0 0 auto;
+    order: var(--filter-schalter-ordnung, 0);
+  }
+
+  .filter-inhalt {
+    display: none;
+
+    &.offen {
+      display: flex;
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+}

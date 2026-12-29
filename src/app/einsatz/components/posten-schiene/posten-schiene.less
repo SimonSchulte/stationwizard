@@ -108,3 +108,31 @@ nav {
 .neu {
   margin-top: var(--space-xs);
 }
+
+/* Schmal: die Posten liegen nebeneinander und lassen sich seitlich durchwischen. */
+@media (max-width: 1023px) {
+  nav {
+    flex-direction: row;
+    align-items: stretch;
+    padding: var(--space-sm) var(--space-md);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .titel {
+    display: none;
+  }
+
+  .posten {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 240px;
+    border-color: var(--border-light);
+  }
+
+  .neu {
+    align-self: center;
+    flex: none;
+    margin-top: 0;
+  }
+}

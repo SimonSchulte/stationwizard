@@ -6,9 +6,8 @@
 .shell-kopf {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--space-md);
-  padding: var(--space-sm) var(--space-lg);
+  padding: var(--space-xs) var(--space-lg);
   background: var(--ci-dark-blue);
   color: var(--text-on-dark);
 }
@@ -16,735 +15,257 @@ a {
   color: inherit;
   text-decoration: none;
 }
+/* Eigene Größe, unabhängig von der Dichte: das Symbol braucht Rand für die Zählmarke. */
 .burger,
 .kopf-symbol {
-  color: inherit;
-}
-.marke {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-weight: 700;
-  font-size: 1.2rem;
-}
-.shell-koerper {
-  flex: 1;
-  min-height: 0;
-}
-mat-sidenav {
-  width: min(280px, 80vw);
-  background: var(--ci-dark-blue);
-  color: var(--text-on-dark);
-}
-mat-sidenav nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md);
-}
-mat-sidenav nav a {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-sm);
-}
-mat-sidenav nav a.aktiv,
-mat-sidenav nav a:hover,
-mat-sidenav nav .gruppenschalter:hover {
-  background: var(--ci-blue);
-}
-/* Navigation als Baum: Gruppen klappen auf, Unterpunkte sind eingerückt. */
-.navbaum {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  background: transparent;
-}
-.navknoten {
-  display: block;
-  min-height: 0;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-}
-.navknoten.ebene-1 a,
-.navknoten.ebene-1 .gruppenschalter {
-  padding-left: var(--space-xl);
-}
-.navknoten.ebene-2 a {
-  padding-left: calc(var(--space-xl) + var(--space-lg));
-}
-.nav-marke {
-  margin-left: auto;
-}
-mat-sidenav nav a,
-.gruppenschalter {
-  font-size: 0.95rem;
-}
-.gruppenschalter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  width: 100%;
-  padding: var(--space-sm) var(--space-md);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.gruppenname {
-  flex: 1;
-}
-/* Feste Höhe, damit Seiten wie der Kalender ihren Inhalt selbst scrollen lassen und ihre
-   untere Navigation am Rand bleibt; längere Seiten scrollen weiter im Sidenav-Inhalt. */
-main {
-  height: 100%;
-  min-height: 0;
-}
-.benutzer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-left: auto;
-  font-size: 0.875rem;
-  min-width: 0;
-}
-.benutzer-schalter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  flex-shrink: 0;
-  padding: var(--space-xs) var(--space-sm);
-  border: none;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  min-width: 0;
-}
-.benutzer-schalter:hover,
-.benutzer-schalter:focus-visible {
-  background: var(--ci-blue);
-}
-.benutzer-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--ci-blue);
-  color: var(--text-on-dark);
-  font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  object-fit: cover;
-}
-.benutzer-name {
-  max-width: min(40vw, 24rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+  --mat-icon-button-state-layer-size: 44px;
 
-.shell-fuss {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-xs) var(--space-lg);
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  background: var(--surface-secondary);
-  border-top: 1px solid var(--border-light);
-}
-.sprunglink {
-  position: fixed;
-  top: var(--space-sm);
-  left: var(--space-sm);
-  transform: translateY(-200%);
-  padding: var(--space-sm);
-  background: var(--surface-primary);
-  color: var(--text-primary);
-  z-index: 100;
-}
-.sprunglink:focus {
-  transform: none;
-}
-@media (max-width: 780px) {
-  .shell-kopf {
-    gap: var(--space-sm);
-    padding: var(--space-sm);
-  }
-  .marke {
-    font-size: 1rem;
-  }
-  .benutzer-name {
-    max-width: 40vw;
-  }
-}
-
-/* Zählmarken (`app-zaehlmarke`) liegen in der Kopfleiste über dem Symbol. */
-.burger,
-.kopf-symbol {
-  color: inherit;
-}
-.marke {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-weight: 700;
-  font-size: 1.2rem;
-}
-.shell-koerper {
-  flex: 1;
-  min-height: 0;
-}
-mat-sidenav {
-  width: min(280px, 80vw);
-  background: var(--ci-dark-blue);
-  color: var(--text-on-dark);
-}
-mat-sidenav nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md);
-}
-mat-sidenav nav a {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-sm);
-}
-mat-sidenav nav a.aktiv,
-mat-sidenav nav a:hover,
-mat-sidenav nav .gruppenschalter:hover {
-  background: var(--ci-blue);
-}
-/* Navigation als Baum: Gruppen klappen auf, Unterpunkte sind eingerückt. */
-.navbaum {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  background: transparent;
-}
-.navknoten {
-  display: block;
-  min-height: 0;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-}
-.navknoten.ebene-1 a,
-.navknoten.ebene-1 .gruppenschalter {
-  padding-left: var(--space-xl);
-}
-.navknoten.ebene-2 a {
-  padding-left: calc(var(--space-xl) + var(--space-lg));
-}
-.nav-marke {
-  margin-left: auto;
-}
-mat-sidenav nav a,
-.gruppenschalter {
-  font-size: 0.95rem;
-}
-.gruppenschalter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  width: 100%;
-  padding: var(--space-sm) var(--space-md);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.gruppenname {
-  flex: 1;
-}
-/* Feste Höhe, damit Seiten wie der Kalender ihren Inhalt selbst scrollen lassen und ihre
-   untere Navigation am Rand bleibt; längere Seiten scrollen weiter im Sidenav-Inhalt. */
-main {
-  height: 100%;
-  min-height: 0;
-}
-.benutzer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-left: auto;
-  font-size: 0.875rem;
-  min-width: 0;
-}
-.benutzer-schalter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  flex-shrink: 0;
-  padding: var(--space-xs) var(--space-sm);
-  border: none;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  min-width: 0;
-}
-.benutzer-schalter:hover,
-.benutzer-schalter:focus-visible {
-  background: var(--ci-blue);
-}
-.benutzer-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--ci-blue);
-  color: var(--text-on-dark);
-  font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  object-fit: cover;
-}
-.benutzer-name {
-  max-width: min(40vw, 24rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.shell-fuss {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-xs) var(--space-lg);
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  background: var(--surface-secondary);
-  border-top: 1px solid var(--border-light);
-}
-.sprunglink {
-  position: fixed;
-  top: var(--space-sm);
-  left: var(--space-sm);
-  transform: translateY(-200%);
-  padding: var(--space-sm);
-  background: var(--surface-primary);
-  color: var(--text-primary);
-  z-index: 100;
-}
-.sprunglink:focus {
-  transform: none;
-}
-@media (max-width: 780px) {
-  .shell-kopf {
-    gap: var(--space-sm);
-    padding: var(--space-sm);
-  }
-  .marke {
-    font-size: 1rem;
-  }
-  .benutzer-name {
-    max-width: 40vw;
-  }
-}
-
-/* Zählmarken (`app-zaehlmarke`) liegen in der Kopfleiste über dem Symbol. */
-.burger,
-.kopf-symbol {
-  color: inherit;
-}
-.marke {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-weight: 700;
-  font-size: 1.2rem;
-}
-.shell-koerper {
-  flex: 1;
-  min-height: 0;
-}
-mat-sidenav {
-  width: min(280px, 80vw);
-  background: var(--ci-dark-blue);
-  color: var(--text-on-dark);
-}
-mat-sidenav nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md);
-}
-mat-sidenav nav a {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-sm);
-}
-mat-sidenav nav a.aktiv,
-mat-sidenav nav a:hover,
-mat-sidenav nav .gruppenschalter:hover {
-  background: var(--ci-blue);
-}
-/* Navigation als Baum: Gruppen klappen auf, Unterpunkte sind eingerückt. */
-.navbaum {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  background: transparent;
-}
-.navknoten {
-  display: block;
-  min-height: 0;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-}
-.navknoten.ebene-1 a,
-.navknoten.ebene-1 .gruppenschalter {
-  padding-left: var(--space-xl);
-}
-.navknoten.ebene-2 a {
-  padding-left: calc(var(--space-xl) + var(--space-lg));
-}
-.nav-marke {
-  margin-left: auto;
-}
-mat-sidenav nav a,
-.gruppenschalter {
-  font-size: 0.95rem;
-}
-.gruppenschalter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  width: 100%;
-  padding: var(--space-sm) var(--space-md);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.gruppenname {
-  flex: 1;
-}
-/* Feste Höhe, damit Seiten wie der Kalender ihren Inhalt selbst scrollen lassen und ihre
-   untere Navigation am Rand bleibt; längere Seiten scrollen weiter im Sidenav-Inhalt. */
-main {
-  height: 100%;
-  min-height: 0;
-}
-.benutzer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-left: auto;
-  font-size: 0.875rem;
-  min-width: 0;
-}
-.benutzer-schalter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  flex-shrink: 0;
-  padding: var(--space-xs) var(--space-sm);
-  border: none;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  min-width: 0;
-}
-.benutzer-schalter:hover,
-.benutzer-schalter:focus-visible {
-  background: var(--ci-blue);
-}
-.benutzer-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--ci-blue);
-  color: var(--text-on-dark);
-  font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  object-fit: cover;
-}
-.benutzer-name {
-  max-width: min(40vw, 24rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.shell-fuss {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-xs) var(--space-lg);
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  background: var(--surface-secondary);
-  border-top: 1px solid var(--border-light);
-}
-.sprunglink {
-  position: fixed;
-  top: var(--space-sm);
-  left: var(--space-sm);
-  transform: translateY(-200%);
-  padding: var(--space-sm);
-  background: var(--surface-primary);
-  color: var(--text-primary);
-  z-index: 100;
-}
-.sprunglink:focus {
-  transform: none;
-}
-@media (max-width: 780px) {
-  .shell-kopf {
-    gap: var(--space-sm);
-    padding: var(--space-sm);
-  }
-  .marke {
-    font-size: 1rem;
-  }
-  .benutzer-name {
-    max-width: 40vw;
-  }
-}
-
-/* Zählmarken (`app-zaehlmarke`) liegen in der Kopfleiste über dem Symbol. */
-.burger,
-.kopf-symbol {
-  color: inherit;
-}
-.marke {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-weight: 700;
-  font-size: 1.2rem;
-}
-.shell-koerper {
-  flex: 1;
-  min-height: 0;
-}
-mat-sidenav {
-  width: min(280px, 80vw);
-  background: var(--ci-dark-blue);
-  color: var(--text-on-dark);
-}
-mat-sidenav nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md);
-}
-mat-sidenav nav a {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-sm);
-}
-mat-sidenav nav a.aktiv,
-mat-sidenav nav a:hover,
-mat-sidenav nav .gruppenschalter:hover {
-  background: var(--ci-blue);
-}
-/* Navigation als Baum: Gruppen klappen auf, Unterpunkte sind eingerückt. */
-.navbaum {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  background: transparent;
-}
-.navknoten {
-  display: block;
-  min-height: 0;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-}
-.navknoten.ebene-1 a,
-.navknoten.ebene-1 .gruppenschalter {
-  padding-left: var(--space-xl);
-}
-.navknoten.ebene-2 a {
-  padding-left: calc(var(--space-xl) + var(--space-lg));
-}
-.nav-marke {
-  margin-left: auto;
-}
-mat-sidenav nav a,
-.gruppenschalter {
-  font-size: 0.95rem;
-}
-.gruppenschalter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  width: 100%;
-  padding: var(--space-sm) var(--space-md);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.gruppenname {
-  flex: 1;
-}
-/* Feste Höhe, damit Seiten wie der Kalender ihren Inhalt selbst scrollen lassen und ihre
-   untere Navigation am Rand bleibt; längere Seiten scrollen weiter im Sidenav-Inhalt. */
-main {
-  height: 100%;
-  min-height: 0;
-}
-.benutzer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-left: auto;
-  font-size: 0.875rem;
-  min-width: 0;
-}
-.benutzer-schalter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  flex-shrink: 0;
-  padding: var(--space-xs) var(--space-sm);
-  border: none;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  min-width: 0;
-}
-.benutzer-schalter:hover,
-.benutzer-schalter:focus-visible {
-  background: var(--ci-blue);
-}
-.benutzer-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--ci-blue);
-  color: var(--text-on-dark);
-  font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  object-fit: cover;
-}
-.benutzer-name {
-  max-width: min(40vw, 24rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.shell-fuss {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-xs) var(--space-lg);
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  background: var(--surface-secondary);
-  border-top: 1px solid var(--border-light);
-}
-.sprunglink {
-  position: fixed;
-  top: var(--space-sm);
-  left: var(--space-sm);
-  transform: translateY(-200%);
-  padding: var(--space-sm);
-  background: var(--surface-primary);
-  color: var(--text-primary);
-  z-index: 100;
-}
-.sprunglink:focus {
-  transform: none;
-}
-@media (max-width: 780px) {
-  .shell-kopf {
-    gap: var(--space-sm);
-    padding: var(--space-sm);
-  }
-  .marke {
-    font-size: 1rem;
-  }
-  .benutzer-name {
-    max-width: 40vw;
-  }
-}
-
-/* Zahl offener Aufgaben. Bewusst eine eigene kleine Klasse statt MatBadge: ein
-   weiteres Material-Modul im Initialbündel wäre dafür zu viel. Farben
-   ausschließlich über die gemeinsamen Tokens. */
-.aufgaben-marke {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 var(--space-2xs);
-  border-radius: var(--radius-pill);
-  background: var(--ci-red);
-  color: var(--text-on-dark);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.burger,
-.kopf-symbol {
   position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  color: inherit;
 }
-
+/* Die Marke sitzt auf der oberen rechten Ecke; der Ring in Kopffarbe trennt sie vom Symbol. */
 .burger app-zaehlmarke,
 .kopf-symbol app-zaehlmarke {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 2px var(--ci-dark-blue);
+}
+.marke {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.shell-koerper {
+  flex: 1;
+  min-height: 0;
+}
+mat-sidenav {
+  width: min(280px, 80vw);
+  background: var(--ci-dark-blue);
+  color: var(--text-on-dark);
+}
+mat-sidenav nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+}
+mat-sidenav nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+}
+mat-sidenav nav a.aktiv,
+mat-sidenav nav a:hover,
+mat-sidenav nav .gruppenschalter:hover {
+  background: var(--ci-blue);
+}
+/* Navigation als Baum: Gruppen klappen auf, Unterpunkte sind eingerückt. */
+.navbaum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  background: transparent;
+}
+.navknoten {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+.navknoten.ebene-1 a,
+.navknoten.ebene-1 .gruppenschalter {
+  padding-left: var(--space-xl);
+}
+.navknoten.ebene-2 a {
+  padding-left: calc(var(--space-xl) + var(--space-lg));
+}
+.nav-marke {
+  margin-left: auto;
+}
+mat-sidenav nav a,
+.gruppenschalter {
+  font-size: 0.95rem;
+}
+.gruppenschalter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* Bereich mit eigener Seite: der Name führt dorthin, der Pfeil klappt die Unterseiten auf. */
+.gruppenzeile {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2xs);
+
+  a {
+    flex: 1;
+    min-width: 0;
+  }
+
+  a.bereich-aktiv {
+    font-weight: 700;
+  }
+}
+.gruppenpfeil {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ci-blue);
+  }
+}
+.gruppenname {
+  flex: 1;
+}
+/* Feste Höhe, damit Seiten wie der Kalender ihren Inhalt selbst scrollen lassen und ihre
+   untere Navigation am Rand bleibt; längere Seiten scrollen weiter im Sidenav-Inhalt. */
+main {
+  height: 100%;
+  min-height: 0;
+}
+.benutzer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-left: auto;
+  font-size: 0.875rem;
+  min-width: 0;
+}
+.benutzer-schalter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+.benutzer-schalter:hover,
+.benutzer-schalter:focus-visible {
+  background: var(--ci-blue);
+}
+.benutzer-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ci-blue);
+  color: var(--text-on-dark);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  object-fit: cover;
+}
+.benutzer-name {
+  max-width: min(40vw, 24rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-fuss {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xs) var(--space-lg);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: var(--surface-secondary);
+  border-top: 1px solid var(--border-light);
+}
+.sprunglink {
+  position: fixed;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  transform: translateY(-200%);
+  padding: var(--space-sm);
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  z-index: 100;
+}
+.sprunglink:focus {
+  transform: none;
+}
+.nav-fuss {
+  margin: var(--space-md) 0 0;
+  padding: 0 var(--space-md);
+  color: var(--text-on-dark-secondary);
+  font-size: 0.8rem;
+}
+/* Am Handy gehört die Höhe dem Inhalt: eine Kopfzeile, keine Fußzeile, vom Konto nur das Bild.
+   Name und Copyright stehen im Kontomenü beziehungsweise in der Navigation. */
+@media (max-width: 780px) {
+  .benutzer-schalter .benutzer-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .shell-kopf {
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+  }
+  .marke {
+    font-size: 1rem;
+  }
+  .benutzer-schalter > mat-icon,
+  .shell-fuss {
+    display: none;
+  }
+  .benutzer-schalter {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  mat-sidenav nav a,
+  .gruppenschalter {
+    min-height: 44px;
+  }
+}
+
+.nur-lesehilfe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

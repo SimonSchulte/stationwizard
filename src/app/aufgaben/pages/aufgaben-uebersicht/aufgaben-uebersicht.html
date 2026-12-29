@@ -21,7 +21,7 @@
   } @else {
     @for (gruppe of gruppen(); track gruppe.kennung) {
       <h2 class="gruppe">{{ gruppe.bezeichnung }} ({{ gruppe.aufgaben.length }})</h2>
-      <mat-nav-list class="liste">
+      <mat-nav-list class="liste" [attr.aria-label]="gruppe.bezeichnung">
         @for (aufgabe of gruppe.aufgaben; track aufgabe.id) {
           <a
             mat-list-item

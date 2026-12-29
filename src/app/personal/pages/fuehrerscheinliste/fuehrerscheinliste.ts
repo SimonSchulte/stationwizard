@@ -37,6 +37,7 @@ import {
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
+import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
 
 /**
  * Führerscheinliste: dieselbe organisationsweite HiOrg-Personalabfrage wie
@@ -54,6 +55,7 @@ import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-fuehrerscheinliste',
   imports: [
+    Filterbereich,
     Suchfeld,
     Leerzustand,
     Meldung,

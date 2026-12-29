@@ -24,7 +24,7 @@
       @if (befund() === 'offen') {
         noch keine Eingabe
       } @else if (unvollstaendig() === 0) {
-        keine Abweichung
+        {{ befund() === 'vollstaendig' ? 'keine Abweichung' : 'bisher keine Abweichung' }}
       } @else {
         @if (stand().fehlmengen > 0) {
           {{ stand().fehlmengen }} unvollständig
@@ -43,7 +43,7 @@
     <span
       class="pille"
       [class.warnung]="befund() === 'zu-melden'"
-      [class.offen]="befund() === 'offen'"
+      [class.offen]="befund() === 'offen' || befund() === 'laeuft'"
     >
       @switch (befund()) {
         @case ('zu-melden') {
@@ -51,6 +51,9 @@
         }
         @case ('offen') {
           noch nichts geprüft
+        }
+        @case ('laeuft') {
+          noch {{ stand().gesamt - stand().geprueft }} offen
         }
         @default {
           vollständig

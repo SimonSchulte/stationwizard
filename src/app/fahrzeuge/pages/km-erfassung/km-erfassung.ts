@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -18,6 +19,7 @@ import { Zahlfeld } from '../../../kern/zahlfeld/zahlfeld';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-km-erfassung',
   imports: [
+    DecimalPipe,
     Zahlfeld,
     Meldung,
     Ladeanzeige,

@@ -1,0 +1,14 @@
+<button
+  matButton="outlined"
+  type="button"
+  class="schalter"
+  [attr.aria-expanded]="offen()"
+  [attr.aria-controls]="inhaltId"
+  (click)="offen.set(!offen())"
+>
+  <mat-icon>{{ offen() ? 'expand_less' : 'tune' }}</mat-icon>
+  {{ beschriftung() }}{{ aktiv() > 0 ? ' (' + aktiv() + ')' : '' }}
+</button>
+<div class="filter-inhalt" [id]="inhaltId" [class.offen]="offen()">
+  <ng-content />
+</div>

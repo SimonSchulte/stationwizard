@@ -81,8 +81,10 @@
     outline-offset: calc(-1 * var(--space-unit));
   }
 
+  /* Zurückgenommen über Farbe statt Deckkraft: Text und Knöpfe bleiben lesbar. */
   &.vergangen {
-    opacity: 0.6;
+    background-color: var(--surface-secondary);
+    filter: saturate(0.4);
   }
 }
 

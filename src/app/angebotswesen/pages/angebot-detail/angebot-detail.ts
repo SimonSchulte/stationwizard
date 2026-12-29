@@ -1,5 +1,5 @@
 import { AnzeigenamePipe } from '../../../kern/text/anzeigename-pipe';
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { distinctUntilChanged, map } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -21,7 +21,8 @@ import {
 import { AngebotStoreService } from '../../services/angebot-store.service';
 import { PreiskatalogStoreService } from '../../services/preiskatalog-store.service';
 import { TabellenZwischenablageService } from '../../services/tabellen-zwischenablage';
-import { centZuEuroEingabe, euroEingabeZuCent } from '../../services/waehrung';
+import { angebotGesamtCent } from '../../services/angebot-kalkulation';
+import { centZuEuroEingabe, euroEingabeZuCent, formatEuro } from '../../services/waehrung';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Meldung, MeldungsDienst } from '../../../kern/zustand/zustand';
 import { Leerzustand } from '../../../kern/zustand/leerzustand';
@@ -62,6 +63,11 @@ export class AngebotDetail {
   readonly store = inject(AngebotStoreService);
   readonly preiskatalogStore = inject(PreiskatalogStoreService);
 
+  protected readonly formatEuro = formatEuro;
+  protected readonly gesamtCent = computed(() => {
+    const entwurf = this.store.entwurf();
+    return entwurf ? angebotGesamtCent(entwurf) : 0;
+  });
   readonly centZuEuroEingabe = centZuEuroEingabe;
 
   private readonly routenId = toSignal(

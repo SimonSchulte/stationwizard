@@ -24,6 +24,7 @@ import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { offeneArtikel, type RestSchritt } from '../../services/check-status';
 
 /**
  * Der Fahrzeugcheck im angemeldeten Bereich.
@@ -135,6 +136,25 @@ export class BehaelterCheck {
     const position = this.position(artikelId);
     if (!position) return;
     this.store.positionAendern(artikelId, { geprueft: !position.geprueft });
+  }
+
+  /** Letzter „Rest vollständig“-Schritt; solange er besteht, bietet das Fach „Rückgängig“ an. */
+  readonly restSchritt = signal<RestSchritt | null>(null);
+
+  restVollstaendig(fach: PruefFach): void {
+    const stand = this.stand();
+    if (!stand) return;
+    const artikelIds = offeneArtikel(stand, fach);
+    if (artikelIds.length === 0) return;
+    this.store.geprueftSetzen(artikelIds, true);
+    this.restSchritt.set({ fachId: fach.id, artikelIds });
+  }
+
+  restZuruecknehmen(): void {
+    const schritt = this.restSchritt();
+    if (!schritt) return;
+    this.store.geprueftSetzen(schritt.artikelIds, false);
+    this.restSchritt.set(null);
   }
 
   async allesAufSoll(): Promise<void> {

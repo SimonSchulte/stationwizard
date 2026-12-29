@@ -41,6 +41,11 @@
   line-height: 0;
 }
 
+.marke-text {
+  margin: 0;
+  font: inherit;
+}
+
 .fueller {
   flex: 1 1 auto;
 }
@@ -276,6 +281,45 @@
   }
 
   .marke {
+    position: absolute;
+  }
+
+  .marke mat-icon {
+    display: none;
+  }
+
+  .marke-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  // Zwei Zeilen: Ansichten mit „Termin“, darunter Monat mit „Filter“.
+  .ansicht-umschalter {
+    order: -3;
+  }
+
+  .neuer-termin {
+    order: -2;
+    margin-left: auto;
+  }
+
+  app-monats-navigation {
+    order: -1;
+  }
+
+  .plan-kopf {
+    padding-inline: var(--space-md);
+  }
+
+  .kopfleiste {
+    gap: var(--space-xs);
+    padding-inline: var(--space-sm);
+  }
+
+  .plan-kopf .fueller {
     display: none;
   }
 

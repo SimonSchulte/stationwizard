@@ -20,7 +20,9 @@
           eintrag.fahrzeug.bezeichnung
         }}</a>
         <span class="wartung-bezeichnung">{{ eintrag.status.termin.bezeichnung }}</span>
-        <span class="wartung-faellig">{{ eintrag.status.termin.faelligAm }}</span>
+        <span class="wartung-faellig">{{
+          eintrag.status.termin.faelligAm | date: 'dd.MM.yyyy'
+        }}</span>
         @if (eintrag.status.ampel === 'erledigt') {
           <span class="wartung-status">erledigt</span>
         } @else {

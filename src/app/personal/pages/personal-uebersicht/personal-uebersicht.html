@@ -1,25 +1,40 @@
 <app-seitenkopf titel="Personal" icon="badge">
-  <app-verbindungsstatus
-    class="verbindungsstatus"
-    [verbunden]="verbindung() === 'verbunden'"
-    [text]="
-      verbindung() === 'verbunden'
-        ? 'HiOrg-Server-API verbunden'
-        : 'HiOrg-Server-API nicht verbunden'
-    "
-  />
-  <button matButton="outlined" routerLink="/personal/ehrungen">
+  @if (verbindung() === 'getrennt') {
+    <app-verbindungsstatus
+      class="verbindungsstatus"
+      [verbunden]="false"
+      text="HiOrg-Server-API nicht verbunden"
+    />
+  }
+  <a matButton="outlined" class="nur-breit" routerLink="/personal/ehrungen">
     <mat-icon>military_tech</mat-icon> Ehrungsmanager
-  </button>
+  </a>
   @if (verbindung() === 'verbunden') {
-    <button matButton="outlined" routerLink="/personal/fuehrerscheine">
+    <a matButton="outlined" class="nur-breit" routerLink="/personal/fuehrerscheine">
       <mat-icon>badge</mat-icon> Führerscheinliste
-    </button>
-    <button matButton="outlined" (click)="laden()" [disabled]="laedt()">
+    </a>
+  }
+  <button matIconButton [matMenuTriggerFor]="weitere" aria-label="Weitere Aktionen">
+    <mat-icon>more_vert</mat-icon>
+  </button>
+  <mat-menu #weitere="matMenu">
+    <a mat-menu-item class="nur-schmal" routerLink="/personal/ehrungen">
+      <mat-icon>military_tech</mat-icon> Ehrungsmanager
+    </a>
+    @if (verbindung() === 'verbunden') {
+      <a mat-menu-item class="nur-schmal" routerLink="/personal/fuehrerscheine">
+        <mat-icon>badge</mat-icon> Führerscheinliste
+      </a>
+    }
+    <button mat-menu-item (click)="laden()" [disabled]="laedt()">
       <mat-icon>refresh</mat-icon> Aktualisieren
     </button>
-    <button matButton (click)="trennen()" [disabled]="laedt()">Verbindung trennen</button>
-  }
+    @if (verbindung() === 'verbunden') {
+      <button mat-menu-item (click)="trennen()" [disabled]="laedt()">
+        <mat-icon>link_off</mat-icon> HiOrg-Verbindung trennen
+      </button>
+    }
+  </mat-menu>
 </app-seitenkopf>
 
 <div class="inhalt">
@@ -62,7 +77,9 @@
             beschriftung="Suchen"
             platzhalter="Name, Gruppe oder Qualifikation"
           />
-          <app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl" />
+          <app-filterbereich [aktiv]="gruppenAuswahl().length > 0 ? 1 : 0"
+            ><app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl"
+          /></app-filterbereich>
           <span class="anzahl" role="status">
             {{ gefiltert().length }} von {{ personen().length }} Personen
           </span>
@@ -78,17 +95,21 @@
               <ng-container matColumnDef="name">
                 <th mat-header-cell *matHeaderCellDef>Name</th>
                 <td mat-cell *matCellDef="let person">
-                  <strong>{{ person.nachname }}</strong
-                  >, {{ person.vorname }}
+                  <span
+                    ><strong>{{ person.nachname }}</strong
+                    >, {{ person.vorname }}</span
+                  >
                 </td>
               </ng-container>
               <ng-container matColumnDef="gruppen">
                 <th mat-header-cell *matHeaderCellDef>Gruppen</th>
-                <td mat-cell *matCellDef="let person">{{ person.gruppen.join(', ') }}</td>
+                <td mat-cell data-label="Gruppen" *matCellDef="let person">
+                  {{ person.gruppen.join(', ') }}
+                </td>
               </ng-container>
               <ng-container matColumnDef="qualifikationen">
                 <th mat-header-cell *matHeaderCellDef>Qualifikationen</th>
-                <td mat-cell *matCellDef="let person">
+                <td mat-cell data-label="Qualifikationen" *matCellDef="let person">
                   <ul class="qualifikationen">
                     @for (q of qualifikationen(person); track $index) {
                       <li>{{ q }}</li>
@@ -98,9 +119,11 @@
               </ng-container>
               <ng-container matColumnDef="telefon">
                 <th mat-header-cell *matHeaderCellDef>Handy</th>
-                <td mat-cell *matCellDef="let person">
+                <td mat-cell data-label="Handy" *matCellDef="let person">
                   @if (person.telefon) {
-                    <a [href]="'tel:' + person.telefon">{{ person.telefon }}</a>
+                    <a class="anruf" [href]="'tel:' + person.telefon">
+                      <mat-icon aria-hidden="true">call</mat-icon>{{ person.telefon }}</a
+                    >
                   }
                 </td>
               </ng-container>

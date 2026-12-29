@@ -14,7 +14,7 @@
     <header class="kopf">
       <mat-icon aria-hidden="true">local_shipping</mat-icon>
       <div>
-        <h1>{{ fahrzeug.bezeichnung }}</h1>
+        <h2>{{ fahrzeug.bezeichnung }}</h2>
         <div class="chip-zeile">
           @if (fahrzeug.funkrufname) {
             <span class="tag-chip tag-zusatz">{{ fahrzeug.funkrufname }}</span>
@@ -39,7 +39,7 @@
     } @else {
       @if (ablesungStore.letzteAblesung(); as letzte) {
         <p class="kontext">
-          Kilometerstand: <strong>{{ letzte.stand }} km</strong>
+          Kilometerstand: <strong>{{ letzte.stand | number }} km</strong>
         </p>
       }
 

@@ -138,4 +138,14 @@ describe('SchichtEditor', () => {
     const letzte = emittiert.at(-1) as { positionen: unknown[] };
     expect(letzte.positionen).toHaveLength(0);
   });
+
+  it('klappt eine neue manuelle Position gleich auf und merkt sich das Umschalten je Position', () => {
+    const { komponente, emittiert } = erzeuge();
+    komponente.manuellePositionHinzufuegen();
+    const { positionen } = emittiert.at(-1) as { positionen: { id: string }[] };
+    const id = positionen[0]!.id;
+    expect(komponente.offen().has(id)).toBe(true);
+    komponente.positionUmschalten(id);
+    expect(komponente.offen().has(id)).toBe(false);
+  });
 });

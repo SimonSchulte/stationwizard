@@ -75,3 +75,18 @@ describe('CheckSeite – Zwischenstand', () => {
     expect(leseCheckEntwurf(TOKEN)).toBeNull();
   });
 });
+
+describe('CheckSeite – Rest vollständig', () => {
+  it('hakt das Fach ab, sichert den Stand und lässt sich zurücknehmen', async () => {
+    const seite = await erzeuge();
+    const fach = BEHAELTER.vorlage.faecher[0] as Parameters<CheckSeite['restVollstaendig']>[0];
+    seite.restVollstaendig(fach);
+    expect(seite.offene(fach)).toBe(0);
+    seite.sofortSichern();
+    expect(leseCheckEntwurf(TOKEN)?.stand.positionen['a1']?.geprueft).toBe(true);
+
+    seite.restZuruecknehmen();
+    expect(seite.offene(fach)).toBe(1);
+    expect(seite.restSchritt()).toBeNull();
+  });
+});

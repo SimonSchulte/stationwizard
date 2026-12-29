@@ -102,6 +102,19 @@
               />
             }
           }
+          @if (kennzahlen(fach); as k) {
+            <div class="fach-abschluss">
+              @if (!k.vollstaendigGeprueft) {
+                <button matButton="outlined" type="button" (click)="restVollstaendig(fach)">
+                  <mat-icon>done_all</mat-icon> Rest vollständig ({{ k.gesamt - k.geprueft }})
+                </button>
+              } @else if (restSchritt()?.fachId === fach.id) {
+                <button matButton type="button" (click)="restZuruecknehmen()">
+                  <mat-icon>undo</mat-icon> „Rest vollständig“ zurücknehmen
+                </button>
+              }
+            </div>
+          }
         </mat-expansion-panel>
       }
     </mat-accordion>
@@ -119,7 +132,7 @@
 </div>
 
 @if (auftrag()) {
-  <div class="fussleiste">
+  <div class="fussleiste aktionsleiste">
     <button matButton="outlined" [disabled]="entwurfSpeichert()" (click)="zwischenstandSpeichern()">
       @if (entwurfSpeichert()) {
         Wird gesichert …

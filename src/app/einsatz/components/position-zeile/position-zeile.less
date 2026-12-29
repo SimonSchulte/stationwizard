@@ -131,7 +131,7 @@
 
 .unassigned-label {
   white-space: nowrap;
-  color: var(--text-disabled);
+  color: var(--text-secondary);
   font-style: italic;
 }
 
@@ -260,4 +260,63 @@
 
 .cdk-drop-list-dragging {
   background: var(--surface-tertiary);
+}
+
+.auswahl-btn {
+  --mat-icon-button-state-layer-size: 32px;
+
+  margin-left: auto;
+  padding: var(--space-xs);
+  color: var(--text-secondary);
+}
+
+/* Ohne Mauszeiger gibt es kein Überfahren: Die Knöpfe stehen dort immer da. */
+@media (hover: none) {
+  .unassign-btn,
+  .postenfuehrer-btn {
+    opacity: 1;
+  }
+}
+
+/* Mit der Tastatur erreichte Knöpfe dürfen nicht unsichtbar sein. */
+.unassign-btn:focus-visible,
+.postenfuehrer-btn:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 1023px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-base);
+    background: var(--surface-primary);
+  }
+
+  .position-assigned {
+    grid-column: 1 / -1;
+    min-height: var(--tap-ziel);
+  }
+
+  .unassign-btn,
+  .postenfuehrer-btn,
+  .auswahl-btn {
+    --mat-icon-button-state-layer-size: var(--tap-ziel);
+
+    width: var(--tap-ziel) !important;
+    height: var(--tap-ziel) !important;
+    line-height: 1 !important;
+  }
+
+  .vorschlaege {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .vorschlag {
+    --mat-button-outlined-container-height: var(--tap-ziel);
+  }
+
+  .assigned-drag-item {
+    cursor: default;
+  }
 }

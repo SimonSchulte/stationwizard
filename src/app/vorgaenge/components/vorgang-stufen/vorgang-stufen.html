@@ -1,4 +1,5 @@
-<ol class="stufen" aria-label="Stufen des Vorgangs">
+<p class="kurzfassung" aria-hidden="true">{{ kurzfassung() }}</p>
+<ol class="stufen" aria-label="Stufen des Vorgangs" tabindex="0">
   @for (name of STUFEN; track name; let i = $index) {
     <li
       class="stufe"

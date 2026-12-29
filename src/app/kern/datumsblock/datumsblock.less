@@ -62,3 +62,11 @@
     color: var(--luecke-text);
   }
 }
+
+/* Heute ohne Ausbildung: die Lücke hat keine Fläche, weiße Schrift wäre darauf unsichtbar. */
+:host(.heute.luecke) {
+  .monat,
+  .zeile {
+    color: var(--luecke-text);
+  }
+}

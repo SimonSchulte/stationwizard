@@ -4,7 +4,7 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    loadComponent: () => import('./kern/startseite/startseite').then((m) => m.Startseite),
+    loadComponent: () => import('./startseite/startseite').then((m) => m.Startseite),
     title: 'HiorgWache',
   },
   {

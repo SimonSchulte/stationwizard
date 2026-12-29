@@ -8,8 +8,9 @@ import { RouterLink } from '@angular/router';
 /**
  * Einheitlicher Seitenkopf aller Fachseiten auf Basis von `mat-toolbar`: links optional der
  * Zurück-Pfeil, das Symbol des Bereichs und der Titel (bei Platzmangel gekürzt), rechts die
- * hineinprojizierten Aktionen. Auf schmalen Bildschirmen rücken die Aktionen in eine eigene
- * Zeile, statt den Titel zu verdrängen. Bleibt beim Scrollen oben stehen.
+ * hineinprojizierten Aktionen. Auf schmalen Bildschirmen
+ * darf der Titel zweizeilig werden; die Aktionen rücken nur dann in eine eigene Zeile, wenn sie
+ * daneben keinen Platz haben. Bleibt beim Scrollen oben stehen.
  *
  * Konvention für die Aktionen: höchstens eine Hauptaktion `matButton="filled"`, weitere
  * Aktionen `matButton="outlined"`, Nebenaktionen `matButton` oder ein Menü (`more_vert`).
@@ -28,4 +29,6 @@ export class Seitenkopf {
   readonly zurueck = input<string>();
   /** Beschriftung des Zurück-Pfeils für Lesehilfe und Tooltip. */
   readonly zurueckText = input('Zurück');
+  /** Zeigt „Nicht gespeichert“ neben dem Titel. */
+  readonly ungespeichert = input(false);
 }

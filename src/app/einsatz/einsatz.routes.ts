@@ -11,8 +11,16 @@ export const einsatzRouten: Routes = [
       import('./pages/planning-list/planning-list').then((modul) => modul.PlanningList),
   },
   {
-    // PEP eines Einsatzes (oder eine über „Datei öffnen“ geladene Datei); ein offener,
-    // ungespeicherter Plan lebt nur hier, deshalb fragt der Schutz beim Verlassen nach.
+    // PEP eines Einsatzes. Die Einsatz-Id in der Adresse macht die Seite neu ladbar und teilbar.
+    // Ein offener, ungespeicherter Plan lebt nur hier, deshalb fragt der Schutz beim Verlassen nach.
+    path: 'einsatz/:id/pep',
+    data: { modus: 'einsatz' },
+    canDeactivate: [planungVerlassenGuard],
+    loadComponent: () =>
+      import('./pages/planning-editor/planning-editor').then((modul) => modul.PlanningEditor),
+  },
+  {
+    // Über „Datei öffnen“ geladene Planung, die noch zu keinem Einsatz gehört.
     path: 'editor',
     canDeactivate: [planungVerlassenGuard],
     loadComponent: () =>

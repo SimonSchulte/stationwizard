@@ -78,19 +78,19 @@
   <p class="leer">Noch nichts eingepackt. Füge unten Kisten oder Artikel hinzu.</p>
 } @else {
   <div class="rahmen">
-    <table class="tabelle">
-      <thead>
-        <tr>
-          <th scope="col">Eintrag</th>
-          <th scope="col">Lager</th>
-          <th scope="col" class="zahl">Menge</th>
-          <th scope="col"><span class="sr-only">Aktionen</span></th>
+    <table class="tabelle" role="table">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Eintrag</th>
+          <th role="columnheader" scope="col">Lager</th>
+          <th role="columnheader" scope="col" class="zahl">Menge</th>
+          <th role="columnheader" scope="col"><span class="sr-only">Aktionen</span></th>
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         @for (zeile of zeilen(); track zeile.eintrag.id) {
-          <tr>
-            <td data-label="Eintrag">
+          <tr role="row">
+            <td role="cell">
               @if (zeile.eintrag.art === 'kiste') {
                 <span class="typ">Kiste</span>
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="kisten-name">
@@ -181,7 +181,7 @@
                 <span class="marke fehler">kein Lager</span>
               }
             </td>
-            <td data-label="Lager">
+            <td role="cell" data-label="Lager">
               @if (
                 zeile.eintrag.art === 'artikel' ||
                 zeile.eintrag.art === 'frei' ||
@@ -226,7 +226,7 @@
                 {{ zeile.lagerName }}
               }
             </td>
-            <td data-label="Menge" class="zahl">
+            <td role="cell" data-label="Menge" class="zahl">
               @if (zeile.eintrag.art === 'artikel' || zeile.eintrag.art === 'frei') {
                 <input
                   class="menge"
@@ -255,7 +255,7 @@
                 {{ zeile.menge }}
               }
             </td>
-            <td class="aktion">
+            <td role="cell" class="aktion">
               @if (zeile.eintrag.art === 'frei') {
                 <button
                   matIconButton
@@ -334,8 +334,8 @@
             </td>
           </tr>
           @if (zeile.eintrag.art === 'kiste' && offeneKiste() === zeile.eintrag.id) {
-            <tr class="kiste-inhalt">
-              <td colspan="4">
+            <tr role="row" class="kiste-inhalt">
+              <td role="cell" colspan="4">
                 @if (zeile.eintrag.inhalt.length === 0) {
                   <p class="leer">Die Kiste ist noch leer.</p>
                 }

@@ -1,0 +1,20 @@
+<a class="fahrzeug" [routerLink]="ziel()" [queryParams]="parameter()">
+  <span class="bezeichnung">{{ fahrzeug().bezeichnung }}</span>
+  <span class="details">
+    {{ fahrzeug().funkrufname || 'ohne Funkrufname' }} ·
+    {{ fahrzeug().kennzeichen || 'ohne Kennzeichen' }} ·
+    {{ EIGENTUEMER_LABEL[fahrzeug().eigentuemer] }}
+  </span>
+  <ng-content />
+</a>
+@if (zweck() === 'akte') {
+  <a
+    matIconButton
+    class="kilometer"
+    [routerLink]="['/fahrzeuge', fahrzeug().id, 'km']"
+    matTooltip="Kilometer erfassen"
+    [attr.aria-label]="'Kilometer erfassen: ' + fahrzeug().bezeichnung"
+  >
+    <mat-icon>speed</mat-icon>
+  </a>
+}

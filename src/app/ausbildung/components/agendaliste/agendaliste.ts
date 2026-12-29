@@ -3,7 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
@@ -78,22 +78,32 @@ interface AgendaWocheAnzeige {
   ],
   templateUrl: './agendaliste.html',
   styleUrl: './agendaliste.less',
+  host: {
+    '(document:pointerdown)': 'alsBedientMerken()',
+    '(document:keydown)': 'alsBedientMerken()',
+    '(document:wheel)': 'alsBedientMerken()',
+  },
 })
 export class Agendaliste {
   private readonly store = inject(PlanStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
-    // Beim Öffnen steht die Liste auf dem heutigen Tag (oder dem nächsten sichtbaren),
-    // statt im Januar zu beginnen.
-    afterNextRender(() => {
+    // Beim Öffnen steht die Liste auf dem heutigen Tag statt im Januar. Termine und HiOrg-Einträge
+    // treffen nacheinander ein und schieben ihn sonst wieder aus dem Bild, deshalb wird nach jeder
+    // Änderung neu ausgerichtet – bis die Person selbst scrollt, tippt oder klickt.
+    afterRenderEffect(() => {
+      this.zeilen();
+      if (this.bedient) return;
       const heute = this.host.nativeElement.querySelector<HTMLElement>('.tag.heute');
-      const woche = heute?.closest<HTMLElement>('.woche');
-      const ziel = woche ?? heute;
-      if (typeof ziel?.scrollIntoView === 'function') {
-        ziel.scrollIntoView({ block: 'start' });
-      }
+      if (typeof heute?.scrollIntoView === 'function') heute.scrollIntoView({ block: 'start' });
     });
+  }
+
+  /** Ab der ersten eigenen Bedienung bestimmt die Person die Scrollposition. */
+  private bedient = false;
+  protected alsBedientMerken(): void {
+    this.bedient = true;
   }
 
   readonly wochen = input.required<readonly WochenZeile[]>();

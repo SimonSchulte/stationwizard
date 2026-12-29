@@ -44,11 +44,13 @@ import { Verbindungsstatus } from '../../../kern/verbindungsstatus/verbindungsst
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Leerzustand, Meldung, MeldungsDienst } from '../../../kern/zustand/zustand';
+import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-planning-list',
   imports: [
+    Filterbereich,
     EinsatzKarte,
     Leerzustand,
     Meldung,
@@ -98,6 +100,17 @@ export class PlanningList implements OnInit {
   readonly ohneHiorg = signal(false);
   /** Nur Einsätze ohne sicheren EFS-Treffer; wirkt nur, solange EFS erreichbar ist. */
   readonly ohneEfs = signal(false);
+  /** Für den Knopf „Filter (n)“ am Handy. */
+  readonly anzahlFilter = computed(
+    () =>
+      [
+        this.art() !== 'alle',
+        this.pepFehlt(),
+        this.aufbauFehlt(),
+        this.ohneHiorg(),
+        this.ohneEfs(),
+      ].filter(Boolean).length,
+  );
   readonly art = signal<'alle' | HiorgArt>('alle');
 
   readonly filterAktiv = computed(

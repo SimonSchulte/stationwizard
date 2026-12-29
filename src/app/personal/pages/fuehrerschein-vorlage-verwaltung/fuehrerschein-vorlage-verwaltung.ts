@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { AnzeigenamePipe } from '../../../kern/text/anzeigename-pipe';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -98,6 +99,7 @@ function leseSeite(wert: unknown): VorlagenSeite {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-fuehrerschein-vorlage-verwaltung',
   imports: [
+    DatePipe,
     AnzeigenamePipe,
     Leerzustand,
     Meldung,

@@ -64,10 +64,12 @@
         } @else {
           <span class="benutzer-avatar" aria-hidden="true">{{ benutzer.initialen() }}</span>
         }
+        <span class="nur-lesehilfe">Konto von</span>
         <span class="benutzer-name">{{ benutzer.anzeigename() }}</span>
         <mat-icon aria-hidden="true">arrow_drop_down</mat-icon>
       </button>
       <mat-menu #benutzerMenu="matMenu">
+        <p class="menue-konto">{{ benutzer.anzeigename() }}</p>
         <button mat-menu-item type="button" (click)="anzeigenameBearbeiten()">
           <mat-icon aria-hidden="true">badge</mat-icon>
           <span>Anzeigename</span>
@@ -124,23 +126,50 @@
           class="navknoten gruppe"
           [class]="'ebene-' + knoten.ebene"
         >
-          <button
-            type="button"
-            matTreeNodeToggle
-            class="gruppenschalter"
-            [attr.aria-label]="
-              knoten.bezeichnung + (baum.isExpanded(knoten) ? ' einklappen' : ' ausklappen')
-            "
-          >
-            <mat-icon aria-hidden="true">{{ knoten.icon }}</mat-icon>
-            <span class="gruppenname">{{ knoten.bezeichnung }}</span>
-            <app-zaehlmarke class="nav-marke" [anzahl]="markenAnzahl(knoten)" />
-            <mat-icon class="pfeil" aria-hidden="true">{{
-              baum.isExpanded(knoten) ? 'expand_less' : 'expand_more'
-            }}</mat-icon>
-          </button>
+          @if (knoten.link) {
+            <div class="gruppenzeile">
+              <a
+                [routerLink]="knoten.link"
+                routerLinkActive="bereich-aktiv"
+                (click)="seitenNav.close()"
+              >
+                <mat-icon aria-hidden="true">{{ knoten.icon }}</mat-icon>
+                <span class="gruppenname">{{ knoten.bezeichnung }}</span>
+                <app-zaehlmarke class="nav-marke" [anzahl]="markenAnzahl(knoten)" />
+              </a>
+              <button
+                type="button"
+                matTreeNodeToggle
+                class="gruppenpfeil"
+                [attr.aria-label]="
+                  knoten.bezeichnung + (baum.isExpanded(knoten) ? ' einklappen' : ' ausklappen')
+                "
+              >
+                <mat-icon aria-hidden="true">{{
+                  baum.isExpanded(knoten) ? 'expand_less' : 'expand_more'
+                }}</mat-icon>
+              </button>
+            </div>
+          } @else {
+            <button
+              type="button"
+              matTreeNodeToggle
+              class="gruppenschalter"
+              [attr.aria-label]="
+                knoten.bezeichnung + (baum.isExpanded(knoten) ? ' einklappen' : ' ausklappen')
+              "
+            >
+              <mat-icon aria-hidden="true">{{ knoten.icon }}</mat-icon>
+              <span class="gruppenname">{{ knoten.bezeichnung }}</span>
+              <app-zaehlmarke class="nav-marke" [anzahl]="markenAnzahl(knoten)" />
+              <mat-icon class="pfeil" aria-hidden="true">{{
+                baum.isExpanded(knoten) ? 'expand_less' : 'expand_more'
+              }}</mat-icon>
+            </button>
+          }
         </mat-tree-node>
       </mat-tree>
+      <p class="nav-fuss">© {{ aktuellesJahr }} HiorgWache</p>
     </nav>
   </mat-sidenav>
   <mat-sidenav-content>

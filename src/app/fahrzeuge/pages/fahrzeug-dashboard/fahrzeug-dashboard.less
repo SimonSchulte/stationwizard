@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
 }
 
 .dashboard-content {
@@ -14,4 +14,10 @@
   flex: 1;
   min-height: 0;
   gap: var(--space-xl);
+}
+
+@media (max-width: 780px) {
+  .dashboard-content {
+    padding: var(--space-md);
+  }
 }

@@ -21,7 +21,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { DialogDienst } from '../../../kern/dialog/dialog-dienst';
 import {
   heuteIso,
@@ -59,6 +59,7 @@ import { Ladeanzeige, Ladefehler, Meldung } from '../../../kern/zustand/zustand'
 import { Leerzustand } from '../../../kern/zustand/leerzustand';
 import { leseGanzzahl, zahlAlsEingabe } from '../../../kern/zahlfeld/zahl-lesen';
 import { Zahlfeld } from '../../../kern/zahlfeld/zahlfeld';
+import { zurueckZiel } from '../../../kern/zurueck-ziel';
 
 /** Die Reiter der Fahrzeugakte; der Name steht im Adressparameter `reiter`. */
 export type Reiter =
@@ -90,6 +91,7 @@ function neuerWartungstermin(art: 'hu' | 'frei'): Wartungstermin {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-fahrzeug-detail',
   imports: [
+    DecimalPipe,
     Ladefehler,
     Zahlfeld,
     AnzeigenamePipe,
@@ -143,6 +145,12 @@ export class FahrzeugDetail {
     { initialValue: this.route.snapshot.paramMap.get('id') },
   );
 
+  protected readonly zurueck = zurueckZiel(
+    this.router,
+    ['/fahrzeuge', '/aufgaben', '/aufgaben/kilometermeldungen'],
+    '/fahrzeuge/liste',
+  );
+
   private readonly reiterParameter = toSignal(
     this.route.queryParamMap.pipe(
       map((parameter) => parameter.get('reiter')),
@@ -190,6 +198,7 @@ export class FahrzeugDetail {
     const entwurf = this.store.entwurf();
     return (
       !!entwurf &&
+      this.store.hatUngesicherteAenderungen() &&
       entwurf.bezeichnung.trim().length > 0 &&
       entwurf.kennzeichen.trim().length > 0 &&
       this.istFin() &&

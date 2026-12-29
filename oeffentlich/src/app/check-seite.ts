@@ -7,6 +7,9 @@ import {
   fortschritt,
   heuteBerlin,
   leererStand,
+  mitGeprueft,
+  offeneArtikel,
+  type RestSchritt,
   verfallsdatumStatus,
 } from '../../../src/app/material/services/check-status';
 import { checkTokenAusPfad } from './pfad';
@@ -209,6 +212,49 @@ export class CheckSeite {
   umschalten(artikelId: string): void {
     const position = this.position(artikelId);
     if (position) this.aendere(artikelId, { geprueft: !position.geprueft });
+  }
+
+  private readonly aufgeklappt = signal<ReadonlySet<string>>(new Set());
+
+  /** Menge und Meldeknopf erscheinen bei einer Abweichung oder nach dem Aufklappen. */
+  zeigtSteller(artikel: PruefArtikel): boolean {
+    const position = this.position(artikel.id);
+    return (
+      this.aufgeklappt().has(artikel.id) ||
+      (position !== null && (position.unbrauchbar || position.istMenge !== artikel.sollMenge))
+    );
+  }
+
+  stellerUmschalten(artikelId: string): void {
+    const naechste = new Set(this.aufgeklappt());
+    if (!naechste.delete(artikelId)) naechste.add(artikelId);
+    this.aufgeklappt.set(naechste);
+  }
+
+  /** Letzter „Rest vollständig“-Schritt, damit er sich zurücknehmen lässt. */
+  readonly restSchritt = signal<RestSchritt | null>(null);
+
+  offene(fach: PruefFach): number {
+    const stand = this.stand();
+    return stand ? offeneArtikel(stand, fach).length : 0;
+  }
+
+  restVollstaendig(fach: PruefFach): void {
+    const stand = this.stand();
+    if (!stand) return;
+    const artikelIds = offeneArtikel(stand, fach);
+    this.stand.set(mitGeprueft(stand, artikelIds, true));
+    this.restSchritt.set({ fachId: fach.id, artikelIds });
+    this.sichere();
+  }
+
+  restZuruecknehmen(): void {
+    const stand = this.stand();
+    const schritt = this.restSchritt();
+    if (!stand || !schritt) return;
+    this.stand.set(mitGeprueft(stand, schritt.artikelIds, false));
+    this.restSchritt.set(null);
+    this.sichere();
   }
 
   mengeAendern(artikelId: string, wert: number): void {

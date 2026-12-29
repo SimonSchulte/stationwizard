@@ -14,6 +14,9 @@
       <mat-icon class="symbol" aria-hidden="true">{{ symbol }}</mat-icon>
     }
     <h1 class="titel" [title]="titel()">{{ titel() }}</h1>
+    @if (ungespeichert()) {
+      <span class="ungespeichert">Nicht gespeichert</span>
+    }
     <ng-content select="[seitenkopfZusatz]" />
   </div>
   <div class="aktionen">

@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -20,7 +21,7 @@ interface WartungMitFahrzeug {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-wartungen-liste',
-  imports: [RouterLink, Leerzustand, MatCheckboxModule],
+  imports: [DatePipe, RouterLink, Leerzustand, MatCheckboxModule],
   templateUrl: './wartungen-liste.html',
   styleUrl: './wartungen-liste.less',
 })

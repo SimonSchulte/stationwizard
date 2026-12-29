@@ -66,6 +66,9 @@ export class Helferpool {
   /** Ergebnis des Abgleichs mit EFS; `null`, solange keiner läuft oder er geschlossen wurde. */
   readonly efsVergleich = input<PersonalVergleich | null>(null);
 
+  /** Auf Touchscreens aus: Ziehen und Scrollen wären dort dieselbe Geste. */
+  readonly ziehbar = input(true);
+
   readonly ansicht = model<PoolAnsicht>('verfuegbar');
   protected readonly suche = signal('');
   protected readonly filter = signal<string | null>(null);

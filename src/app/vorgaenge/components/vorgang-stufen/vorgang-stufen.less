@@ -73,3 +73,32 @@
     color: var(--ci-blue);
   }
 }
+
+.kurzfassung {
+  display: none;
+  margin: 0 0 var(--space-sm);
+  font-weight: 700;
+}
+
+/* Am Handy passen sechs Namen nicht nebeneinander: Punkte bleiben, der Satz nennt die Stufe. */
+@media (max-width: 600px) {
+  .kurzfassung {
+    display: block;
+  }
+
+  .stufen {
+    overflow: visible;
+  }
+
+  .stufe {
+    flex-basis: 0;
+  }
+
+  .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

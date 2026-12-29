@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
 }
 
 .listen-inhalt {
@@ -72,7 +72,7 @@
   min-width: 0;
   display: grid;
   // Feste Breiten für Stand und Befund, damit die Spalten über alle Zeilen untereinander stehen.
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 13rem 14rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 13rem minmax(0, 1.2fr);
   align-items: baseline;
   gap: var(--space-md);
   padding: var(--space-base) var(--space-sm);
@@ -99,7 +99,6 @@
 .behaelter-befund {
   font-size: var(--font-size-sm);
   color: var(--status-ok);
-  white-space: nowrap;
 
   &.beanstandet {
     color: var(--status-warn);
@@ -115,9 +114,5 @@
   .behaelter-link {
     grid-template-columns: 1fr;
     gap: var(--space-2xs);
-  }
-
-  .behaelter-befund {
-    white-space: normal;
   }
 }

@@ -200,6 +200,30 @@ describe('PlanningEditor', () => {
     });
   });
 
+  describe('Direkter Einstieg über die Adresse', () => {
+    it('lädt die PEP des Einsatzes und gibt „Speichern“ erst nach einer Änderung frei', async () => {
+      const einsatz = testEinsatz();
+      einsaetze._vorbelegen(einsatz);
+      peps._vorbelegen(einsatz.id, testPep());
+      konfigurieren({ id: einsatz.id, data: { modus: 'einsatz' } });
+      const editor = editorBauen();
+      await vi.waitFor(() => expect(editor.laedt()).toBe(false));
+
+      expect(editor.ladeFehler()).toBe('');
+      expect(store.active()?.id).toBe(einsatz.id);
+      expect(editor.kannSpeichern()).toBe(false);
+      store.updateActive({ ...store.active()!, beschreibung: 'Neue Lage' });
+      expect(editor.kannSpeichern()).toBe(true);
+    });
+
+    it('zeigt bei einem unbekannten Einsatz einen Fehler statt eines leeren Editors', async () => {
+      konfigurieren({ id: 'gibt-es-nicht', data: { modus: 'einsatz' } });
+      const editor = editorBauen();
+      await vi.waitFor(() => expect(editor.ladeFehler()).not.toBe(''));
+      expect(store.active()).toBeNull();
+    });
+  });
+
   describe('Datei ohne Einsatz', () => {
     beforeEach(() => konfigurieren());
 

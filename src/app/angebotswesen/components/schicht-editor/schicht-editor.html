@@ -61,7 +61,20 @@
 
 <ul class="position-liste">
   @for (position of schicht().positionen; track position.id) {
-    <li class="position-zeile">
+    <li class="position-zeile" [class.zu]="!offen().has(position.id)">
+      <button
+        type="button"
+        class="position-kurz"
+        [attr.aria-expanded]="offen().has(position.id)"
+        (click)="positionUmschalten(position.id)"
+      >
+        <span class="kurz-name">{{ position.bezeichnung || 'Ohne Bezeichnung' }}</span>
+        <span class="kurz-menge">{{ mengeText(position) }}</span>
+        <strong>{{ formatEuro(positionGesamtCent(position, schicht())) }}</strong>
+        <mat-icon aria-hidden="true">{{
+          offen().has(position.id) ? 'expand_less' : 'expand_more'
+        }}</mat-icon>
+      </button>
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="position-bezeichnung">
         <mat-label>Bezeichnung</mat-label>
         <input

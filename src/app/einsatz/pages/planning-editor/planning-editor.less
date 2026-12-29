@@ -17,27 +17,14 @@
 }
 
 .einsatzleiter-field {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-unit);
-  border-left: 1px solid var(--border-light);
-  padding-left: var(--space-md);
-  margin-left: var(--space-sm);
+  width: 220px;
+}
 
-  .einsatzleiter-label {
-    font-size: 0.65rem;
-    color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    line-height: 1;
-  }
-
-  .einsatzleiter-select {
-    width: 200px;
-    font-size: 0.875rem;
-    color: var(--text-primary);
-  }
+.ungespeichert {
+  color: var(--status-warn);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 /* Toolbar inputs */
@@ -61,7 +48,7 @@
 }
 
 .toolbar-field--locked {
-  opacity: 0.55;
+  opacity: 0.75;
   cursor: default;
   border-bottom-color: var(--surface-transparent) !important;
 }
@@ -314,6 +301,7 @@
   gap: var(--space-md);
 }
 
+/* Schmal: ein Bereich zur Zeit, die Seite scrollt als Ganzes. Kopf und Bereichswahl bleiben stehen. */
 @media (max-width: 1023px) {
   :host {
     height: auto;
@@ -326,20 +314,73 @@
     overflow: visible;
   }
 
-  .editor-body {
-    flex: 0 0 65dvh;
-    min-height: calc(var(--space-md) * 20);
+  .editor-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
   }
 
-  .einsatzleiter-field {
-    border-left: 0;
-    padding-left: 0;
-    margin-left: 0;
+  .bereich-wahl {
+    margin: var(--space-sm) var(--space-md);
+
+    mat-button-toggle {
+      flex: 1 1 0;
+    }
+  }
+
+  .editor-body {
+    flex: 1 0 auto;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .pane {
+    overflow: visible;
+    border-right: 0;
+  }
+
+  .pane-posten,
+  .pane-detail,
+  .pane-roster {
+    width: auto;
+    min-width: 0;
+  }
+
+  .pane-detail {
+    padding: var(--space-md);
+  }
+
+  .pane-roster,
+  .zeigt-pool .pane-posten,
+  .zeigt-pool .pane-detail {
+    display: none;
+  }
+
+  .zeigt-pool .pane-roster {
+    display: flex;
   }
 
   .editor-toolbar .spacer,
   .date-sep {
     display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .planung-name-input {
+    min-width: 0;
+    flex: 1 1 calc(100% - 220px);
+  }
+
+  .einsatzleiter-field {
+    order: 1;
+    flex: 1 1 100%;
+  }
+
+  .detail-kopf .feld-name,
+  .detail-kopf .feld-fahrzeug {
+    flex: 1 1 100%;
+    max-width: none;
   }
 }
 
@@ -356,5 +397,25 @@
 @media (max-width: 599px) {
   .speichern-text {
     display: none;
+  }
+}
+
+.nur-lesehilfe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Am Handy reicht der eingefärbte Speichern-Knopf; der Text bräuchte eine zweite Kopfzeile. */
+@media (max-width: 600px) {
+  .ungespeichert {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

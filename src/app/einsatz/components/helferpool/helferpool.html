@@ -92,7 +92,9 @@
     (change)="filterWaehlen($event.value)"
   >
     @for (tag of filterWerte(); track tag) {
-      <mat-chip-option [value]="tag" [matTooltip]="tooltip(tag)">{{ tag }}</mat-chip-option>
+      <mat-chip-option [value]="tag"
+        ><span [matTooltip]="tooltip(tag)">{{ tag }}</span></mat-chip-option
+      >
     }
   </mat-chip-listbox>
 }
@@ -109,12 +111,15 @@
       <div
         class="person"
         cdkDrag
+        [cdkDragDisabled]="!ziehbar()"
         [cdkDragData]="ziehDaten(person)"
         (cdkDragStarted)="ziehenGestartet.emit($event)"
         (cdkDragEnded)="ziehenBeendet.emit()"
         (contextmenu)="kontextmenue.emit({ ereignis: $event, person })"
       >
-        <mat-icon class="griff" aria-hidden="true">drag_indicator</mat-icon>
+        @if (ziehbar()) {
+          <mat-icon class="griff" aria-hidden="true">drag_indicator</mat-icon>
+        }
         <app-kuerzel-avatar [name]="person.name" [kuerzel]="person.kuerzel" />
         <div class="koerper">
           <span class="name">{{ person.name }}</span>
@@ -125,6 +130,15 @@
             >
           }
         </div>
+        <button
+          matIconButton
+          class="zuteilen"
+          matTooltip="Einer freien Position zuteilen"
+          [attr.aria-label]="person.name + ' einer freien Position zuteilen'"
+          (click)="kontextmenue.emit({ ereignis: $event, person })"
+        >
+          <mat-icon>person_add</mat-icon>
+        </button>
       </div>
     } @else {
       <div class="person eingeteilt">

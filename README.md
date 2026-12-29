@@ -14,7 +14,7 @@ Zugangsdaten siehe [Einrichtung](docs/einrichtung.md).
 
 | Bereich            | Funktionen                                                                                                                                                                                                              | Aktuelle Route      |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| Startseite         | Einstieg in alle Fachbereiche, gemeinsamer Benutzer- und Verbindungsstatus                                                                                                                                              | `/#/`               |
+| Startseite         | Schnellaktionen für unterwegs, Offenes, nächste Dienste und alle Bereiche                                                                                                                                               | `/#/`               |
 | Kalender           | Monatsansicht mit Tagesagenda und Agendaliste, Ideen, Auswertung, KatS-A-Plan, Feiertage, konfigurierbarer Diensttag und HiOrg-Terminabgleich; Daten in D1                                                              | `/#/kalender`       |
 | Einsatzplanung     | Einsatzübersicht aus dem HiOrg-Kalenderfeed (Dienste/Veranstaltungen) und gespeicherte Einsatzpläne                                                                                                                     | `/#/einsatz`        |
 | Einsatzplan-Editor | Helferpool, Posten/Positionen, Qualifikationsabgleich, Zuordnung und Exporte                                                                                                                                            | `/#/einsatz/editor` |
@@ -42,28 +42,28 @@ Hinweis- und Bestätigungsdialoge nutzen den gemeinsamen `DialogDienst`. Der
 `VerlassenSchutz` warnt vor dem Verlust ungesicherter Änderungen. Taktische Zeitangaben
 und Kalenderhilfen liegen im Kern; Sommer-/Winterzeit wird dabei berücksichtigt.
 
-| Pfad                           | Verantwortung                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `src/app/ausbildung/`          | Kalender: D1-Anbindung, Excel-Import/-Download, Planoperationen, Monats-/Listen-/Jahresansicht    |
-| `src/app/einsatz/`             | Einsatzmodelle, Qualifikationsmatching, EFS-Mapping, PEP-/PDF-Export und Editor                   |
-| `src/app/fahrzeuge/`           | Fahrzeugstammdaten, Wartungstermine, Kilometerstände, Änderungsprotokoll; D1 als Persistenz       |
-| `src/app/personal/`            | HiOrg-Personal (nur Anzeige), Führerscheinliste, Ehrungen und Ehrungsantrag                       |
-| `src/app/material/`            | Prüfvorlagen, Behälter, Fahrzeugcheck und Freigabe öffentlicher Checks                            |
-| `src/app/angebotswesen/`       | Preiskatalog und Angebotskalkulation                                                              |
-| `src/app/aufgaben/`            | Seite „Offene Aufgaben“; die Quellen melden die Fachmodule über `provideAufgabenquelle()` an      |
-| `src/app/benutzerverwaltung/`  | Rollenvergabe an bereits angemeldete Personen                                                     |
-| `src/app/systemkonfiguration/` | Betriebseinstellungen aus fester Schlüsselliste                                                   |
-| `src/app/verwaltung/`          | Nur Einstieg in administrative Seiten; Fachlogik bleibt beim Fachmodul                            |
-| `src/app/kern/`                | Startseite, `WorkerClient`, Dialoge, Aufgabenvertrag und -store, Kalender-, Text-, PDF-Grundlagen |
-| `src/app/app.*`                | Gemeinsame Shell, Navigation und Anwendungsrouten                                                 |
-| `src/tokens.less`              | Gemeinsame Design-Tokens (`--ci-*`, `--kat-*`, `--space-*`, `--surface-*`, Statusfarben)          |
-| `src/styles.less`              | Typografie und globale Oberflächenregeln; bindet `tokens.less` ein                                |
-| `src/theme.scss`               | Ein Material-Theme für alle Fachbereiche                                                          |
-| `oeffentlich/`                 | Zweites, sehr kleines Build-Ziel für die öffentliche Kilometermeldung und den öffentlichen Check  |
-| `worker/src/`                  | Access-Prüfung, feste API-Routen, D1-Module, EFS-/Nextcloud-/HiOrg-Anbindung, Mailversand         |
-| `worker/migrations/`           | D1-Schemata je Datenbank                                                                          |
-| `worker/tests/`                | Worker-Tests und isolierter Test der Static Assets mit workerd                                    |
-| `docs/`                        | Einrichtung, Konzepte, Verifizierungsstand und bekannte Grenzen                                   |
+| Pfad                           | Verantwortung                                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `src/app/ausbildung/`          | Kalender: D1-Anbindung, Excel-Import/-Download, Planoperationen, Monats-/Listen-/Jahresansicht   |
+| `src/app/einsatz/`             | Einsatzmodelle, Qualifikationsmatching, EFS-Mapping, PEP-/PDF-Export und Editor                  |
+| `src/app/fahrzeuge/`           | Fahrzeugstammdaten, Wartungstermine, Kilometerstände, Änderungsprotokoll; D1 als Persistenz      |
+| `src/app/personal/`            | HiOrg-Personal (nur Anzeige), Führerscheinliste, Ehrungen und Ehrungsantrag                      |
+| `src/app/material/`            | Prüfvorlagen, Behälter, Fahrzeugcheck und Freigabe öffentlicher Checks                           |
+| `src/app/angebotswesen/`       | Preiskatalog und Angebotskalkulation                                                             |
+| `src/app/aufgaben/`            | Seite „Offene Aufgaben“; die Quellen melden die Fachmodule über `provideAufgabenquelle()` an     |
+| `src/app/benutzerverwaltung/`  | Rollenvergabe an bereits angemeldete Personen                                                    |
+| `src/app/systemkonfiguration/` | Betriebseinstellungen aus fester Schlüsselliste                                                  |
+| `src/app/verwaltung/`          | Nur Einstieg in administrative Seiten; Fachlogik bleibt beim Fachmodul                           |
+| `src/app/kern/`                | `WorkerClient`, Dialoge, Aufgabenvertrag und -store, Kalender-, Text-, PDF-Grundlagen            |
+| `src/app/app.*`                | Gemeinsame Shell, Navigation und Anwendungsrouten                                                |
+| `src/tokens.less`              | Gemeinsame Design-Tokens (`--ci-*`, `--kat-*`, `--space-*`, `--surface-*`, Statusfarben)         |
+| `src/styles.less`              | Typografie und globale Oberflächenregeln; bindet `tokens.less` ein                               |
+| `src/theme.scss`               | Ein Material-Theme für alle Fachbereiche                                                         |
+| `oeffentlich/`                 | Zweites, sehr kleines Build-Ziel für die öffentliche Kilometermeldung und den öffentlichen Check |
+| `worker/src/`                  | Access-Prüfung, feste API-Routen, D1-Module, EFS-/Nextcloud-/HiOrg-Anbindung, Mailversand        |
+| `worker/migrations/`           | D1-Schemata je Datenbank                                                                         |
+| `worker/tests/`                | Worker-Tests und isolierter Test der Static Assets mit workerd                                   |
+| `docs/`                        | Einrichtung, Konzepte, Verifizierungsstand und bekannte Grenzen                                  |
 
 Nextcloud- und HiOrg-Aufrufe gehen ausschließlich an API-Pfade derselben Origin; der Worker
 kontaktiert diese Systeme serverseitig. Öffentliche Feiertagsdaten werden weiterhin direkt
@@ -249,9 +249,9 @@ Details zu Secrets, Access-Richtlinie und Domainanbindung stehen im
 
 Der Kalender behält `mobilAnsicht` und die untere Navigation bis einschließlich 780 Pixel
 bei; dort startet er in der Listenansicht. Das Monatsraster scrollt horizontal in seinem
-Rahmen und bleibt eine Desktop-Darstellung. Für den Einsatzplaner sind responsive
-Anpassungen vorbereitet; für umfangreiche Zuordnungen wird vorerst Desktopbedienung
-empfohlen.
+Rahmen und bleibt eine Desktop-Darstellung. Der PEP-Editor ist bis
+1023 Pixel einspaltig und ohne Ziehen bedienbar; für umfangreiche Pläne bleibt der Desktop
+bequemer.
 
 Eine eigenständige mobile App ist nicht umgesetzt. Ein Entwurf dazu, einschließlich der
 beiden blockierenden Punkte Anmeldung in einer WebView und Erreichbarkeit von

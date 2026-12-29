@@ -63,6 +63,9 @@ export class PositionZeile {
   /** Passende verfügbare Einsatzkräfte für eine freie Position, beste zuerst. */
   readonly vorschlaege = input<readonly Vorschlag[]>([]);
 
+  /** Auf Touchscreens aus: Ziehen und Scrollen wären dort dieselbe Geste. */
+  readonly ziehbar = input(true);
+
   readonly kontextmenue = output<MouseEvent>();
   readonly postenfuehrerUmschalten = output<void>();
   readonly bezeichnungGeaendert = output<string>();

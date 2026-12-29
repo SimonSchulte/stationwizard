@@ -39,7 +39,15 @@
   text-overflow: ellipsis;
 }
 
+.ungespeichert {
+  flex: 0 0 auto;
+  color: var(--status-warn);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
 .aktionen {
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -56,8 +64,29 @@
     font: var(--mat-sys-title-medium);
   }
 
+  /* Titel und Aktionen teilen sich die Zeile, solange beides passt; ein langer Titel bricht auf
+     zwei Zeilen um, statt eine eigene Aktionszeile zu erzwingen. */
+  .titelzeile {
+    flex: 1 1 140px;
+  }
+
+  /* Neben dem Zurück-Pfeil bringt das Symbol keine Orientierung, kostet aber Platz für den Titel. */
+  a + .symbol {
+    display: none;
+  }
+
+  .titel {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
   .aktionen {
-    flex: 1 1 100%;
-    justify-content: flex-start;
+    flex: 0 1 auto;
+    gap: var(--space-xs);
   }
 }

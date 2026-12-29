@@ -1,28 +1,23 @@
 <app-seitenkopf titel="Einsatzplanung" icon="event_note">
-  <app-verbindungsstatus
-    class="verbindungsstatus"
-    [verbunden]="quelle.erreichbar()"
-    [text]="quelle.erreichbar() ? 'HiOrg-Kalender verbunden' : 'HiOrg-Kalender nicht verbunden'"
-    [tooltip]="
-      quelle.fehler() ||
-      (quelle.erreichbar() ? 'HiOrg-Kalenderfeed erreichbar' : 'HiOrg-Kalender nicht verbunden')
-    "
-  />
-  @if (efs.zustand() !== 'ungeprueft') {
+  @if (quelle.zustand() !== 'ungeprueft' && !quelle.laedt() && !quelle.erreichbar()) {
     <app-verbindungsstatus
       class="verbindungsstatus"
-      [verbunden]="efs.erreichbar()"
-      [text]="efs.erreichbar() ? 'EFS verbunden' : 'EFS nicht verbunden'"
-      [tooltip]="
-        efs.fehler() ||
-        (efs.erreichbar()
-          ? 'EFS erreichbar – Veranstaltungen werden über den Titel abgeglichen'
-          : 'EFS nicht verbunden')
-      "
+      [verbunden]="false"
+      text="HiOrg-Kalender nicht verbunden"
+      [tooltip]="quelle.fehler()"
+    />
+  }
+  @if (efs.zustand() !== 'ungeprueft' && !efs.erreichbar()) {
+    <app-verbindungsstatus
+      class="verbindungsstatus"
+      [verbunden]="false"
+      text="EFS nicht verbunden"
+      [tooltip]="efs.fehler()"
     />
   }
   <button
     matIconButton
+    class="nur-breit"
     matTooltip="Aktualisieren"
     aria-label="Einsätze aktualisieren"
     (click)="aktualisieren()"
@@ -30,13 +25,17 @@
   >
     <mat-icon>refresh</mat-icon>
   </button>
-  <button matButton="filled" (click)="einsatzAnlegen()">
-    <mat-icon>add</mat-icon> Einsatz anlegen
+  <button matButton="filled" aria-label="Einsatz anlegen" (click)="einsatzAnlegen()">
+    <mat-icon>add</mat-icon> <span class="nur-breit">Einsatz anlegen</span
+    ><span class="nur-schmal">Anlegen</span>
   </button>
   <button matIconButton [matMenuTriggerFor]="weitere" aria-label="Weitere Aktionen">
     <mat-icon>more_vert</mat-icon>
   </button>
   <mat-menu #weitere="matMenu">
+    <button mat-menu-item class="nur-schmal" (click)="aktualisieren()" [disabled]="quelle.laedt()">
+      <mat-icon>refresh</mat-icon> Aktualisieren
+    </button>
     <button mat-menu-item (click)="loadFromFile()">
       <mat-icon>folder_open</mat-icon> Datei öffnen
     </button>
@@ -78,41 +77,46 @@
           Vergangen ({{ einsatzListe().vergangen.length }})
         </mat-button-toggle>
       </mat-button-toggle-group>
-      <mat-button-toggle-group
-        class="art"
-        aria-label="Art"
-        hideSingleSelectionIndicator
-        [value]="art()"
-        (change)="art.set($event.value)"
-      >
-        <mat-button-toggle value="alle">Alle</mat-button-toggle>
-        <mat-button-toggle value="dienst">Dienste</mat-button-toggle>
-        <mat-button-toggle value="termin">Veranstaltungen</mat-button-toggle>
-      </mat-button-toggle-group>
-      <mat-chip-listbox class="filter" multiple aria-label="Einsätze filtern">
-        <mat-chip-option [selected]="pepFehlt()" (selectionChange)="pepFehlt.set($event.selected)">
-          PEP fehlt
-        </mat-chip-option>
-        <mat-chip-option
-          [selected]="aufbauFehlt()"
-          (selectionChange)="aufbauFehlt.set($event.selected)"
+      <app-filterbereich [aktiv]="anzahlFilter()">
+        <mat-button-toggle-group
+          class="art"
+          aria-label="Art"
+          hideSingleSelectionIndicator
+          [value]="art()"
+          (change)="art.set($event.value)"
         >
-          Aufbau fehlt
-        </mat-chip-option>
-        <mat-chip-option
-          [selected]="ohneHiorg()"
-          (selectionChange)="ohneHiorg.set($event.selected)"
-        >
-          ohne HiOrg
-        </mat-chip-option>
-        <mat-chip-option
-          [selected]="ohneEfs()"
-          [disabled]="!efs.erreichbar()"
-          (selectionChange)="ohneEfs.set($event.selected)"
-        >
-          ohne EFS-Treffer
-        </mat-chip-option>
-      </mat-chip-listbox>
+          <mat-button-toggle value="alle">Alle</mat-button-toggle>
+          <mat-button-toggle value="dienst">Dienste</mat-button-toggle>
+          <mat-button-toggle value="termin">Veranstaltungen</mat-button-toggle>
+        </mat-button-toggle-group>
+        <mat-chip-listbox class="filter" multiple aria-label="Einsätze filtern">
+          <mat-chip-option
+            [selected]="pepFehlt()"
+            (selectionChange)="pepFehlt.set($event.selected)"
+          >
+            PEP fehlt
+          </mat-chip-option>
+          <mat-chip-option
+            [selected]="aufbauFehlt()"
+            (selectionChange)="aufbauFehlt.set($event.selected)"
+          >
+            Aufbau fehlt
+          </mat-chip-option>
+          <mat-chip-option
+            [selected]="ohneHiorg()"
+            (selectionChange)="ohneHiorg.set($event.selected)"
+          >
+            ohne HiOrg
+          </mat-chip-option>
+          <mat-chip-option
+            [selected]="ohneEfs()"
+            [disabled]="!efs.erreichbar()"
+            (selectionChange)="ohneEfs.set($event.selected)"
+          >
+            ohne EFS-Treffer
+          </mat-chip-option>
+        </mat-chip-listbox>
+      </app-filterbereich>
     </div>
 
     @if (einsatzListeFehler() && !einsatzListeGeladen()) {
