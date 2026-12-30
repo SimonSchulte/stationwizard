@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { heuteIso } from '../../kern/kalender/datum';
 import { WorkerClient, WorkerFehler } from '../../kern/worker-client';
+import { ZURUECK_MONATE, monatMitAbstand } from './hiorg-veranstaltungen';
 import { HiorgVeranstaltungenQuelle } from './hiorg-veranstaltungen-quelle.service';
 
 /** Feed-Eintrag im Rohformat der Worker-Antwort; 2026-12-05 10:00–20:30 Berliner Zeit. */
@@ -13,6 +15,9 @@ function roh(id: number, name: string, typ: 'dienst' | 'termin' = 'dienst') {
     typ,
   };
 }
+
+/** Das Rückwärtsfenster hängt vom heutigen Tag ab, nie von einem festen Monat. */
+const rueckwaerts = () => `monat=${monatMitAbstand(heuteIso(), -ZURUECK_MONATE)}`;
 
 describe('HiorgVeranstaltungenQuelle', () => {
   const json = vi.fn();
@@ -29,7 +34,7 @@ describe('HiorgVeranstaltungenQuelle', () => {
   it('fragt den Feed für ein Vorwärts- und ein Rückwärtsfenster ab und führt sie zusammen', async () => {
     json.mockImplementation(async (pfad: string) => ({
       status: 'OK',
-      eintraege: pfad.includes('monat=2026-05') ? [roh(1, 'Alt')] : [roh(2, 'Neu')],
+      eintraege: pfad.includes(rueckwaerts()) ? [roh(1, 'Alt')] : [roh(2, 'Neu')],
     }));
 
     await quelle.laden();
@@ -61,7 +66,7 @@ describe('HiorgVeranstaltungenQuelle', () => {
 
   it('behält bei einem fehlenden Fenster die übrigen Einträge, meldet aber den Fehler', async () => {
     json.mockImplementation(async (pfad: string) => {
-      if (pfad.includes('monat=2026-05')) throw new WorkerFehler('kaputt', 502);
+      if (pfad.includes(rueckwaerts())) throw new WorkerFehler('kaputt', 502);
       return { status: 'OK', eintraege: [roh(2, 'Neu')] };
     });
     await quelle.laden();
