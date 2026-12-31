@@ -4000,7 +4000,7 @@ der Führerscheinliste erfasst (Vorschläge aus vorhandenen Werten, Filter „Oh
 Word-Dokuments eingetragen. Abhaken und Unterschrift bleiben auf dem Papier (`docs/konzept-fuehrerscheinkontrolle.md`).
 
 **Migration `0032_fuehrerschein_angaben.sql` vor dem Deployment einspielen** (`wrangler d1 migrations apply BENUTZER_DB`);
-sie ist noch nicht angewendet. Ohne sie bleibt die Liste nutzbar, die Behördenfelder sind gesperrt.
+am 2026-12-31 auf der Produktionsdatenbank angewendet und in `d1_migrations` eingetragen. Ohne sie bleibt die Liste nutzbar, die Behördenfelder sind gesperrt.
 
 **Geprüft:** Produktionsbuild, App-, öffentliche und Worker-Tests (echtes SQLite mit den Migrationen), Formatprüfung,
 `test:spa`, Deployment-Trockenlauf; Chromium bei 1400 und 390 px mit gestubbter API und erfundenen Daten: Vorschlag
