@@ -4009,7 +4009,11 @@ Testabbild ist die Ortsspalte kein Formularfeld), echte HiOrg-Daten, echte Gerä
 
 ## Testseite Kamera-Erkennung – 2026-12-31
 
-Machbarkeitstest ohne Menüpunkt, nur über die Adresse erreichbar (`docs/konzept-fuehrerscheinkontrolle.md`, Abschnitt „Kamera-Erkennung“). In Chromium
+Machbarkeitstest ohne Menüpunkt, Einstieg über die Führerscheinliste (`docs/konzept-fuehrerscheinkontrolle.md`, Abschnitt „Kamera-Erkennung“). In Chromium
 mit künstlichem Kamerabild erfundener Karten: sauber sowie schräg, verrauscht und kontrastarm jeweils in unter einer
 Sekunde gefunden, eine unbekannte Nummer nicht zugeordnet, kein Fremdabruf. **Nicht geprüft:** echte Karten, echte
 Handykameras, Safari.
+
+## Führerscheinkontrolle auf der Startseite – 2026-12-31
+
+Vierte Schnellaktion „Führerscheine kontrollieren“ öffnet die Führerscheinliste; dort führt ein Link zum Kameratest.

@@ -33,7 +33,7 @@ Verlässt eine Person HiOrg, bleibt ihre Zeile (Id und Behörde) liegen. Eine Be
 ## Kamera-Erkennung (Test)
 
 Die Nummer soll per Handykamera gelesen und der passende Eintrag gesucht werden, damit nur noch auf dem Papier abgehakt
-werden muss. Ob das mit echten Karten klappt, zeigt die **Testseite** `/personal/fuehrerschein-scan-test` (ohne Menüpunkt).
+werden muss. Ob das mit echten Karten klappt, zeigt die **Testseite** `/personal/fuehrerschein-scan-test` (Einstieg über die Führerscheinliste, kein Menüpunkt).
 Sie wird nach dem Test durch die fertige Funktion ersetzt.
 
 - **Tesseract.js** 7 läuft im Browser. Programm und englische Sprachdaten liefert die App selbst unter `/texterkennung/`
