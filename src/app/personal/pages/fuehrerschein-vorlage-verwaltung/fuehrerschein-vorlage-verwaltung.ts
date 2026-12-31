@@ -37,7 +37,7 @@ const ARTEN: Readonly<Record<VorlagenSeite, SeitenArt>> = {
   fuehrerschein: {
     titel: 'Führerschein-Vorlage',
     beschreibung:
-      'Die Word-Vorlage, die die Führerscheinliste beim Herunterladen füllt (Name, Führerscheindatum und -nummer je Person). Die übrigen Spalten der Vorlage – Ausstellungsort, Fahrgastbeförderung, Prüfung und Unterschrift – bleiben für die Eintragung von Hand.',
+      'Die Word-Vorlage, die die Führerscheinliste beim Herunterladen füllt (Name, ausstellende Behörde, Führerscheindatum und -nummer je Person). Die übrigen Spalten der Vorlage – Fahrgastbeförderung, Prüfung und Unterschrift – bleiben für die Eintragung von Hand.',
     endung: /\.docx$/i,
     endungText: '.docx',
     accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',

@@ -81,8 +81,8 @@ async function dokumentXmlAus(blob: Blob): Promise<string> {
 describe('fuehrerscheinDokumentFuellen', () => {
   it('füllt Name, Datum und Nummer in je eine neue Zeile pro Person', async () => {
     const blob = await fuehrerscheinDokumentFuellen(await vorlageDocx(), [
-      { name: 'Beispiel, Erika', datum: '01.11.1995', nummer: '7B9205K0C65' },
-      { name: 'Muster, Max', datum: '15.06.2020', nummer: 'B072RRE2I50' },
+      { name: 'Beispiel, Erika', ort: '', datum: '01.11.1995', nummer: '7B9205K0C65' },
+      { name: 'Muster, Max', ort: '', datum: '15.06.2020', nummer: 'B072RRE2I50' },
     ]);
     const xml = await dokumentXmlAus(blob);
     expect(xml).toContain('Beispiel, Erika');
@@ -97,7 +97,7 @@ describe('fuehrerscheinDokumentFuellen', () => {
 
   it('lässt Spalten ohne Formularfeld unverändert', async () => {
     const blob = await fuehrerscheinDokumentFuellen(await vorlageDocx(), [
-      { name: 'Beispiel, Erika', datum: '01.11.1995', nummer: '7B9205K0C65' },
+      { name: 'Beispiel, Erika', ort: '', datum: '01.11.1995', nummer: '7B9205K0C65' },
     ]);
     const xml = await dokumentXmlAus(blob);
     // Die leere Abschlusszeile enthält weiterhin die ursprünglichen Platzhalterläufe.
@@ -105,9 +105,42 @@ describe('fuehrerscheinDokumentFuellen', () => {
     expect((letzteZeile.match(/<w:t> <\/w:t>/g) ?? []).length).toBeGreaterThan(0);
   });
 
+  it('trägt die Behörde in die Ortsspalte ein, auch ohne Formularfeld', async () => {
+    const blob = await fuehrerscheinDokumentFuellen(await vorlageDocx(), [
+      { name: 'Beispiel, Erika', ort: 'Bielefeld & Umland', datum: '01.11.1995', nummer: 'N1' },
+      { name: 'Muster, Max', ort: '', datum: '15.06.2020', nummer: 'N2' },
+    ]);
+    const zeilen = (await dokumentXmlAus(blob)).split('<w:tr>').slice(2);
+    const ortsspalte = zeilen.map((zeile) =>
+      zeile
+        .split('<w:tc>')[2]!
+        .replace(/<[^>]*>/g, '')
+        .trim(),
+    );
+    // Gefüllt, ohne Angabe frei, leere Abschlusszeile.
+    expect(ortsspalte).toEqual(['Bielefeld &amp; Umland', '', '']);
+  });
+
+  it('füllt die Ortsspalte auch in einem leeren, selbstschließenden Absatz', async () => {
+    const xml = vorlageXml().replace(
+      `</w:tc>${einfacheZelle(1000)}<w:tc>`,
+      '</w:tc><w:tc><w:p w:rsidR="1"/></w:tc><w:tc>',
+    );
+    expect(xml).toContain('<w:p w:rsidR="1"/>');
+    const archiv = await zipSchreiben([
+      { name: 'word/document.xml', daten: new TextEncoder().encode(xml) },
+    ]);
+    const blob = await fuehrerscheinDokumentFuellen(archiv.buffer as ArrayBuffer, [
+      { name: 'Beispiel, Erika', ort: 'Herford', datum: '', nummer: 'N1' },
+    ]);
+    expect(await dokumentXmlAus(blob)).toContain(
+      '<w:p w:rsidR="1"><w:r><w:t xml:space="preserve">Herford</w:t></w:r></w:p>',
+    );
+  });
+
   it('behält Schriftformatierung des Ergebnislaufs bei', async () => {
     const blob = await fuehrerscheinDokumentFuellen(await vorlageDocx(), [
-      { name: 'Beispiel, Erika', datum: '01.11.1995', nummer: '7B9205K0C65' },
+      { name: 'Beispiel, Erika', ort: '', datum: '01.11.1995', nummer: '7B9205K0C65' },
     ]);
     const xml = await dokumentXmlAus(blob);
     expect(xml).toContain(
@@ -117,7 +150,7 @@ describe('fuehrerscheinDokumentFuellen', () => {
 
   it('maskiert XML-Sonderzeichen im Namen', async () => {
     const blob = await fuehrerscheinDokumentFuellen(await vorlageDocx(), [
-      { name: 'Müller & Söhne <Test>', datum: '', nummer: '' },
+      { name: 'Müller & Söhne <Test>', ort: '', datum: '', nummer: '' },
     ]);
     const xml = await dokumentXmlAus(blob);
     expect(xml).toContain('Müller &amp; Söhne &lt;Test&gt;');

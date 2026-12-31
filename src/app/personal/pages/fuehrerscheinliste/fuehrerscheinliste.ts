@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -30,6 +31,8 @@ import {
   type FuehrerscheinDokumentZeile,
 } from '../../services/fuehrerschein-dokument';
 import { fuehrerscheindatumAnzeige } from '../../services/fuehrerschein-anzeige';
+import { BehoerdeFeld } from '../../components/behoerde-feld/behoerde-feld';
+import { FuehrerscheinAngabenService } from '../../services/fuehrerschein-angaben.service';
 import {
   FuehrerscheinVorlageService,
   type FuehrerscheinVorlageMetadaten,
@@ -49,12 +52,15 @@ import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
  * standardmäßig sichtbar sind. Ein eigener Abruf beim Öffnen statt eines
  * geteilten Zwischenspeichers: die Daten sollen nicht länger als nötig im
  * Speicher bleiben (siehe `AbrufPuffer`-Dokumentation zur bewussten
- * Nichtnutzung hier).
+ * Nichtnutzung hier). Die ausstellende Behörde kennt HiOrg nicht; sie liegt je HiOrg-Id in der
+ * eigenen Datenbank (`fuehrerschein-angaben.service.ts`) und wird hier erfasst.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-fuehrerscheinliste',
   imports: [
+    BehoerdeFeld,
+    MatButtonToggleModule,
     Filterbereich,
     Suchfeld,
     Leerzustand,
@@ -78,8 +84,9 @@ import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
 export class Fuehrerscheinliste implements OnInit {
   private readonly hiorg = inject(HiorgPersonalService);
   private readonly vorlageDienst = inject(FuehrerscheinVorlageService);
+  private readonly angabenDienst = inject(FuehrerscheinAngabenService);
 
-  readonly spalten = ['name', 'gruppen', 'klassen', 'beschraenkung', 'nummer', 'datum'];
+  readonly spalten = ['name', 'gruppen', 'klassen', 'beschraenkung', 'nummer', 'datum', 'behoerde'];
   readonly verbindung = this.hiorg.verbindung;
   readonly laedt = signal(false);
   readonly fehler = signal('');
@@ -91,13 +98,31 @@ export class Fuehrerscheinliste implements OnInit {
   readonly dokumentWirdErstellt = signal(false);
   readonly dokumentFehler = signal('');
 
+  /** Gespeicherte Behörde je HiOrg-Id; `null`, solange sie nicht geladen werden konnte. */
+  readonly behoerden = signal<ReadonlyMap<string, string> | null>(null);
+  readonly behoerdenFehler = signal('');
+  readonly behoerdeFehler = signal('');
+  readonly behoerdeEntwurf = signal<ReadonlyMap<string, string>>(new Map());
+  readonly behoerdeFilter = signal<'alle' | 'ohne'>('alle');
+  readonly behoerdeVorschlaege = computed(() =>
+    [...new Set(this.behoerden()?.values())].sort((a, b) => a.localeCompare(b, 'de')),
+  );
+  /** Laufende Speichervorgänge je Person; sie laufen je Person nacheinander. */
+  private readonly behoerdeLaeuft = new Map<string, Promise<boolean>>();
+
   readonly gruppen = computed(() => gruppenSammeln(this.personen()));
   readonly gruppenAuswahl = signal<string[]>([]);
 
   readonly gefiltert = computed(() => {
     const suche = this.suche().trim().toLocaleLowerCase('de');
     const auswahl = this.gruppenAuswahl();
-    const personen = this.personen().filter((person) => passtZuGruppen(person.gruppen, auswahl));
+    const behoerden = this.behoerden();
+    const nurOhne = behoerden !== null && this.behoerdeFilter() === 'ohne';
+    const personen = this.personen().filter(
+      (person) =>
+        passtZuGruppen(person.gruppen, auswahl) &&
+        (!nurOhne || (this.hatNummer(person) && !behoerden.has(person.id))),
+    );
     if (!suche) return personen;
     return personen.filter((person) =>
       [person.nachname, person.vorname, ...(person.fahrerlaubnis?.klassen ?? [])].some((teil) =>
@@ -114,6 +139,7 @@ export class Fuehrerscheinliste implements OnInit {
         if (!nummer) return null;
         return {
           name: `${person.nachname}, ${person.vorname}`,
+          ort: this.behoerden()?.get(person.id) ?? '',
           datum: fuehrerscheindatumAnzeige(person.fahrerlaubnis?.fuehrerscheindatum),
           nummer,
         };
@@ -132,7 +158,8 @@ export class Fuehrerscheinliste implements OnInit {
     this.fehler.set('');
     try {
       if ((await this.hiorg.verbindungLaden()) === 'verbunden') {
-        this.personen.set(await this.hiorg.personalLaden());
+        const [personen] = await Promise.all([this.hiorg.personalLaden(), this.behoerdenLaden()]);
+        this.personen.set(personen);
       } else {
         this.personen.set([]);
       }
@@ -143,6 +170,82 @@ export class Fuehrerscheinliste implements OnInit {
     } finally {
       this.laedt.set(false);
     }
+  }
+
+  /** Ein Fehler hier sperrt nur die Behördenfelder, nicht die Liste aus HiOrg. */
+  async behoerdenLaden(): Promise<void> {
+    this.behoerdenFehler.set('');
+    try {
+      // Ein Neuladen darf keinen gerade gespeicherten Wert mit dem älteren Stand überschreiben.
+      await Promise.all(this.behoerdeLaeuft.values());
+      this.behoerden.set(await this.angabenDienst.laden());
+    } catch (fehler) {
+      this.behoerden.set(null);
+      this.behoerdenFehler.set(
+        fehler instanceof Error
+          ? fehler.message
+          : 'Die ausstellenden Behörden konnten nicht geladen werden.',
+      );
+    }
+  }
+
+  /** Nur diese Personen stehen im Word-Dokument, nur bei ihnen wird die Behörde erfasst. */
+  hatNummer(person: HiorgPerson): boolean {
+    return !!person.fahrerlaubnis?.fuehrerscheinnummer;
+  }
+
+  behoerdeText(person: HiorgPerson): string {
+    return this.behoerdeEntwurf().get(person.id) ?? this.behoerden()?.get(person.id) ?? '';
+  }
+
+  behoerdeGeaendert(person: HiorgPerson, text: string): void {
+    this.behoerdeEntwurf.update((alt) => new Map(alt).set(person.id, text));
+  }
+
+  /** Speichert die Eingabe, sofern sie sich geändert hat. `false`, wenn sie ungespeichert blieb. */
+  behoerdeSpeichern(id: string): Promise<boolean> {
+    const vorher = this.behoerdeLaeuft.get(id) ?? Promise.resolve(true);
+    const lauf = vorher.then(() => this.behoerdeSchreiben(id));
+    this.behoerdeLaeuft.set(id, lauf);
+    void lauf.finally(() => {
+      if (this.behoerdeLaeuft.get(id) === lauf) this.behoerdeLaeuft.delete(id);
+    });
+    return lauf;
+  }
+
+  private async behoerdeSchreiben(id: string): Promise<boolean> {
+    const entwurf = this.behoerdeEntwurf().get(id);
+    if (entwurf === undefined) return true;
+    const behoerden = this.behoerden();
+    if (!behoerden) return false;
+    const neu = entwurf.trim().replace(/\s+/g, ' ');
+    if (neu !== (behoerden.get(id) ?? '')) {
+      this.behoerdeFehler.set('');
+      try {
+        await this.angabenDienst.behoerdeSetzen(id, neu || null);
+      } catch (fehler) {
+        this.behoerdeFehler.set(
+          'Die ausstellende Behörde wurde nicht gespeichert. ' +
+            (fehler instanceof Error ? fehler.message : ''),
+        );
+        return false;
+      }
+      this.behoerden.update((alt) => {
+        const stand = new Map(alt);
+        if (neu) stand.set(id, neu);
+        else stand.delete(id);
+        return stand;
+      });
+    }
+    // Während des Speicherns weitergetippt: die neuere Eingabe bleibt stehen.
+    if (this.behoerdeEntwurf().get(id) === entwurf) {
+      this.behoerdeEntwurf.update((alt) => {
+        const rest = new Map(alt);
+        rest.delete(id);
+        return rest;
+      });
+    }
+    return true;
   }
 
   async vorlageLaden(): Promise<void> {
@@ -174,6 +277,13 @@ export class Fuehrerscheinliste implements OnInit {
     this.dokumentWirdErstellt.set(true);
     this.dokumentFehler.set('');
     try {
+      const offen = [...this.behoerdeEntwurf().keys()];
+      const gespeichert = await Promise.all(offen.map((id) => this.behoerdeSpeichern(id)));
+      if (gespeichert.includes(false)) {
+        throw new Error(
+          'Das Dokument wurde nicht erstellt, weil eine ausstellende Behörde noch nicht gespeichert ist.',
+        );
+      }
       const vorlage = await this.vorlageDienst.datenLaden();
       const blob = await fuehrerscheinDokumentFuellen(vorlage, this.dokumentZeilen());
       dateiHerunterladen(

@@ -290,6 +290,8 @@ Prüfungen und offene Abnahmegrenzen.
 | `/hiorg/verbinden`, `/hiorg/rueckruf`               | GET                 | OAuth-Seitenaufrufe (hinter Access); Token bleiben im Worker                                           |
 | `/api/personal/fuehrerschein-vorlage`               | GET / PUT           | Word-Vorlage der Führerscheinliste: Metadaten bzw. Ersetzen; Update nur mit `If-Match`                 |
 | `/api/personal/fuehrerschein-vorlage/datei`         | GET                 | Rohinhalt der Vorlage; der Worker liest ihn nie, er verwahrt sie nur                                   |
+| `/api/personal/fuehrerschein-angaben`               | GET                 | Ausstellende Behörde je HiOrg-Id, alle in einem Aufruf                                                 |
+| `/api/personal/fuehrerschein-angaben/<HiOrg-Id>`    | PUT                 | Setzt oder löscht (`null`) die ausstellende Behörde; ohne Version                                      |
 | `/api/personal/ehrungen`                            | GET                 | Ehrungen aller Personen mit Version je Person                                                          |
 | `/api/personal/ehrungen/<UUID>`                     | PUT / DELETE        | Erhaltene Auszeichnungen, Eintrittsdatum, Verdienste; Update nur mit `If-Match`                        |
 | `/api/personal/ehrungen/import`                     | POST                | Sammelimport für Stunden bzw. Eintrittsdaten; Ergebnis je Eintrag                                      |
@@ -1051,9 +1053,9 @@ nicht als Hierarchie gedeutet. Weitere Endpunkte oder Scopes erst nach Nachweis 
 echte API.
 
 Die Führerscheinliste füllt beim Herunterladen eine im Verwaltungsbereich hinterlegte
-Word-Vorlage (`.docx`) mit Name, Führerscheindatum und -nummer je Person –
+Word-Vorlage (`.docx`) mit Name, ausstellender Behörde, Führerscheindatum und -nummer je Person –
 `src/app/personal/services/fuehrerschein-dokument.ts` – statt eines eigenen CSV-Formats.
-Nur diese drei Spalten werden befüllt; die übrigen (Ausstellungsort, Fahrgastbeförderung,
+Nur diese vier Spalten werden befüllt; die übrigen (Fahrgastbeförderung,
 Prüfung, Unterschrift) bleiben für die Eintragung von Hand, wie der Bearbeitungshinweis der
 Vorlage es vorsieht. Die Vorlage trägt `w:documentProtection w:edit="forms"`: Word lässt
 Menschen darin nur die vorhandenen Formularfelder ausfüllen. Diese Sperre wirkt
@@ -1067,6 +1069,14 @@ Feld, in geöffnetem Word weiterhin ausfüllbar. Das Füllen läuft bewusst im B
 ausschließlich unkomprimiert), nicht im Worker: der Worker verwahrt die Vorlage nur binär,
 ohne sie je zu lesen. Aufgenommen werden nur Personen mit erfasster Führerscheinnummer –
 für alle anderen gäbe es nichts einzutragen.
+
+Die **ausstellende Behörde** liefert HiOrg nicht. Sie liegt je HiOrg-Id in `fuehrerschein_angaben` (`BENUTZER_DB`,
+Migration `0032`, `worker/src/fuehrerschein-angaben.ts`, Konzept `docs/konzept-fuehrerscheinkontrolle.md`) – ohne Name,
+Nummer oder Datum des Führerscheins und ohne Version (idempotenter Einzelwert). Weitere Zusatzangaben werden eine eigene
+Spalte, keine frei benannten Felder; das Löschen mit `null` entfernt derzeit die ganze Zeile. Erfasst wird sie auf der
+Führerscheinliste (`BehoerdeFeld`, Speichern beim Verlassen des Feldes) nur bei Personen mit Führerscheinnummer. Die
+Ortsspalte der Vorlage ist kein Formularfeld, deshalb ergänzt `zellenTextErgaenzen()` dort einen Textlauf; ohne Angabe
+bleibt sie frei. Das Abhaken der Kontrolle bleibt auf dem Papier.
 
 Die Vorlage selbst liegt als einzelne, versionierte Zeile (feste `id`) in
 `fuehrerschein_vorlage` (`BENUTZER_DB`, Migration 0012) –

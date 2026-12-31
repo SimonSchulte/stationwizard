@@ -32,6 +32,10 @@ import {
   verarbeiteEhrungsantragVorlage,
 } from './ehrungsantrag-vorlage';
 import {
+  FUEHRERSCHEIN_ANGABEN_PFAD,
+  verarbeiteFuehrerscheinAngaben,
+} from './fuehrerschein-angaben';
+import {
   FUEHRERSCHEIN_VORLAGE_DATEI_PFAD,
   FUEHRERSCHEIN_VORLAGE_PFAD,
   verarbeiteFuehrerscheinVorlage,
@@ -268,6 +272,13 @@ export default {
       url.pathname === FUEHRERSCHEIN_VORLAGE_DATEI_PFAD
     ) {
       return verarbeiteFuehrerscheinVorlage(anfrage, umgebung, benutzer);
+    }
+
+    if (
+      url.pathname === FUEHRERSCHEIN_ANGABEN_PFAD ||
+      url.pathname.startsWith(`${FUEHRERSCHEIN_ANGABEN_PFAD}/`)
+    ) {
+      return verarbeiteFuehrerscheinAngaben(anfrage, umgebung, benutzer);
     }
 
     if (

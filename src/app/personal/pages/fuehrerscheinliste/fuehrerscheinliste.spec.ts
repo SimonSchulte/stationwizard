@@ -49,7 +49,7 @@ async function vorlageDatei(): Promise<ArrayBuffer> {
 }
 
 function aufbauen(antworten: Record<string, unknown>, anfragen?: WorkerClient['anfragen']) {
-  const json = vi.fn(async (pfad: string) => antworten[pfad]);
+  const json = vi.fn(async (pfad: string, _optionen?: RequestInit) => antworten[pfad]);
   TestBed.configureTestingModule({
     providers: [{ provide: WorkerClient, useValue: { json, anfragen } }],
   });
@@ -146,7 +146,7 @@ describe('Fuehrerscheinliste', () => {
     });
     await seite.laden();
     expect(seite.dokumentZeilen()).toEqual([
-      { name: 'Beispiel, Erika', datum: '15.06.2020', nummer: 'B072RRE2I50' },
+      { name: 'Beispiel, Erika', ort: '', datum: '15.06.2020', nummer: 'B072RRE2I50' },
     ]);
   });
 
@@ -220,5 +220,96 @@ describe('Fuehrerscheinliste', () => {
     expect(xml).toContain('Beispiel, Erika');
     expect(xml).toContain('B072RRE2I50');
     expect(revokeObjectUrlSpy).toHaveBeenCalledWith(erzeugteUrl);
+  });
+
+  describe('ausstellende Behörde', () => {
+    const PFAD = '/api/personal/fuehrerschein-angaben';
+    const person = (id: string, nummer: string | null) => ({
+      id,
+      vorname: id,
+      nachname: 'Muster',
+      gruppen: [],
+      qualifikationen: [],
+      fahrerlaubnis: {
+        klassen: ['B'],
+        beschraenkung: null,
+        fuehrerscheinnummer: nummer,
+        fuehrerscheindatum: null,
+      },
+    });
+
+    function mitAngaben(angaben: unknown) {
+      return aufbauen({
+        '/api/hiorg/verbindung': { eingerichtet: true, verbunden: true, modus: 'manuell' },
+        '/api/hiorg/personal': {
+          personen: [person('a', 'N1'), person('b', 'N2'), person('c', null)],
+        },
+        [PFAD]: angaben,
+      });
+    }
+
+    it('zeigt sie je HiOrg-Id, filtert Fehlende und trägt sie in die Dokumentzeilen ein', async () => {
+      const { seite } = mitAngaben({
+        angaben: [{ hiorgId: 'a', ausstellungsbehoerde: 'Bielefeld' }],
+      });
+      await seite.laden();
+      expect(seite.dokumentZeilen().map((z) => z.ort)).toEqual(['Bielefeld', '']);
+      seite.behoerdeFilter.set('ohne');
+      // „c“ hat keine Nummer und steht nicht auf der Liste, fehlt also auch hier.
+      expect(seite.gefiltert().map((p) => p.id)).toEqual(['b']);
+    });
+
+    it('speichert nur Geändertes und löscht mit leerem Feld', async () => {
+      const { seite, json } = mitAngaben({
+        angaben: [{ hiorgId: 'a', ausstellungsbehoerde: 'Bielefeld' }],
+      });
+      await seite.laden();
+      json.mockClear();
+      const [a, b] = seite.personen();
+
+      seite.behoerdeGeaendert(a!, 'Bielefeld ');
+      await seite.behoerdeSpeichern('a');
+      expect(json).not.toHaveBeenCalled();
+
+      seite.behoerdeGeaendert(b!, ' Kreis  Gütersloh');
+      // Zweimal ausgelöst (Liste schließt, Feld verliert den Fokus): ein Schreibvorgang.
+      await Promise.all([seite.behoerdeSpeichern('b'), seite.behoerdeSpeichern('b')]);
+      expect(json).toHaveBeenCalledExactlyOnceWith(
+        `${PFAD}/b`,
+        expect.objectContaining({
+          method: 'PUT',
+          body: JSON.stringify({ ausstellungsbehoerde: 'Kreis Gütersloh' }),
+        }),
+      );
+      expect(seite.behoerdeVorschlaege()).toEqual(['Bielefeld', 'Kreis Gütersloh']);
+
+      seite.behoerdeGeaendert(a!, '');
+      await seite.behoerdeSpeichern('a');
+      expect(json).toHaveBeenLastCalledWith(
+        `${PFAD}/a`,
+        expect.objectContaining({ body: JSON.stringify({ ausstellungsbehoerde: null }) }),
+      );
+      expect(seite.behoerden()?.has('a')).toBe(false);
+    });
+
+    it('behält die Eingabe nach einem Fehler und erstellt dann kein Dokument', async () => {
+      const { seite, json } = mitAngaben({ angaben: [] });
+      await seite.laden();
+      json.mockRejectedValue(new Error('Nicht erreichbar.'));
+      seite.behoerdeGeaendert(seite.personen()[0]!, 'Herford');
+      await seite.dokumentHerunterladen();
+      expect(seite.behoerdeText(seite.personen()[0]!)).toBe('Herford');
+      expect(seite.behoerdeFehler()).toContain('nicht gespeichert');
+      expect(seite.dokumentFehler()).toContain('nicht erstellt');
+    });
+
+    it('zeigt die HiOrg-Liste auch, wenn die Behörden nicht ladbar sind', async () => {
+      const { seite } = mitAngaben({ unerwartet: true });
+      await seite.laden();
+      expect(seite.personen().length).toBe(3);
+      expect(seite.fehler()).toBe('');
+      expect(seite.behoerdenFehler()).not.toBe('');
+      expect(seite.behoerden()).toBeNull();
+    });
   });
 });

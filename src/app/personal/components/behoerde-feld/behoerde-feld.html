@@ -1,0 +1,24 @@
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <input
+    #eingabe
+    matInput
+    autocomplete="off"
+    placeholder="z. B. Bielefeld"
+    [attr.aria-label]="'Ausstellende Behörde für ' + person()"
+    [attr.maxlength]="maxLaenge"
+    [matAutocomplete]="liste"
+    [value]="wert()"
+    [disabled]="gesperrt()"
+    (input)="geaendert.emit(eingabe.value)"
+    (blur)="verlassen()"
+  />
+  <mat-autocomplete
+    #liste="matAutocomplete"
+    (optionSelected)="geaendert.emit($event.option.value)"
+    (closed)="listeGeschlossen()"
+  >
+    @for (vorschlag of passende(); track vorschlag) {
+      <mat-option [value]="vorschlag">{{ vorschlag }}</mat-option>
+    }
+  </mat-autocomplete>
+</mat-form-field>
