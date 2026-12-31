@@ -18,7 +18,10 @@
       <app-ladeanzeige text="Kamera und Texterkennung werden gestartet…" />
     }
     @case ('sucht') {
-      <p><strong>Feld 5 (Nummer) in den Rahmen halten</strong>, möglichst groß und scharf.</p>
+      <p>
+        <strong>Feld 5 (Nummer) in den Rahmen halten</strong>, möglichst groß und scharf. Feld 4c
+        darüber sollte mit im Bild sein.
+      </p>
       @if (dauertLange()) {
         <p class="hinweis">
           Noch nichts gefunden. Spiegelungen vermeiden und näher herangehen. Fehlt die Nummer in
@@ -48,6 +51,25 @@
           <strong class="name">{{ person.nachname }}, {{ person.vorname }}</strong>
           <span class="nummer">{{ person.fahrerlaubnis?.fuehrerscheinnummer }}</span>
           <span>ausgestellt am {{ datum(person) || 'unbekannt' }}</span>
+          @if (zusatz(); as vorlage) {
+            <ng-container
+              [ngTemplateOutlet]="vorlage"
+              [ngTemplateOutletContext]="{ $implicit: person }"
+            />
+          }
+          @switch (behoerdeStand()) {
+            @case ('liest') {
+              <span class="hinweis"
+                >Ausstellende Behörde wird gelesen, Karte kurz liegen lassen…</span
+              >
+            }
+            @case ('gelesen') {
+              <span class="hinweis">Behörde von der Karte übernommen, bitte prüfen.</span>
+            }
+            @case ('unlesbar') {
+              <span class="hinweis">Behörde (4c) nicht lesbar, bitte eintragen.</span>
+            }
+          }
         </div>
       }
     }

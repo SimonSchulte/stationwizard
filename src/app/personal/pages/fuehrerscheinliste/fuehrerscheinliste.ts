@@ -31,7 +31,10 @@ import {
   type FuehrerscheinDokumentZeile,
 } from '../../services/fuehrerschein-dokument';
 import { fuehrerscheindatumAnzeige } from '../../services/fuehrerschein-anzeige';
-import { NummerScanner } from '../../components/nummer-scanner/nummer-scanner';
+import {
+  NummerScanner,
+  type GeleseneBehoerde,
+} from '../../components/nummer-scanner/nummer-scanner';
 import { BehoerdeFeld } from '../../components/behoerde-feld/behoerde-feld';
 import { FuehrerscheinAngabenService } from '../../services/fuehrerschein-angaben.service';
 import {
@@ -205,6 +208,18 @@ export class Fuehrerscheinliste implements OnInit {
 
   behoerdeGeaendert(person: HiorgPerson, text: string): void {
     this.behoerdeEntwurf.update((alt) => new Map(alt).set(person.id, text));
+  }
+
+  /** Eine erfasste oder gerade getippte Behörde wird nie durch eine gelesene ersetzt. */
+  readonly behoerdeFehlt = (id: string): boolean => {
+    const behoerden = this.behoerden();
+    return behoerden !== null && !behoerden.has(id) && !this.behoerdeEntwurf().has(id);
+  };
+
+  behoerdeUebernehmen({ id, behoerde }: GeleseneBehoerde): void {
+    if (!this.behoerdeFehlt(id)) return;
+    this.behoerdeEntwurf.update((alt) => new Map(alt).set(id, behoerde));
+    void this.behoerdeSpeichern(id);
   }
 
   /** Speichert die Eingabe, sofern sie sich geändert hat. `false`, wenn sie ungespeichert blieb. */

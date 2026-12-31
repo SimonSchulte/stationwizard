@@ -27,19 +27,6 @@
 </app-seitenkopf>
 
 <div class="inhalt">
-  @if (!scannerOffen()) {
-    <p class="hinweis">
-      Name und Fahrerlaubnis kommen von HiOrg. Die ausstellende Behörde wird hier erfasst und beim
-      Verlassen des Feldes gespeichert.
-    </p>
-    <p class="hinweis">
-      <mat-icon class="pruefziffer gueltig" inline>check_circle</mat-icon> /
-      <mat-icon class="pruefziffer ungueltig" inline>cancel</mat-icon>
-      an der Führerscheinnummer zeigen, ob deren Prüfziffer stimmt (nur Anzeige, wirkt sich nicht
-      auf das heruntergeladene Dokument aus).
-    </p>
-  }
-
   @if (!vorlageLaedt() && vorlage() && !vorlage()!.vorhanden) {
     <app-meldung art="warnung">
       Für den Word-Export ist noch keine Vorlage hinterlegt.
@@ -86,7 +73,24 @@
       }
       @case ('verbunden') {
         @if (scannerOffen()) {
-          <app-nummer-scanner [personen]="mitNummer()" (beendet)="scannerOffen.set(false)" />
+          <app-nummer-scanner
+            [personen]="mitNummer()"
+            [behoerdeFehlt]="behoerdeFehlt"
+            [bekannteBehoerden]="behoerdeVorschlaege()"
+            (behoerdeGelesen)="behoerdeUebernehmen($event)"
+            (beendet)="scannerOffen.set(false)"
+          >
+            <ng-template let-person>
+              <app-behoerde-feld
+                [wert]="behoerdeText(person)"
+                [person]="person.vorname + ' ' + person.nachname"
+                [vorschlaege]="behoerdeVorschlaege()"
+                [gesperrt]="behoerden() === null"
+                (geaendert)="behoerdeGeaendert(person, $event)"
+                (fertig)="behoerdeSpeichern(person.id)"
+              />
+            </ng-template>
+          </app-nummer-scanner>
         } @else {
           <button
             matButton="outlined"

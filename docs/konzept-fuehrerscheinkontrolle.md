@@ -39,4 +39,8 @@ abgehakt wird weiter auf dem Papier. Gesucht wird in allen Personen mit Nummer, 
   aus (`angular.json`), kein Fremdabruf. Bilder verlassen das Gerät nicht, gespeichert wird nichts.
 - `nummer-abgleich.ts` sucht unter den bekannten Nummern: zeichengenau, nur verwechselbare Zeichen (0/O, 1/I …), Abweichung
   bis zwei Zeichen (Vorschlag nach zwei gleichen Lesungen) oder mehrdeutig bei fast gleichen Nummern.
+- **Ausstellende Behörde (Feld 4c):** Fehlt sie der gefundenen Person, liest der Scanner sie mit deutschen Sprachdaten
+  (`behoerde-lesen.ts`) und die Seite speichert sie sofort; das Feld steht zum Korrigieren daneben. Voraussetzung: sicherer
+  Treffer, die Nummer steht im selben Bild (sonst könnte die Karte gewechselt haben) und zwei gleiche Lesungen. Ein
+  erfasster oder gerade getippter Wert wird nie ersetzt. Eine zweite Zeile neben Feld 4b gehört zur Behörde.
 - Der Test mit einer eigenen Testseite war laut Betreiber erfolgreich; die Testseite ist entfernt.

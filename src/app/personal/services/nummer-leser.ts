@@ -1,9 +1,11 @@
-import type { Worker } from 'tesseract.js';
+import type { Worker, WorkerParams } from 'tesseract.js';
 
 /** Texterkennung und Sprachdaten liefert die Anwendung selbst aus (`angular.json`). */
 const PFAD = '/texterkennung';
 /** Zielbreite des Ausschnitts: genug für die kleine Schrift, klein genug für mehrere Bilder je Sekunde. */
 const ZIELBREITE = 1000;
+/** Der Ausschnitt für die Behörde ist breiter und zeigt mehr Zeilen. */
+const ZIELBREITE_BEHOERDE = 1400;
 
 /** Anteil des sichtbaren Kamerabilds, den der Rahmen auf der Seite umschließt. */
 export const RAHMEN = { breite: 0.86, hoehe: 0.2 };
@@ -13,54 +15,99 @@ export const RAHMEN = { breite: 0.86, hoehe: 0.2 };
  * keinen Upload und keine Ablage.
  */
 export class NummerLeser {
+  /** Eigene Erkennung mit deutschen Sprachdaten (Umlaute), erst bei Bedarf geladen. */
+  private behoerdeWorker: Promise<Worker> | null = null;
+
   private constructor(private readonly worker: Worker) {}
 
   static async starten(): Promise<NummerLeser> {
-    // CommonJS-Paket: im gebauten Stand liegen die Funktionen nur unter `default`.
-    const { createWorker, OEM, PSM } = (await import('tesseract.js')).default;
-    const worker = await createWorker('eng', OEM.LSTM_ONLY, {
-      workerPath: `${PFAD}/worker.min.js`,
-      corePath: PFAD,
-      langPath: PFAD,
-      workerBlobURL: false,
-    });
-    await worker.setParameters({
-      tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
-      tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789. ',
-    });
-    return new NummerLeser(worker);
+    return new NummerLeser(
+      await erkennungStarten('eng', {
+        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789. ',
+      }),
+    );
   }
 
   /** Zeichnet den aufbereiteten Ausschnitt nach `flaeche` und liest ihn. */
   async lesen(video: HTMLVideoElement, flaeche: HTMLCanvasElement): Promise<string> {
-    ausschnittZeichnen(video, flaeche);
+    ausschnittZeichnen(video, flaeche, rahmenAusschnitt, ZIELBREITE);
     const { data } = await this.worker.recognize(flaeche);
+    return data.text;
+  }
+
+  /** Liest die Zeilen von Feld 4a bis zur Nummer mit deutscher Schreibweise. */
+  async behoerdeLesen(video: HTMLVideoElement, flaeche: HTMLCanvasElement): Promise<string> {
+    this.behoerdeWorker ??= erkennungStarten('deu', {});
+    const worker = await this.behoerdeWorker;
+    ausschnittZeichnen(video, flaeche, behoerdeAusschnitt, ZIELBREITE_BEHOERDE);
+    const { data } = await worker.recognize(flaeche);
     return data.text;
   }
 
   async beenden(): Promise<void> {
     await this.worker.terminate();
+    await (await this.behoerdeWorker?.catch(() => null))?.terminate();
   }
 }
 
+async function erkennungStarten(
+  sprache: 'eng' | 'deu',
+  parameter: Partial<WorkerParams>,
+): Promise<Worker> {
+  // CommonJS-Paket: im gebauten Stand liegen die Funktionen nur unter `default`.
+  const { createWorker, OEM, PSM } = (await import('tesseract.js')).default;
+  const worker = await createWorker(sprache, OEM.LSTM_ONLY, {
+    workerPath: `${PFAD}/worker.min.js`,
+    corePath: PFAD,
+    langPath: PFAD,
+    workerBlobURL: false,
+  });
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, ...parameter });
+  return worker;
+}
+
+interface Masse {
+  breite: number;
+  hoehe: number;
+}
+type Ausschnitt = Masse & { x: number; y: number };
+
 /** Sichtbarer Teil eines Videos mit `object-fit: cover`, darin mittig der Rahmen. */
-export function rahmenAusschnitt(
-  video: { breite: number; hoehe: number },
-  anzeige: { breite: number; hoehe: number },
-): { x: number; y: number; breite: number; hoehe: number } {
+export function rahmenAusschnitt(video: Masse, anzeige: Masse): Ausschnitt {
   const massstab = Math.max(anzeige.breite / video.breite, anzeige.hoehe / video.hoehe);
   const breite = (anzeige.breite * RAHMEN.breite) / massstab;
   const hoehe = (anzeige.hoehe * RAHMEN.hoehe) / massstab;
   return { x: (video.breite - breite) / 2, y: (video.hoehe - hoehe) / 2, breite, hoehe };
 }
 
-function ausschnittZeichnen(video: HTMLVideoElement, flaeche: HTMLCanvasElement): void {
-  const a = rahmenAusschnitt(
+/**
+ * Bereich für Feld 4c: ab der linken Kante des Rahmens (das Foto bleibt draußen) bis zum rechten
+ * Bildrand und vom Rahmen aus nach oben, denn 4a, 4c und 4b stehen über der Nummer.
+ */
+export function behoerdeAusschnitt(video: Masse, anzeige: Masse): Ausschnitt {
+  const rahmen = rahmenAusschnitt(video, anzeige);
+  const sichtbareHoehe = rahmen.hoehe / RAHMEN.hoehe;
+  const y = (video.hoehe - sichtbareHoehe) / 2 + sichtbareHoehe * 0.06;
+  return {
+    x: rahmen.x,
+    y,
+    breite: rahmen.breite * (1 + (1 - RAHMEN.breite) / 2 / RAHMEN.breite),
+    hoehe: rahmen.y + rahmen.hoehe - y,
+  };
+}
+
+function ausschnittZeichnen(
+  video: HTMLVideoElement,
+  flaeche: HTMLCanvasElement,
+  bereich: (video: Masse, anzeige: Masse) => Ausschnitt,
+  zielbreite: number,
+): void {
+  const a = bereich(
     { breite: video.videoWidth, hoehe: video.videoHeight },
     { breite: video.clientWidth, hoehe: video.clientHeight },
   );
-  flaeche.width = ZIELBREITE;
-  flaeche.height = Math.round((ZIELBREITE * a.hoehe) / a.breite);
+  flaeche.width = zielbreite;
+  flaeche.height = Math.round((zielbreite * a.hoehe) / a.breite);
   const stift = flaeche.getContext('2d', { willReadFrequently: true });
   if (!stift) throw new Error('Das Kamerabild kann auf diesem Gerät nicht verarbeitet werden.');
   stift.imageSmoothingQuality = 'high';

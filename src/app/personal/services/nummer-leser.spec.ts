@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { graustufenStrecken, rahmenAusschnitt } from './nummer-leser';
+import { behoerdeAusschnitt, graustufenStrecken, rahmenAusschnitt } from './nummer-leser';
 
 describe('rahmenAusschnitt', () => {
   it('trifft im beschnittenen Videobild genau den angezeigten Rahmen', () => {
@@ -9,6 +9,19 @@ describe('rahmenAusschnitt', () => {
     expect(a.hoehe).toBeCloseTo(1080 * 0.2);
     expect(a.x + a.breite / 2).toBeCloseTo(960);
     expect(a.y + a.hoehe / 2).toBeCloseTo(540);
+  });
+});
+
+describe('behoerdeAusschnitt', () => {
+  it('reicht vom Rahmen nach oben und bis zum sichtbaren rechten Rand', () => {
+    const video = { breite: 1920, hoehe: 1080 };
+    const anzeige = { breite: 360, hoehe: 480 };
+    const rahmen = rahmenAusschnitt(video, anzeige);
+    const a = behoerdeAusschnitt(video, anzeige);
+    expect(a.x).toBeCloseTo(rahmen.x);
+    expect(a.x + a.breite).toBeCloseTo(960 + 405);
+    expect(a.y).toBeGreaterThanOrEqual(0);
+    expect(a.y + a.hoehe).toBeCloseTo(rahmen.y + rahmen.hoehe);
   });
 });
 

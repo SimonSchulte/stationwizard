@@ -3,19 +3,23 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  TemplateRef,
   afterNextRender,
   computed,
+  contentChild,
   inject,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import type { HiorgPerson } from '../../../kern/hiorg/hiorg-personal.service';
 import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
 import { fuehrerscheindatumAnzeige } from '../../services/fuehrerschein-anzeige';
+import { behoerdeAusText } from '../../services/behoerde-lesen';
 import { nummerAbgleichen, type AbgleichErgebnis } from '../../services/nummer-abgleich';
 import { NummerLeser, RAHMEN } from '../../services/nummer-leser';
 
@@ -26,21 +30,35 @@ type Fund = Exclude<AbgleichErgebnis, { art: 'keiner' }>;
 const BILDER_OHNE_KARTE = 3;
 /** Ab dann nennt die Seite mögliche Gründe, warum nichts gefunden wird. */
 const HINWEIS_NACH_MS = 10_000;
+/** So viele Bilder lang wird nach dem Fund die ausstellende Behörde gesucht. */
+const BEHOERDE_VERSUCHE = 8;
+
+export interface GeleseneBehoerde {
+  id: string;
+  behoerde: string;
+}
 
 /**
- * Liest die Führerscheinnummer mit der Kamera und zeigt die Person mit dieser Nummer. Abgehakt
- * wird auf dem Papier: hier wird nichts gespeichert, und Bilder verlassen das Gerät nicht.
+ * Liest die Führerscheinnummer mit der Kamera und zeigt die Person mit dieser Nummer. Fehlt ihre
+ * ausstellende Behörde, wird auch die gelesen und gemeldet; speichern tut die Seite. Abgehakt wird
+ * auf dem Papier, Bilder verlassen das Gerät nicht. Eine `ng-template` im Inhalt erscheint je
+ * gefundener Person.
  */
 @Component({
   selector: 'app-nummer-scanner',
-  imports: [Ladeanzeige, MatButtonModule, MatIconModule, Meldung],
+  imports: [NgTemplateOutlet, Ladeanzeige, MatButtonModule, MatIconModule, Meldung],
   templateUrl: './nummer-scanner.html',
   styleUrl: './nummer-scanner.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NummerScanner {
   readonly personen = input.required<readonly HiorgPerson[]>();
+  /** Ob für diese Person noch keine Behörde erfasst (und keine in Arbeit) ist. */
+  readonly behoerdeFehlt = input<(id: string) => boolean>(() => false);
+  readonly bekannteBehoerden = input<readonly string[]>([]);
+  readonly behoerdeGelesen = output<GeleseneBehoerde>();
   readonly beendet = output<void>();
+  readonly zusatz = contentChild<TemplateRef<{ $implicit: HiorgPerson }>>(TemplateRef);
 
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
   private readonly flaeche = document.createElement('canvas');
@@ -50,6 +68,7 @@ export class NummerScanner {
   readonly fehler = signal('');
   readonly fund = signal<Fund | null>(null);
   readonly dauertLange = signal(false);
+  readonly behoerdeStand = signal<'aus' | 'liest' | 'gelesen' | 'unlesbar'>('aus');
   readonly gefunden = computed(() => {
     const fund = this.fund();
     if (!fund) return [];
@@ -108,6 +127,7 @@ export class NummerScanner {
     this.vorigeIds = this.gefunden().map((person) => person.id);
     this.fund.set(null);
     this.dauertLange.set(false);
+    this.behoerdeStand.set('aus');
     this.zeitBeginn = performance.now();
     this.phase.set('sucht');
     void this.schleife();
@@ -145,6 +165,10 @@ export class NummerScanner {
         ) {
           this.fund.set(ergebnis);
           this.phase.set('ergebnis');
+          // Bei einer Abweichung steht die Person noch nicht fest: dann nichts zuordnen.
+          if (ergebnis.art === 'treffer' || ergebnis.art === 'verwechselbar') {
+            void this.behoerdeSuchen(ergebnis.id);
+          }
           return;
         }
         vorigerVorschlag = vorschlag;
@@ -153,6 +177,37 @@ export class NummerScanner {
     } catch (fehler) {
       this.abbrechen(fehler);
     }
+  }
+
+  /**
+   * Liest Feld 4c der gefundenen Karte. Jedes Bild muss auch die Nummer der Person zeigen, sonst
+   * bekäme sie die Behörde einer inzwischen gewechselten Karte.
+   */
+  private async behoerdeSuchen(id: string): Promise<void> {
+    const fund = this.fund();
+    const nummer = this.gefunden()[0]?.fahrerlaubnis?.fuehrerscheinnummer;
+    if (!nummer || !this.behoerdeFehlt()(id)) return;
+    this.behoerdeStand.set('liest');
+    let vorige: string | null = null;
+    try {
+      for (let versuch = 0; versuch < BEHOERDE_VERSUCHE && this.leser; versuch += 1) {
+        const text = await this.leser.behoerdeLesen(this.video().nativeElement, this.flaeche);
+        if (this.zerstoert || this.fund() !== fund) return;
+        if (!this.behoerdeFehlt()(id)) return this.behoerdeStand.set('aus');
+        if (nummerAbgleichen(text, [{ id, nummer }]).art === 'keiner') continue;
+        const behoerde = behoerdeAusText(text, this.bekannteBehoerden());
+        // Gespeichert wird ohne Rückfrage, deshalb müssen zwei Bilder dasselbe ergeben.
+        if (behoerde && behoerde === vorige) {
+          this.behoerdeGelesen.emit({ id, behoerde });
+          this.behoerdeStand.set('gelesen');
+          return;
+        }
+        vorige = behoerde;
+      }
+    } catch {
+      // Die Nummernsuche läuft weiter; die Behörde lässt sich von Hand eintragen.
+    }
+    if (!this.zerstoert && this.fund() === fund) this.behoerdeStand.set('unlesbar');
   }
 
   private abbrechen(fehler: unknown): void {
