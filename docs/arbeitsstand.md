@@ -4006,3 +4006,10 @@ am 2026-12-31 auf der Produktionsdatenbank angewendet und in `d1_migrations` ein
 `test:spa`, Deployment-Trockenlauf; Chromium bei 1400 und 390 px mit gestubbter API und erfundenen Daten: Vorschlag
 wählen, Tab, Tipp daneben, Leeren, Filter. **Nicht geprüft:** die echte Word-Vorlage (nicht im Repository; laut
 Testabbild ist die Ortsspalte kein Formularfeld), echte HiOrg-Daten, echte Geräte.
+
+## Testseite Kamera-Erkennung – 2026-12-31
+
+Machbarkeitstest, nicht für `main` (`docs/konzept-fuehrerscheinkontrolle.md`, Abschnitt „Kamera-Erkennung“). In Chromium
+mit künstlichem Kamerabild erfundener Karten: sauber sowie schräg, verrauscht und kontrastarm jeweils in unter einer
+Sekunde gefunden, eine unbekannte Nummer nicht zugeordnet, kein Fremdabruf. **Nicht geprüft:** echte Karten, echte
+Handykameras, Safari.

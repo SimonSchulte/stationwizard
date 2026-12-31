@@ -28,6 +28,21 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "worker.min.js",
+                "input": "node_modules/tesseract.js/dist",
+                "output": "texterkennung"
+              },
+              {
+                "glob": "tesseract-core*-lstm.wasm.js",
+                "input": "node_modules/tesseract.js-core",
+                "output": "texterkennung"
+              },
+              {
+                "glob": "eng.traineddata.gz",
+                "input": "node_modules/@tesseract.js-data/eng/4.0.0_best_int",
+                "output": "texterkennung"
               }
             ],
             "styles": ["src/theme.scss", "src/styles.less"],
@@ -36,7 +51,9 @@
               "pdfmake/build/pdfmake",
               "pdfmake/build/vfs_fonts",
               "base64-js",
-              "pako"
+              "pako",
+              "tesseract.js",
+              "regenerator-runtime/runtime"
             ],
             "outputPath": "dist/stationwizard"
           },

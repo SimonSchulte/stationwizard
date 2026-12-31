@@ -1,0 +1,105 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-md);
+}
+
+.hinweis,
+.technik {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.kamera {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--ci-dark-blue);
+
+  // Nur optisch weg: das Videoelement wird zum Starten gebraucht.
+  &.aus {
+    height: 0;
+    aspect-ratio: auto;
+  }
+}
+
+video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rahmen {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 3px solid var(--ci-yellow);
+  border-radius: var(--radius-sm);
+
+  &.gefunden {
+    border-color: var(--status-ok);
+  }
+}
+
+.stand p {
+  margin: 0 0 var(--space-base);
+}
+
+.knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.art {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-base);
+  color: var(--status-warn);
+
+  &.treffer,
+  &.verwechselbar {
+    color: var(--status-ok);
+  }
+}
+
+.person,
+.auswertung {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-base);
+  padding: var(--space-base);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--surface-primary);
+}
+
+.nummer {
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+}
+
+.technik canvas {
+  display: block;
+  width: 100%;
+  margin: var(--space-sm) 0;
+}
+
+.technik code {
+  white-space: pre-wrap;
+}

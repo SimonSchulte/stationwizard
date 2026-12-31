@@ -29,3 +29,15 @@ Kontrollliste (Word) hat dafür die Spalte „Ort d. Ausstellung“, die bisher 
 ## Grenze
 
 Verlässt eine Person HiOrg, bleibt ihre Zeile (Id und Behörde) liegen. Eine Bereinigung gibt es noch nicht.
+
+## Kamera-Erkennung (Test)
+
+Die Nummer soll per Handykamera gelesen und der passende Eintrag gesucht werden, damit nur noch auf dem Papier abgehakt
+werden muss. Ob das mit echten Karten klappt, zeigt die **Testseite** `/personal/fuehrerschein-scan-test` (ohne Menüpunkt).
+Sie bleibt auf ihrem Branch und wird nicht nach `main` übernommen; danach wird sie durch die fertige Funktion ersetzt.
+
+- **Tesseract.js** 7 läuft im Browser. Programm und englische Sprachdaten liefert die App selbst unter `/texterkennung/`
+  aus (`angular.json`), kein Fremdabruf. Bilder verlassen das Gerät nicht und werden nicht gespeichert.
+- `nummer-abgleich.ts` sucht unter den bekannten Nummern: zeichengenau, nur verwechselbare Zeichen (0/O, 1/I …), Abweichung
+  bis zwei Zeichen (Vorschlag nach zwei gleichen Lesungen) oder mehrdeutig bei fast gleichen Nummern.
+- **Weiter, wenn** mindestens acht von zehn Karten in wenigen Sekunden gefunden werden, sonst PaddleOCR prüfen.
