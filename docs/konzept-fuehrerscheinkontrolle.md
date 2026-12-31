@@ -30,14 +30,13 @@ Kontrollliste (Word) hat dafür die Spalte „Ort d. Ausstellung“, die bisher 
 
 Verlässt eine Person HiOrg, bleibt ihre Zeile (Id und Behörde) liegen. Eine Bereinigung gibt es noch nicht.
 
-## Kamera-Erkennung (Test)
+## Kamera-Erkennung
 
-Die Nummer soll per Handykamera gelesen und der passende Eintrag gesucht werden, damit nur noch auf dem Papier abgehakt
-werden muss. Ob das mit echten Karten klappt, zeigt die **Testseite** `/personal/fuehrerschein-scan-test` (Einstieg über die Führerscheinliste, kein Menüpunkt).
-Sie wird nach dem Test durch die fertige Funktion ersetzt.
+„Mit Kamera suchen“ auf der Führerscheinliste liest die Nummer (Feld 5) mit der Handykamera und zeigt die passende Person;
+abgehakt wird weiter auf dem Papier. Gesucht wird in allen Personen mit Nummer, unabhängig von Suche und Filter.
 
 - **Tesseract.js** 7 läuft im Browser. Programm und englische Sprachdaten liefert die App selbst unter `/texterkennung/`
-  aus (`angular.json`), kein Fremdabruf. Bilder verlassen das Gerät nicht und werden nicht gespeichert.
+  aus (`angular.json`), kein Fremdabruf. Bilder verlassen das Gerät nicht, gespeichert wird nichts.
 - `nummer-abgleich.ts` sucht unter den bekannten Nummern: zeichengenau, nur verwechselbare Zeichen (0/O, 1/I …), Abweichung
   bis zwei Zeichen (Vorschlag nach zwei gleichen Lesungen) oder mehrdeutig bei fast gleichen Nummern.
-- **Weiter, wenn** mindestens acht von zehn Karten in wenigen Sekunden gefunden werden, sonst PaddleOCR prüfen.
+- Der Test mit einer eigenen Testseite war laut Betreiber erfolgreich; die Testseite ist entfernt.

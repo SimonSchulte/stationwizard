@@ -22,7 +22,7 @@ Prüfungen und offene Abnahmegrenzen.
   (fachübergreifend), reine Berechnungen eine Funktion mit eigenem Test. Beispiele:
   `einsatz/components/` (`PositionZeile`, `StaerkeBlock`, `QualifikationsChips`,
   `AnforderungsAuswahl`, `PostenSchiene`, `Helferpool`, `BesetzungsBand`, `KuerzelAvatar`), `personal/components/` (`AuszeichnungsGruppe`, `StundenZelle`,
-  `StundenImport`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`),
+  `StundenImport`, `BehoerdeFeld`, `NummerScanner`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`),
   `kern/` (`Seitenkopf`, `Datumsblock`, `MeldungsDienst`/`Meldung`, `Leerzustand`, `Ladeanzeige`, `Suchfeld`,
   `Verbindungsstatus`, `StatusChip`, `Filterbereich`, `schmalerBildschirm()`, `zurueckZiel()`, LESS-Vorlagen
   `kopfleiste.less`, `marke.less`, `tabelle-karten.less`), `fahrzeuge/components/FahrzeugZeile`.
@@ -1077,6 +1077,10 @@ Spalte, keine frei benannten Felder; das Löschen mit `null` entfernt derzeit di
 Führerscheinliste (`BehoerdeFeld`, Speichern beim Verlassen des Feldes) nur bei Personen mit Führerscheinnummer. Die
 Ortsspalte der Vorlage ist kein Formularfeld, deshalb ergänzt `zellenTextErgaenzen()` dort einen Textlauf; ohne Angabe
 bleibt sie frei. Das Abhaken der Kontrolle bleibt auf dem Papier.
+
+„Mit Kamera suchen“ (`NummerScanner`) liest die Nummer mit `tesseract.js` im Browser und zeigt die passende Person. Programm
+und Sprachdaten liefert die App selbst unter `/texterkennung/` aus (`angular.json`), nie ein Fremdserver; Bilder verlassen das
+Gerät nicht, gespeichert wird nichts.
 
 Die Vorlage selbst liegt als einzelne, versionierte Zeile (feste `id`) in
 `fuehrerschein_vorlage` (`BENUTZER_DB`, Migration 0012) –

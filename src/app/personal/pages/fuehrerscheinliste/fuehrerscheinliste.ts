@@ -31,6 +31,7 @@ import {
   type FuehrerscheinDokumentZeile,
 } from '../../services/fuehrerschein-dokument';
 import { fuehrerscheindatumAnzeige } from '../../services/fuehrerschein-anzeige';
+import { NummerScanner } from '../../components/nummer-scanner/nummer-scanner';
 import { BehoerdeFeld } from '../../components/behoerde-feld/behoerde-feld';
 import { FuehrerscheinAngabenService } from '../../services/fuehrerschein-angaben.service';
 import {
@@ -60,6 +61,7 @@ import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
   selector: 'app-fuehrerscheinliste',
   imports: [
     BehoerdeFeld,
+    NummerScanner,
     MatButtonToggleModule,
     Filterbereich,
     Suchfeld,
@@ -92,6 +94,9 @@ export class Fuehrerscheinliste implements OnInit {
   readonly fehler = signal('');
   readonly personen = signal<HiorgPerson[]>([]);
   readonly suche = signal('');
+  /** Die Kamera sucht in allen Personen mit Nummer, unabhängig von Suche und Filter. */
+  readonly scannerOffen = signal(false);
+  readonly mitNummer = computed(() => this.personen().filter((person) => this.hatNummer(person)));
 
   readonly vorlage = signal<FuehrerscheinVorlageMetadaten | null>(null);
   readonly vorlageLaedt = signal(false);

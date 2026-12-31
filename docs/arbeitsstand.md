@@ -4016,4 +4016,10 @@ Handykameras, Safari.
 
 ## Führerscheinkontrolle auf der Startseite – 2026-12-31
 
-Vierte Schnellaktion „Führerscheine kontrollieren“ öffnet die Führerscheinliste; dort führt ein Link zum Kameratest.
+Vierte Schnellaktion „Führerscheine kontrollieren“ öffnet die Führerscheinliste; dort führte ein Link zum Kameratest.
+
+## Kamera-Suche in der Führerscheinliste – 2026-12-31
+
+Der Betreiber meldet den Test der Testseite als erfolgreich (Kartenzahl und Geräte sind nicht festgehalten). Die Erkennung
+ist jetzt als `NummerScanner` Teil der Führerscheinliste, Testseite und Route sind entfernt. In Chromium mit künstlichem
+Kamerabild erfundener Karten geprüft. **Nicht selbst geprüft:** echte Karten, echte Handykameras, Safari.

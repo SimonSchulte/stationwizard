@@ -27,16 +27,18 @@
 </app-seitenkopf>
 
 <div class="inhalt">
-  <p class="hinweis">
-    Name und Fahrerlaubnis kommen von HiOrg. Die ausstellende Behörde wird hier erfasst und beim
-    Verlassen des Feldes gespeichert.
-  </p>
-  <p class="hinweis">
-    <mat-icon class="pruefziffer gueltig" inline>check_circle</mat-icon> /
-    <mat-icon class="pruefziffer ungueltig" inline>cancel</mat-icon>
-    an der Führerscheinnummer zeigen, ob deren Prüfziffer stimmt (nur Anzeige, wirkt sich nicht auf
-    das heruntergeladene Dokument aus).
-  </p>
+  @if (!scannerOffen()) {
+    <p class="hinweis">
+      Name und Fahrerlaubnis kommen von HiOrg. Die ausstellende Behörde wird hier erfasst und beim
+      Verlassen des Feldes gespeichert.
+    </p>
+    <p class="hinweis">
+      <mat-icon class="pruefziffer gueltig" inline>check_circle</mat-icon> /
+      <mat-icon class="pruefziffer ungueltig" inline>cancel</mat-icon>
+      an der Führerscheinnummer zeigen, ob deren Prüfziffer stimmt (nur Anzeige, wirkt sich nicht
+      auf das heruntergeladene Dokument aus).
+    </p>
+  }
 
   @if (!vorlageLaedt() && vorlage() && !vorlage()!.vorhanden) {
     <app-meldung art="warnung">
@@ -83,121 +85,135 @@
         <app-hiorg-verbinden class="verbinden" ziel="personal" (verbunden)="laden()" />
       }
       @case ('verbunden') {
-        <a matButton="outlined" class="kamera" routerLink="/personal/fuehrerschein-scan-test">
-          <mat-icon>photo_camera</mat-icon> Person per Kamera finden (Test)
-        </a>
-        <div class="werkzeuge">
-          <app-suchfeld
-            class="suche"
-            [(wert)]="suche"
-            beschriftung="Suchen"
-            platzhalter="Name oder Klasse"
-          />
-          <app-filterbereich
-            [aktiv]="(gruppenAuswahl().length > 0 ? 1 : 0) + (behoerdeFilter() === 'ohne' ? 1 : 0)"
-          >
-            <app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl" />
-            <mat-button-toggle-group
-              aria-label="Nach ausstellender Behörde filtern"
-              hideSingleSelectionIndicator
-              [value]="behoerdeFilter()"
-              [disabled]="behoerden() === null"
-              (change)="behoerdeFilter.set($event.value)"
-            >
-              <mat-button-toggle value="alle">Alle</mat-button-toggle>
-              <mat-button-toggle value="ohne">Ohne Behörde</mat-button-toggle>
-            </mat-button-toggle-group>
-          </app-filterbereich>
-          <span class="anzahl" role="status">
-            {{ gefiltert().length }} von {{ personen().length }} Personen
-          </span>
-        </div>
-
-        @if (personen().length === 0) {
-          <app-leerzustand kompakt titel="Der HiOrg-Server hat kein aktives Personal geliefert." />
-        } @else if (gefiltert().length === 0) {
-          <app-leerzustand kompakt titel="Keine Person passt zu Suche und Filter." />
+        @if (scannerOffen()) {
+          <app-nummer-scanner [personen]="mitNummer()" (beendet)="scannerOffen.set(false)" />
         } @else {
-          <div class="tabellenbereich" role="region" aria-label="Führerscheinliste" tabindex="0">
-            <table mat-table [dataSource]="gefiltert()" class="fuehrerschein-tabelle">
-              <ng-container matColumnDef="name">
-                <th mat-header-cell *matHeaderCellDef>Name</th>
-                <td mat-cell *matCellDef="let person">
-                  <span
-                    ><strong>{{ person.nachname }}</strong
-                    >, {{ person.vorname }}</span
-                  >
-                </td>
-              </ng-container>
-              <ng-container matColumnDef="gruppen">
-                <th mat-header-cell *matHeaderCellDef>Gruppen</th>
-                <td mat-cell data-label="Gruppen" *matCellDef="let person">
-                  {{ person.gruppen.join(', ') }}
-                </td>
-              </ng-container>
-              <ng-container matColumnDef="klassen">
-                <th mat-header-cell *matHeaderCellDef>Klassen</th>
-                <td mat-cell data-label="Klassen" *matCellDef="let person">
-                  {{ person.fahrerlaubnis?.klassen.join(', ') }}
-                </td>
-              </ng-container>
-              <ng-container matColumnDef="beschraenkung">
-                <th mat-header-cell *matHeaderCellDef>Beschränkung</th>
-                <td mat-cell data-label="Beschränkung" *matCellDef="let person">
-                  {{ person.fahrerlaubnis?.beschraenkung }}
-                </td>
-              </ng-container>
-              <ng-container matColumnDef="nummer">
-                <th mat-header-cell *matHeaderCellDef>Führerscheinnummer</th>
-                <td mat-cell data-label="Führerscheinnummer" *matCellDef="let person">
-                  <span class="nummer-zelle">
-                    <span>{{ person.fahrerlaubnis?.fuehrerscheinnummer }}</span>
-                    @switch (pruefziffer(person)) {
-                      @case ('gueltig') {
-                        <mat-icon
-                          class="pruefziffer gueltig"
-                          matTooltip="Prüfziffer stimmt"
-                          aria-label="Prüfziffer stimmt"
-                          >check_circle</mat-icon
-                        >
-                      }
-                      @case ('ungueltig') {
-                        <mat-icon
-                          class="pruefziffer ungueltig"
-                          matTooltip="Prüfziffer stimmt nicht – Nummer bitte gegenprüfen"
-                          aria-label="Prüfziffer stimmt nicht"
-                          >cancel</mat-icon
-                        >
-                      }
-                    }
-                  </span>
-                </td>
-              </ng-container>
-              <ng-container matColumnDef="datum">
-                <th mat-header-cell *matHeaderCellDef>Führerscheindatum</th>
-                <td mat-cell data-label="Führerscheindatum" *matCellDef="let person">
-                  {{ fuehrerscheindatum(person) }}
-                </td>
-              </ng-container>
-              <ng-container matColumnDef="behoerde">
-                <th mat-header-cell *matHeaderCellDef>Ausstellende Behörde</th>
-                <td mat-cell data-label="Ausstellende Behörde" *matCellDef="let person">
-                  @if (hatNummer(person)) {
-                    <app-behoerde-feld
-                      [wert]="behoerdeText(person)"
-                      [person]="person.vorname + ' ' + person.nachname"
-                      [vorschlaege]="behoerdeVorschlaege()"
-                      [gesperrt]="behoerden() === null"
-                      (geaendert)="behoerdeGeaendert(person, $event)"
-                      (fertig)="behoerdeSpeichern(person.id)"
-                    />
-                  }
-                </td>
-              </ng-container>
-              <tr mat-header-row *matHeaderRowDef="spalten; sticky: true"></tr>
-              <tr mat-row *matRowDef="let person; columns: spalten"></tr>
-            </table>
+          <button
+            matButton="outlined"
+            class="kamera"
+            (click)="scannerOffen.set(true)"
+            [disabled]="mitNummer().length === 0"
+          >
+            <mat-icon>photo_camera</mat-icon> Mit Kamera suchen
+          </button>
+          <div class="werkzeuge">
+            <app-suchfeld
+              class="suche"
+              [(wert)]="suche"
+              beschriftung="Suchen"
+              platzhalter="Name oder Klasse"
+            />
+            <app-filterbereich
+              [aktiv]="
+                (gruppenAuswahl().length > 0 ? 1 : 0) + (behoerdeFilter() === 'ohne' ? 1 : 0)
+              "
+            >
+              <app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl" />
+              <mat-button-toggle-group
+                aria-label="Nach ausstellender Behörde filtern"
+                hideSingleSelectionIndicator
+                [value]="behoerdeFilter()"
+                [disabled]="behoerden() === null"
+                (change)="behoerdeFilter.set($event.value)"
+              >
+                <mat-button-toggle value="alle">Alle</mat-button-toggle>
+                <mat-button-toggle value="ohne">Ohne Behörde</mat-button-toggle>
+              </mat-button-toggle-group>
+            </app-filterbereich>
+            <span class="anzahl" role="status">
+              {{ gefiltert().length }} von {{ personen().length }} Personen
+            </span>
           </div>
+
+          @if (personen().length === 0) {
+            <app-leerzustand
+              kompakt
+              titel="Der HiOrg-Server hat kein aktives Personal geliefert."
+            />
+          } @else if (gefiltert().length === 0) {
+            <app-leerzustand kompakt titel="Keine Person passt zu Suche und Filter." />
+          } @else {
+            <div class="tabellenbereich" role="region" aria-label="Führerscheinliste" tabindex="0">
+              <table mat-table [dataSource]="gefiltert()" class="fuehrerschein-tabelle">
+                <ng-container matColumnDef="name">
+                  <th mat-header-cell *matHeaderCellDef>Name</th>
+                  <td mat-cell *matCellDef="let person">
+                    <span
+                      ><strong>{{ person.nachname }}</strong
+                      >, {{ person.vorname }}</span
+                    >
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="gruppen">
+                  <th mat-header-cell *matHeaderCellDef>Gruppen</th>
+                  <td mat-cell data-label="Gruppen" *matCellDef="let person">
+                    {{ person.gruppen.join(', ') }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="klassen">
+                  <th mat-header-cell *matHeaderCellDef>Klassen</th>
+                  <td mat-cell data-label="Klassen" *matCellDef="let person">
+                    {{ person.fahrerlaubnis?.klassen.join(', ') }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="beschraenkung">
+                  <th mat-header-cell *matHeaderCellDef>Beschränkung</th>
+                  <td mat-cell data-label="Beschränkung" *matCellDef="let person">
+                    {{ person.fahrerlaubnis?.beschraenkung }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="nummer">
+                  <th mat-header-cell *matHeaderCellDef>Führerscheinnummer</th>
+                  <td mat-cell data-label="Führerscheinnummer" *matCellDef="let person">
+                    <span class="nummer-zelle">
+                      <span>{{ person.fahrerlaubnis?.fuehrerscheinnummer }}</span>
+                      @switch (pruefziffer(person)) {
+                        @case ('gueltig') {
+                          <mat-icon
+                            class="pruefziffer gueltig"
+                            matTooltip="Prüfziffer stimmt"
+                            aria-label="Prüfziffer stimmt"
+                            >check_circle</mat-icon
+                          >
+                        }
+                        @case ('ungueltig') {
+                          <mat-icon
+                            class="pruefziffer ungueltig"
+                            matTooltip="Prüfziffer stimmt nicht – Nummer bitte gegenprüfen"
+                            aria-label="Prüfziffer stimmt nicht"
+                            >cancel</mat-icon
+                          >
+                        }
+                      }
+                    </span>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="datum">
+                  <th mat-header-cell *matHeaderCellDef>Führerscheindatum</th>
+                  <td mat-cell data-label="Führerscheindatum" *matCellDef="let person">
+                    {{ fuehrerscheindatum(person) }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="behoerde">
+                  <th mat-header-cell *matHeaderCellDef>Ausstellende Behörde</th>
+                  <td mat-cell data-label="Ausstellende Behörde" *matCellDef="let person">
+                    @if (hatNummer(person)) {
+                      <app-behoerde-feld
+                        [wert]="behoerdeText(person)"
+                        [person]="person.vorname + ' ' + person.nachname"
+                        [vorschlaege]="behoerdeVorschlaege()"
+                        [gesperrt]="behoerden() === null"
+                        (geaendert)="behoerdeGeaendert(person, $event)"
+                        (fertig)="behoerdeSpeichern(person.id)"
+                      />
+                    }
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="spalten; sticky: true"></tr>
+                <tr mat-row *matRowDef="let person; columns: spalten"></tr>
+              </table>
+            </div>
+          }
         }
       }
     }
