@@ -21,14 +21,6 @@ export const personalRouten: Routes = [
       ),
   },
   {
-    // Testseite (Machbarkeit der Kamera-Erkennung), bewusst ohne Menüpunkt.
-    path: 'fuehrerschein-scan-test',
-    loadComponent: () =>
-      import('./pages/fuehrerschein-scan-test/fuehrerschein-scan-test').then(
-        (modul) => modul.FuehrerscheinScanTest,
-      ),
-  },
-  {
     path: 'ehrungen',
     canDeactivate: [ehrungenVerlassen],
     loadComponent: () => import('./pages/ehrungen/ehrungen').then((modul) => modul.Ehrungen),

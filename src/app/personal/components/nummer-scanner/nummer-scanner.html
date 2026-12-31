@@ -1,0 +1,66 @@
+@if (fehler()) {
+  <app-meldung art="fehler">{{ fehler() }}</app-meldung>
+}
+
+<div class="kamera" [class.aus]="phase() === 'aus'">
+  <video #video playsinline muted aria-label="Kamerabild"></video>
+  <div
+    class="rahmen"
+    [class.gefunden]="phase() === 'ergebnis'"
+    [style.width.%]="rahmen.breite * 100"
+    [style.height.%]="rahmen.hoehe * 100"
+  ></div>
+</div>
+
+<div role="status">
+  @switch (phase()) {
+    @case ('startet') {
+      <app-ladeanzeige text="Kamera und Texterkennung werden gestartet…" />
+    }
+    @case ('sucht') {
+      <p><strong>Feld 5 (Nummer) in den Rahmen halten</strong>, möglichst groß und scharf.</p>
+      @if (dauertLange()) {
+        <p class="hinweis">
+          Noch nichts gefunden. Spiegelungen vermeiden und näher herangehen. Fehlt die Nummer in
+          HiOrg oder ist sie dort falsch, wird die Person hier nicht gefunden.
+        </p>
+      }
+    }
+    @case ('ergebnis') {
+      <h2 class="art" [class]="fund()!.art">
+        @switch (fund()!.art) {
+          @case ('treffer') {
+            <mat-icon>check_circle</mat-icon> Nummer stimmt überein
+          }
+          @case ('verwechselbar') {
+            <mat-icon>check_circle</mat-icon> Passt, nur 0/O oder 1/I unsicher
+          }
+          @case ('aehnlich') {
+            <mat-icon>help</mat-icon> Weicht ab, bitte genau vergleichen
+          }
+          @case ('mehrdeutig') {
+            <mat-icon>help</mat-icon> Mehrere kommen infrage
+          }
+        }
+      </h2>
+      @for (person of gefunden(); track person.id) {
+        <div class="person">
+          <strong class="name">{{ person.nachname }}, {{ person.vorname }}</strong>
+          <span class="nummer">{{ person.fahrerlaubnis?.fuehrerscheinnummer }}</span>
+          <span>ausgestellt am {{ datum(person) || 'unbekannt' }}</span>
+        </div>
+      }
+    }
+  }
+</div>
+
+<div class="knoepfe">
+  @if (phase() === 'aus') {
+    <button matButton="filled" (click)="starten()">
+      <mat-icon>photo_camera</mat-icon> Kamera starten
+    </button>
+  } @else if (phase() === 'ergebnis') {
+    <button matButton="filled" (click)="suchen()">Nächste Karte</button>
+  }
+  <button matButton="outlined" (click)="beendet.emit()">Zurück zur Liste</button>
+</div>

@@ -45,7 +45,7 @@ const SCHNELLAKTIONEN: readonly Kachel[] = [
     titel: 'Führerscheine kontrollieren',
     icon: 'drive_eta',
     ziel: '/personal/fuehrerscheine',
-    text: 'Behörde ergänzen, Liste erzeugen',
+    text: 'Liste erzeugen, Karte per Kamera finden',
   },
 ];
 
