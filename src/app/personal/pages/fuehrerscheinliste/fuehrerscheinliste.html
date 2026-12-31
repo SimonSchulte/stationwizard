@@ -13,7 +13,7 @@
         matButton="filled"
         (click)="dokumentHerunterladen()"
         [disabled]="laedt() || dokumentWirdErstellt() || dokumentZeilen().length === 0"
-        matTooltip="Trägt Name, Führerscheindatum und -nummer der angezeigten Personen (aktuelle Filter) in die hinterlegte Word-Vorlage ein"
+        matTooltip="Trägt Name, ausstellende Behörde, Führerscheindatum und -nummer der angezeigten Personen (aktuelle Filter) in die hinterlegte Word-Vorlage ein"
       >
         @if (dokumentWirdErstellt()) {
           <mat-progress-spinner diameter="18" mode="indeterminate" />
@@ -27,7 +27,10 @@
 </app-seitenkopf>
 
 <div class="inhalt">
-  <p class="hinweis">Name, Vorname und die bei HiOrg erfasste Fahrerlaubnis je Person.</p>
+  <p class="hinweis">
+    Name und Fahrerlaubnis kommen von HiOrg. Die ausstellende Behörde wird hier erfasst und beim
+    Verlassen des Feldes gespeichert.
+  </p>
   <p class="hinweis">
     <mat-icon class="pruefziffer gueltig" inline>check_circle</mat-icon> /
     <mat-icon class="pruefziffer ungueltig" inline>cancel</mat-icon>
@@ -49,6 +52,17 @@
         Erneut versuchen
       </button>
     </app-meldung>
+  }
+
+  @if (behoerdenFehler()) {
+    <app-meldung art="fehler"
+      >Die ausstellenden Behörden fehlen in Liste und Dokument. {{ behoerdenFehler() }}
+      <button matButton meldungAktion (click)="behoerdenLaden()">Erneut versuchen</button>
+    </app-meldung>
+  }
+
+  @if (behoerdeFehler()) {
+    <app-meldung art="fehler">{{ behoerdeFehler() }}</app-meldung>
   }
 
   @if (dokumentFehler()) {
@@ -76,9 +90,21 @@
             beschriftung="Suchen"
             platzhalter="Name oder Klasse"
           />
-          <app-filterbereich [aktiv]="gruppenAuswahl().length > 0 ? 1 : 0"
-            ><app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl"
-          /></app-filterbereich>
+          <app-filterbereich
+            [aktiv]="(gruppenAuswahl().length > 0 ? 1 : 0) + (behoerdeFilter() === 'ohne' ? 1 : 0)"
+          >
+            <app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl" />
+            <mat-button-toggle-group
+              aria-label="Nach ausstellender Behörde filtern"
+              hideSingleSelectionIndicator
+              [value]="behoerdeFilter()"
+              [disabled]="behoerden() === null"
+              (change)="behoerdeFilter.set($event.value)"
+            >
+              <mat-button-toggle value="alle">Alle</mat-button-toggle>
+              <mat-button-toggle value="ohne">Ohne Behörde</mat-button-toggle>
+            </mat-button-toggle-group>
+          </app-filterbereich>
           <span class="anzahl" role="status">
             {{ gefiltert().length }} von {{ personen().length }} Personen
           </span>
@@ -87,7 +113,7 @@
         @if (personen().length === 0) {
           <app-leerzustand kompakt titel="Der HiOrg-Server hat kein aktives Personal geliefert." />
         } @else if (gefiltert().length === 0) {
-          <app-leerzustand kompakt titel="Keine Person passt zur Suche." />
+          <app-leerzustand kompakt titel="Keine Person passt zu Suche und Filter." />
         } @else {
           <div class="tabellenbereich" role="region" aria-label="Führerscheinliste" tabindex="0">
             <table mat-table [dataSource]="gefiltert()" class="fuehrerschein-tabelle">
@@ -148,6 +174,21 @@
                 <th mat-header-cell *matHeaderCellDef>Führerscheindatum</th>
                 <td mat-cell data-label="Führerscheindatum" *matCellDef="let person">
                   {{ fuehrerscheindatum(person) }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="behoerde">
+                <th mat-header-cell *matHeaderCellDef>Ausstellende Behörde</th>
+                <td mat-cell data-label="Ausstellende Behörde" *matCellDef="let person">
+                  @if (hatNummer(person)) {
+                    <app-behoerde-feld
+                      [wert]="behoerdeText(person)"
+                      [person]="person.vorname + ' ' + person.nachname"
+                      [vorschlaege]="behoerdeVorschlaege()"
+                      [gesperrt]="behoerden() === null"
+                      (geaendert)="behoerdeGeaendert(person, $event)"
+                      (fertig)="behoerdeSpeichern(person.id)"
+                    />
+                  }
                 </td>
               </ng-container>
               <tr mat-header-row *matHeaderRowDef="spalten; sticky: true"></tr>

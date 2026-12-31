@@ -21,6 +21,8 @@ import { zipLesen, zipSchreiben } from '../../kern/dateien/zip';
 
 export interface FuehrerscheinDokumentZeile {
   name: string;
+  /** Ausstellende Behörde; leer lässt die Spalte zum Eintragen von Hand frei. */
+  ort: string;
   datum: string;
   nummer: string;
 }
@@ -28,8 +30,9 @@ export interface FuehrerscheinDokumentZeile {
 export const FUEHRERSCHEIN_DOKUMENT_MEDIENTYP =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-/** Feste Spaltenreihenfolge der Vorlage; nur diese drei werden befüllt. */
+/** Feste Spaltenreihenfolge der Vorlage; nur diese vier werden befüllt. */
 const NAME_SPALTE = 0;
+const ORT_SPALTE = 1;
 const DATUM_SPALTE = 2;
 const NUMMER_SPALTE = 3;
 
@@ -115,6 +118,35 @@ function zellenErgebnisErsetzen(zelleXml: string, wert: string): string {
   return zelleXml.slice(0, ergebnisStart) + neuerLauf + zelleXml.slice(ergebnisEnde);
 }
 
+/**
+ * Schreibt `wert` in eine Zelle ohne Formularfeld: ein neuer Lauf am Ende des ersten Absatzes, mit
+ * der Formatierung, die in der Zelle schon steht. Die Ortsspalte der Vorlage ist – anders als
+ * Name, Datum und Nummer – gewöhnlicher Text.
+ */
+function zellenTextErgaenzen(zelleXml: string, wert: string): string {
+  const rPr = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(zelleXml)?.[0] ?? '';
+  const lauf = `<w:r>${rPr}<w:t xml:space="preserve">${escapeXmlText(wert)}</w:t></w:r>`;
+  const absatz = /<w:p(\s[^>]*?)?(\/)?>/.exec(zelleXml);
+  if (!absatz) throw new FuehrerscheinDokumentFehler('Tabellenzelle ohne Absatz.');
+  const absatzEnde = absatz.index + absatz[0].length;
+  if (absatz[2]) {
+    return (
+      zelleXml.slice(0, absatz.index) +
+      `<w:p${absatz[1] ?? ''}>${lauf}</w:p>` +
+      zelleXml.slice(absatzEnde)
+    );
+  }
+  const einfuegen = zelleXml.indexOf('</w:p>', absatzEnde);
+  if (einfuegen === -1) throw new FuehrerscheinDokumentFehler('Absatz nicht abgeschlossen.');
+  return zelleXml.slice(0, einfuegen) + lauf + zelleXml.slice(einfuegen);
+}
+
+function zelleFuellen(zelleXml: string, wert: string, spalte: number): string {
+  return spalte === ORT_SPALTE && !zelleXml.includes('w:fldCharType="separate"')
+    ? zellenTextErgaenzen(zelleXml, wert)
+    : zellenErgebnisErsetzen(zelleXml, wert);
+}
+
 function zeileFuellen(zeilenVorlage: string, werte: Partial<Record<number, string>>): string {
   const zellen = zellenDerZeile(zeilenVorlage);
   let ergebnis = '';
@@ -123,7 +155,7 @@ function zeileFuellen(zeilenVorlage: string, werte: Partial<Record<number, strin
     ergebnis += zeilenVorlage.slice(vorherigesEnde, zelle.start);
     const zelleXml = zeilenVorlage.slice(zelle.start, zelle.ende);
     const wert = werte[index];
-    ergebnis += wert === undefined ? zelleXml : zellenErgebnisErsetzen(zelleXml, wert);
+    ergebnis += wert === undefined ? zelleXml : zelleFuellen(zelleXml, wert, index);
     vorherigesEnde = zelle.ende;
   });
   ergebnis += zeilenVorlage.slice(vorherigesEnde);
@@ -159,6 +191,7 @@ function documentXmlFuellen(xml: string, zeilen: readonly FuehrerscheinDokumentZ
     .map((zeile) =>
       zeileFuellen(zeilenVorlage, {
         [NAME_SPALTE]: zeile.name,
+        ...(zeile.ort ? { [ORT_SPALTE]: zeile.ort } : {}),
         [DATUM_SPALTE]: zeile.datum,
         [NUMMER_SPALTE]: zeile.nummer,
       }),

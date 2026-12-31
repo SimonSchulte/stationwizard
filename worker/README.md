@@ -292,6 +292,14 @@ npx wrangler d1 migrations apply BENUTZER_DB --remote --config worker/wrangler.t
 Die zurückgegebene `database_id` in den `[[d1_databases]]`-Block für `BENUTZER_DB` in
 `wrangler.toml` eintragen.
 
+#### Zusatzangaben zum Führerschein
+
+`fuehrerschein-angaben.ts` führt in `BENUTZER_DB` (Migration `0032_fuehrerschein_angaben.sql`) je HiOrg-Id die
+ausstellende Behörde, die HiOrg nicht liefert. `GET /api/personal/fuehrerschein-angaben` liefert alle,
+`PUT …/<HiOrg-Id>` mit `{ "ausstellungsbehoerde": "…" | null }` setzt oder löscht. Fehlercodes:
+`FUEHRERSCHEIN_ANGABEN_KONFIGURATION_FEHLT` (503), `…_PFAD_UNGUELTIG` (404), `…_UNGUELTIG` und `…_DATEI_UNLESBAR` (400),
+`…_DATEI_ZU_GROSS` (413), `…_INHALTSTYP_UNGUELTIG` (415), `…_DB_FEHLER` (502, auch bei fehlender Migration).
+
 ### Angebotswesen (D1)
 
 `ANGEBOTSWESEN_DB` bindet eine eigene D1-Datenbank `stationwizard-angebotswesen` (getrennt

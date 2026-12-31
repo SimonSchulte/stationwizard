@@ -3992,3 +3992,17 @@ EFS-Daten, Produktivumgebung.
 Einsatzkarte, Statusanzeigen im Kalender), und schwachen Kontrast einzelner Kategorie-Marken in der Monatsansicht.
 Bei 1400 px bricht der Speichern-Knopf der PEP in eine zweite Kopfzeile um.
 Die Farbwahl der Hauptknöpfe (Rot) ist unverändert; das ist eine Entscheidung zum Erscheinungsbild.
+
+## Führerscheinliste: ausstellende Behörde – 2026-12-31
+
+HiOrg liefert den Ausstellungsort nicht. Er wird jetzt je HiOrg-Id in `fuehrerschein_angaben` (`BENUTZER_DB`) gehalten, auf
+der Führerscheinliste erfasst (Vorschläge aus vorhandenen Werten, Filter „Ohne Behörde“) und in die Ortsspalte des
+Word-Dokuments eingetragen. Abhaken und Unterschrift bleiben auf dem Papier (`docs/konzept-fuehrerscheinkontrolle.md`).
+
+**Migration `0032_fuehrerschein_angaben.sql` vor dem Deployment einspielen** (`wrangler d1 migrations apply BENUTZER_DB`);
+am 2026-12-31 auf der Produktionsdatenbank angewendet und in `d1_migrations` eingetragen. Ohne sie bleibt die Liste nutzbar, die Behördenfelder sind gesperrt.
+
+**Geprüft:** Produktionsbuild, App-, öffentliche und Worker-Tests (echtes SQLite mit den Migrationen), Formatprüfung,
+`test:spa`, Deployment-Trockenlauf; Chromium bei 1400 und 390 px mit gestubbter API und erfundenen Daten: Vorschlag
+wählen, Tab, Tipp daneben, Leeren, Filter. **Nicht geprüft:** die echte Word-Vorlage (nicht im Repository; laut
+Testabbild ist die Ortsspalte kein Formularfeld), echte HiOrg-Daten, echte Geräte.
