@@ -216,10 +216,22 @@ export class Fuehrerscheinliste implements OnInit {
     return behoerden !== null && !behoerden.has(id) && !this.behoerdeEntwurf().has(id);
   };
 
-  behoerdeUebernehmen({ id, behoerde }: GeleseneBehoerde): void {
+  /** Trägt die gelesene Behörde nur ins Feld ein; gespeichert wird nach Bestätigung. */
+  behoerdeEintragen({ id, behoerde }: GeleseneBehoerde): void {
     if (!this.behoerdeFehlt(id)) return;
     this.behoerdeEntwurf.update((alt) => new Map(alt).set(id, behoerde));
-    void this.behoerdeSpeichern(id);
+  }
+
+  readonly behoerdeOffen = (id: string): boolean => {
+    const entwurf = this.behoerdeEntwurf().get(id);
+    return entwurf !== undefined && bereinigt(entwurf) !== (this.behoerden()?.get(id) ?? '');
+  };
+
+  readonly behoerdenSpeichern = async (ids: readonly string[]): Promise<boolean> =>
+    !(await Promise.all(ids.map((id) => this.behoerdeSpeichern(id)))).includes(false);
+
+  behoerdenVerwerfen(ids: readonly string[]): void {
+    this.behoerdeEntwurf.update((alt) => new Map([...alt].filter(([id]) => !ids.includes(id))));
   }
 
   /** Speichert die Eingabe, sofern sie sich geändert hat. `false`, wenn sie ungespeichert blieb. */
@@ -238,7 +250,7 @@ export class Fuehrerscheinliste implements OnInit {
     if (entwurf === undefined) return true;
     const behoerden = this.behoerden();
     if (!behoerden) return false;
-    const neu = entwurf.trim().replace(/\s+/g, ' ');
+    const neu = bereinigt(entwurf);
     if (neu !== (behoerden.get(id) ?? '')) {
       this.behoerdeFehler.set('');
       try {
@@ -319,4 +331,8 @@ export class Fuehrerscheinliste implements OnInit {
       this.dokumentWirdErstellt.set(false);
     }
   }
+}
+
+function bereinigt(text: string): string {
+  return text.trim().replace(/\s+/g, ' ');
 }

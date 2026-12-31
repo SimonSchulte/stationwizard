@@ -36,11 +36,11 @@ Verlässt eine Person HiOrg, bleibt ihre Zeile (Id und Behörde) liegen. Eine Be
 abgehakt wird weiter auf dem Papier. Gesucht wird in allen Personen mit Nummer, unabhängig von Suche und Filter.
 
 - **Tesseract.js** 7 läuft im Browser. Programm und englische Sprachdaten liefert die App selbst unter `/texterkennung/`
-  aus (`angular.json`), kein Fremdabruf. Bilder verlassen das Gerät nicht, gespeichert wird nichts.
+  aus (`angular.json`), kein Fremdabruf. Bilder verlassen das Gerät nicht und werden nicht gespeichert.
 - `nummer-abgleich.ts` sucht unter den bekannten Nummern: zeichengenau, nur verwechselbare Zeichen (0/O, 1/I …), Abweichung
   bis zwei Zeichen (Vorschlag nach zwei gleichen Lesungen) oder mehrdeutig bei fast gleichen Nummern.
 - **Ausstellende Behörde (Feld 4c):** Fehlt sie der gefundenen Person, liest der Scanner sie mit deutschen Sprachdaten
-  (`behoerde-lesen.ts`) und die Seite speichert sie sofort; das Feld steht zum Korrigieren daneben. Voraussetzung: sicherer
+  (`behoerde-lesen.ts`) und trägt sie ins Feld ein. Gespeichert wird sie, auch eine getippte, erst mit „Übernehmen und weiter“. Voraussetzung: sicherer
   Treffer, die Nummer steht im selben Bild (sonst könnte die Karte gewechselt haben) und zwei gleiche Lesungen. Ein
   erfasster oder gerade getippter Wert wird nie ersetzt. Eine zweite Zeile neben Feld 4b gehört zur Behörde.
 - Der Test mit einer eigenen Testseite war laut Betreiber erfolgreich; die Testseite ist entfernt.

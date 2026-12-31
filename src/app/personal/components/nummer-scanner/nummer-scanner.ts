@@ -40,7 +40,7 @@ export interface GeleseneBehoerde {
 
 /**
  * Liest die Führerscheinnummer mit der Kamera und zeigt die Person mit dieser Nummer. Fehlt ihre
- * ausstellende Behörde, wird auch die gelesen und gemeldet; speichern tut die Seite. Abgehakt wird
+ * ausstellende Behörde, wird auch die gelesen und gemeldet; gespeichert wird erst mit „Übernehmen“. Abgehakt wird
  * auf dem Papier, Bilder verlassen das Gerät nicht. Eine `ng-template` im Inhalt erscheint je
  * gefundener Person.
  */
@@ -57,6 +57,13 @@ export class NummerScanner {
   readonly behoerdeFehlt = input<(id: string) => boolean>(() => false);
   readonly bekannteBehoerden = input<readonly string[]>([]);
   readonly behoerdeGelesen = output<GeleseneBehoerde>();
+  /** Ob für diese Person eine gelesene oder getippte Behörde auf die Übernahme wartet. */
+  readonly behoerdeOffen = input<(id: string) => boolean>(() => false);
+  /** Speichert die wartenden Behörden; `false`, wenn das nicht gelang. */
+  readonly behoerdenSpeichern = input<(ids: readonly string[]) => Promise<boolean>>(
+    async () => true,
+  );
+  readonly behoerdenVerworfen = output<readonly string[]>();
   readonly beendet = output<void>();
   readonly zusatz = contentChild<TemplateRef<{ $implicit: HiorgPerson }>>(TemplateRef);
 
@@ -75,6 +82,11 @@ export class NummerScanner {
     const ids = fund.art === 'mehrdeutig' ? fund.ids : [fund.id];
     return this.personen().filter((person) => ids.includes(person.id));
   });
+
+  readonly offen = computed(() => this.gefunden().some(({ id }) => this.behoerdeOffen()(id)));
+  readonly speichert = signal(false);
+  /** Bestätigung, während schon die nächste Karte gesucht wird. */
+  readonly gespeichert = signal(false);
 
   private leser: NummerLeser | null = null;
   private strom: MediaStream | null = null;
@@ -128,9 +140,38 @@ export class NummerScanner {
     this.fund.set(null);
     this.dauertLange.set(false);
     this.behoerdeStand.set('aus');
+    this.gespeichert.set(false);
     this.zeitBeginn = performance.now();
     this.phase.set('sucht');
     void this.schleife();
+  }
+
+  /** Speichert die Behörde und sucht erst danach die nächste Karte. */
+  async uebernehmen(): Promise<void> {
+    if (this.speichert()) return;
+    this.speichert.set(true);
+    try {
+      const ids = this.gefunden().map(({ id }) => id);
+      if (!(await this.behoerdenSpeichern()(ids)) || this.zerstoert) return;
+      this.suchen();
+      this.gespeichert.set(true);
+    } finally {
+      this.speichert.set(false);
+    }
+  }
+
+  ohneBehoerde(): void {
+    this.verwerfen();
+    this.suchen();
+  }
+
+  schliessen(): void {
+    this.verwerfen();
+    this.beendet.emit();
+  }
+
+  private verwerfen(): void {
+    if (this.offen()) this.behoerdenVerworfen.emit(this.gefunden().map(({ id }) => id));
   }
 
   /** Liest Bild um Bild, bis ein Ergebnis steht. */
@@ -196,7 +237,7 @@ export class NummerScanner {
         if (!this.behoerdeFehlt()(id)) return this.behoerdeStand.set('aus');
         if (nummerAbgleichen(text, [{ id, nummer }]).art === 'keiner') continue;
         const behoerde = behoerdeAusText(text, this.bekannteBehoerden());
-        // Gespeichert wird ohne Rückfrage, deshalb müssen zwei Bilder dasselbe ergeben.
+        // Zwei Bilder müssen dasselbe ergeben, damit kein einzelner Lesefehler vorgeschlagen wird.
         if (behoerde && behoerde === vorige) {
           this.behoerdeGelesen.emit({ id, behoerde });
           this.behoerdeStand.set('gelesen');

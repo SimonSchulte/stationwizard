@@ -118,6 +118,25 @@ describe('NummerScanner', () => {
     });
   });
 
+  it('geht nach „Übernehmen“ erst weiter, wenn gespeichert wurde', async () => {
+    bild = '5. B072RRE2I51';
+    const { scanner, ansicht } = oeffnen();
+    const speichern = vi.fn<(ids: readonly string[]) => Promise<boolean>>();
+    ansicht.componentRef.setInput('behoerdeOffen', () => true);
+    ansicht.componentRef.setInput('behoerdenSpeichern', speichern);
+    await vi.waitFor(() => expect(scanner.phase()).toBe('ergebnis'));
+
+    speichern.mockResolvedValueOnce(false);
+    await scanner.uebernehmen();
+    expect(scanner.phase()).toBe('ergebnis');
+
+    speichern.mockResolvedValueOnce(true);
+    await scanner.uebernehmen();
+    expect(speichern).toHaveBeenLastCalledWith(['a']);
+    expect(scanner.phase()).toBe('sucht');
+    expect(scanner.gespeichert()).toBe(true);
+  });
+
   it('erklärt eine verweigerte Kamera und lässt sich erneut starten', async () => {
     kamera.mockRejectedValueOnce(Object.assign(new Error('x'), { name: 'NotAllowedError' }));
     const { scanner } = oeffnen();

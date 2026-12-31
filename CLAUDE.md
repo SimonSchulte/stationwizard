@@ -1079,9 +1079,9 @@ Ortsspalte der Vorlage ist kein Formularfeld, deshalb ergänzt `zellenTextErgaen
 bleibt sie frei. Das Abhaken der Kontrolle bleibt auf dem Papier.
 
 „Mit Kamera suchen“ (`NummerScanner`) liest die Nummer mit `tesseract.js` im Browser und zeigt die passende Person; fehlt deren ausstellende
-Behörde, liest er auch Feld 4c und trägt sie nach (nur bei sicherem Nummerntreffer im selben Bild, zwei gleiche Lesungen, nie über einen erfassten Wert). Programm
+Behörde, liest er auch Feld 4c und schlägt sie vor, gespeichert wird erst mit „Übernehmen und weiter“ (nur bei sicherem Nummerntreffer im selben Bild, zwei gleiche Lesungen, nie über einen erfassten Wert). Programm
 und Sprachdaten liefert die App selbst unter `/texterkennung/` aus (`angular.json`), nie ein Fremdserver; Bilder verlassen das
-Gerät nicht, gespeichert wird nichts.
+Gerät nicht und werden nicht gespeichert.
 
 Die Vorlage selbst liegt als einzelne, versionierte Zeile (feste `id`) in
 `fuehrerschein_vorlage` (`BENUTZER_DB`, Migration 0012) –
