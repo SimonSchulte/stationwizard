@@ -4009,7 +4009,7 @@ Testabbild ist die Ortsspalte kein Formularfeld), echte HiOrg-Daten, echte Gerä
 
 ## Testseite Kamera-Erkennung – 2026-12-31
 
-Machbarkeitstest, nicht für `main` (`docs/konzept-fuehrerscheinkontrolle.md`, Abschnitt „Kamera-Erkennung“). In Chromium
+Machbarkeitstest ohne Menüpunkt, nur über die Adresse erreichbar (`docs/konzept-fuehrerscheinkontrolle.md`, Abschnitt „Kamera-Erkennung“). In Chromium
 mit künstlichem Kamerabild erfundener Karten: sauber sowie schräg, verrauscht und kontrastarm jeweils in unter einer
 Sekunde gefunden, eine unbekannte Nummer nicht zugeordnet, kein Fremdabruf. **Nicht geprüft:** echte Karten, echte
 Handykameras, Safari.

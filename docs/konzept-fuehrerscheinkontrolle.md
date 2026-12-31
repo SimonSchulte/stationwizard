@@ -34,7 +34,7 @@ Verlässt eine Person HiOrg, bleibt ihre Zeile (Id und Behörde) liegen. Eine Be
 
 Die Nummer soll per Handykamera gelesen und der passende Eintrag gesucht werden, damit nur noch auf dem Papier abgehakt
 werden muss. Ob das mit echten Karten klappt, zeigt die **Testseite** `/personal/fuehrerschein-scan-test` (ohne Menüpunkt).
-Sie bleibt auf ihrem Branch und wird nicht nach `main` übernommen; danach wird sie durch die fertige Funktion ersetzt.
+Sie wird nach dem Test durch die fertige Funktion ersetzt.
 
 - **Tesseract.js** 7 läuft im Browser. Programm und englische Sprachdaten liefert die App selbst unter `/texterkennung/`
   aus (`angular.json`), kein Fremdabruf. Bilder verlassen das Gerät nicht und werden nicht gespeichert.
