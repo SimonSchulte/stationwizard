@@ -292,6 +292,23 @@ describe('Fuehrerscheinliste', () => {
       expect(seite.behoerden()?.has('a')).toBe(false);
     });
 
+    it('trägt eine gelesene Behörde nach, ersetzt aber nie eine erfasste oder getippte', async () => {
+      const { seite, json } = mitAngaben({
+        angaben: [{ hiorgId: 'a', ausstellungsbehoerde: 'Bielefeld' }],
+      });
+      await seite.laden();
+      json.mockClear();
+      seite.behoerdeUebernehmen({ id: 'a', behoerde: 'Stadt Falsch' });
+      seite.behoerdeGeaendert(seite.personen()[1]!, 'Her');
+      seite.behoerdeUebernehmen({ id: 'b', behoerde: 'Stadt Falsch' });
+      expect(json).not.toHaveBeenCalled();
+
+      seite.behoerdeEntwurf.set(new Map());
+      seite.behoerdeUebernehmen({ id: 'b', behoerde: 'Kreis Herford' });
+      await vi.waitFor(() => expect(seite.behoerden()?.get('b')).toBe('Kreis Herford'));
+      expect(json).toHaveBeenCalledOnce();
+    });
+
     it('behält die Eingabe nach einem Fehler und erstellt dann kein Dokument', async () => {
       const { seite, json } = mitAngaben({ angaben: [] });
       await seite.laden();

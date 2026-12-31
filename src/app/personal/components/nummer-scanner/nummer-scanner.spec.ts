@@ -25,12 +25,15 @@ const PERSONEN = [person('a', 'Muster', 'B072RRE2I51'), person('b', 'Beispiel', 
 describe('NummerScanner', () => {
   /** Was die Kamera gerade „sieht“. */
   let bild = '';
+  /** Text des größeren Ausschnitts mit Feld 4c. */
+  let karte = '';
   const spurStoppen = vi.fn();
   const leserBeenden = vi.fn(async () => undefined);
   const kamera = vi.fn();
 
   beforeEach(() => {
     bild = '';
+    karte = '';
     spurStoppen.mockClear();
     leserBeenden.mockClear();
     kamera.mockReset().mockResolvedValue({ getTracks: () => [{ stop: spurStoppen }] });
@@ -41,6 +44,7 @@ describe('NummerScanner', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     vi.spyOn(NummerLeser, 'starten').mockResolvedValue({
       lesen: () => new Promise((fertig) => setTimeout(() => fertig(bild), 1)),
+      behoerdeLesen: () => new Promise((fertig) => setTimeout(() => fertig(karte), 1)),
       beenden: leserBeenden,
     } as unknown as NummerLeser);
   });
@@ -78,6 +82,40 @@ describe('NummerScanner', () => {
     expect(scanner.phase()).toBe('sucht');
     bild = '5. J430A12KX71';
     await vi.waitFor(() => expect(scanner.gefunden().map((p) => p.id)).toEqual(['b']));
+  });
+
+  describe('ausstellende Behörde', () => {
+    function lesen(fehlt = true) {
+      bild = '5. B072RRE2I51';
+      const { scanner, ansicht } = oeffnen();
+      const gemeldet: unknown[] = [];
+      ansicht.componentRef.setInput('behoerdeFehlt', () => fehlt);
+      scanner.behoerdeGelesen.subscribe((wert) => gemeldet.push(wert));
+      return { scanner, gemeldet };
+    }
+
+    it('meldet Feld 4c der gefundenen Karte genau einmal', async () => {
+      karte = '4a. 15.06.20 4c. Stadt Bielefeld\n5. B072RRE2I51';
+      const { scanner, gemeldet } = lesen();
+      await vi.waitFor(() => expect(scanner.behoerdeStand()).toBe('gelesen'));
+      expect(gemeldet).toEqual([{ id: 'a', behoerde: 'Stadt Bielefeld' }]);
+    });
+
+    it('ordnet die Behörde einer inzwischen gewechselten Karte nicht zu', async () => {
+      karte = '4a. 15.06.20 4c. Kreis Gütersloh\n5. J430A12KX71';
+      const { scanner, gemeldet } = lesen();
+      await vi.waitFor(() => expect(scanner.behoerdeStand()).toBe('unlesbar'));
+      expect(gemeldet).toEqual([]);
+    });
+
+    it('liest nichts, wenn die Behörde schon erfasst ist', async () => {
+      karte = '4a. 15.06.20 4c. Stadt Bielefeld\n5. B072RRE2I51';
+      const { scanner, gemeldet } = lesen(false);
+      await vi.waitFor(() => expect(scanner.phase()).toBe('ergebnis'));
+      await new Promise((weiter) => setTimeout(weiter, 30));
+      expect(scanner.behoerdeStand()).toBe('aus');
+      expect(gemeldet).toEqual([]);
+    });
   });
 
   it('erklärt eine verweigerte Kamera und lässt sich erneut starten', async () => {

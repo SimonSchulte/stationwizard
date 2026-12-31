@@ -86,7 +86,24 @@
       }
       @case ('verbunden') {
         @if (scannerOffen()) {
-          <app-nummer-scanner [personen]="mitNummer()" (beendet)="scannerOffen.set(false)" />
+          <app-nummer-scanner
+            [personen]="mitNummer()"
+            [behoerdeFehlt]="behoerdeFehlt"
+            [bekannteBehoerden]="behoerdeVorschlaege()"
+            (behoerdeGelesen)="behoerdeUebernehmen($event)"
+            (beendet)="scannerOffen.set(false)"
+          >
+            <ng-template let-person>
+              <app-behoerde-feld
+                [wert]="behoerdeText(person)"
+                [person]="person.vorname + ' ' + person.nachname"
+                [vorschlaege]="behoerdeVorschlaege()"
+                [gesperrt]="behoerden() === null"
+                (geaendert)="behoerdeGeaendert(person, $event)"
+                (fertig)="behoerdeSpeichern(person.id)"
+              />
+            </ng-template>
+          </app-nummer-scanner>
         } @else {
           <button
             matButton="outlined"

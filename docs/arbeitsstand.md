@@ -4023,3 +4023,10 @@ Vierte Schnellaktion „Führerscheine kontrollieren“ öffnet die Führerschei
 Der Betreiber meldet den Test der Testseite als erfolgreich (Kartenzahl und Geräte sind nicht festgehalten). Die Erkennung
 ist jetzt als `NummerScanner` Teil der Führerscheinliste, Testseite und Route sind entfernt. In Chromium mit künstlichem
 Kamerabild erfundener Karten geprüft. **Nicht selbst geprüft:** echte Karten, echte Handykameras, Safari.
+
+## Ausstellende Behörde per Kamera – 2026-12-31
+
+Der Scanner liest nach dem Nummerntreffer auch Feld 4c und trägt die fehlende Behörde nach (zusätzlich
+`@tesseract.js-data/deu`, 1,3 MB, selbst ausgeliefert). In Chromium mit künstlichem Kamerabild erfundener Karten geprüft:
+„Stadt Bielefeld“, „Kreis Gütersloh“ (schräg, verrauscht) und zweizeilig „Landratsamt Musterhausen“ richtig gelesen, je ein
+Schreibvorgang. **Nicht geprüft:** echte Karten; Anordnung und Schrift von Feld 4c sind nur nachgestellt.
