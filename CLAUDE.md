@@ -114,7 +114,7 @@ Prüfungen und offene Abnahmegrenzen.
   `--ci-red` (Kontrast). Jede Ziehgeste braucht einen Weg per Tipp und Tastatur.
 - **Navigation**: Der Name eines Bereichs mit `link` öffnet dessen Seite, erst der Pfeil daneben klappt auf.
   Seiten mit mehreren Einstiegen nehmen als Zurück-Ziel `zurueckZiel()`.
-- **Startseite**: Schnellaktionen (Kilometer, Fahrzeugcheck, Schaden), Offenes, nächste HiOrg-Einträge, Bereiche. Die ersten
+- **Startseite**: Schnellaktionen (Kilometer, Fahrzeugcheck, Schaden, Führerscheinkontrolle), Offenes, nächste HiOrg-Einträge, Bereiche. Die ersten
   Aktionen führen über `/fahrzeuge/liste?zweck=kilometer|schaden` mit einem Tipp zum Fahrzeug.
 - Ausbildungs-`mobilAnsicht` und die untere Navigation bei kleinen Displays erhalten.
   Das Raster der Monatsansicht (gebaut aus `baueWochenraster()`, eine Zeile je Kalenderwoche

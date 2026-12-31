@@ -41,6 +41,12 @@ const SCHNELLAKTIONEN: readonly Kachel[] = [
     parameter: { zweck: 'schaden' },
     text: 'Fahrzeug wählen, Meldung ausfüllen',
   },
+  {
+    titel: 'Führerscheine kontrollieren',
+    icon: 'drive_eta',
+    ziel: '/personal/fuehrerscheine',
+    text: 'Behörde ergänzen, Liste erzeugen',
+  },
 ];
 
 const BEREICHE: readonly Kachel[] = [

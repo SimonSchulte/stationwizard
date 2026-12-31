@@ -73,6 +73,7 @@ describe('Startseite', () => {
       '/fahrzeuge/liste?zweck=kilometer',
       '/material',
       '/fahrzeuge/liste?zweck=schaden',
+      '/personal/fuehrerscheine',
     ]);
   });
 

@@ -83,6 +83,9 @@
         <app-hiorg-verbinden class="verbinden" ziel="personal" (verbunden)="laden()" />
       }
       @case ('verbunden') {
+        <a matButton="outlined" class="kamera" routerLink="/personal/fuehrerschein-scan-test">
+          <mat-icon>photo_camera</mat-icon> Person per Kamera finden (Test)
+        </a>
         <div class="werkzeuge">
           <app-suchfeld
             class="suche"
