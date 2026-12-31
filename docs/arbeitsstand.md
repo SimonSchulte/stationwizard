@@ -4030,3 +4030,6 @@ Der Scanner liest nach dem Nummerntreffer auch Feld 4c und trägt die fehlende B
 `@tesseract.js-data/deu`, 1,3 MB, selbst ausgeliefert). In Chromium mit künstlichem Kamerabild erfundener Karten geprüft:
 „Stadt Bielefeld“, „Kreis Gütersloh“ (schräg, verrauscht) und zweizeilig „Landratsamt Musterhausen“ richtig gelesen, je ein
 Schreibvorgang. **Nicht geprüft:** echte Karten; Anordnung und Schrift von Feld 4c sind nur nachgestellt.
+
+**Nachtrag:** Die gelesene oder getippte Behörde wird nicht mehr automatisch gespeichert, sondern erst mit „Übernehmen und
+weiter“; „Weiter ohne Behörde“ und „Zurück zur Liste“ verwerfen sie. Im selben Aufbau in Chromium geprüft.

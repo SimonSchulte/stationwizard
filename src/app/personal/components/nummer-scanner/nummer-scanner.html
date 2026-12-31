@@ -18,6 +18,9 @@
       <app-ladeanzeige text="Kamera und Texterkennung werden gestartet…" />
     }
     @case ('sucht') {
+      @if (gespeichert()) {
+        <p class="hinweis">Behörde gespeichert.</p>
+      }
       <p>
         <strong>Feld 5 (Nummer) in den Rahmen halten</strong>, möglichst groß und scharf. Feld 4c
         darüber sollte mit im Bild sein.
@@ -64,7 +67,9 @@
               >
             }
             @case ('gelesen') {
-              <span class="hinweis">Behörde von der Karte übernommen, bitte prüfen.</span>
+              <span class="hinweis"
+                >Von der Karte gelesen, bitte prüfen. Noch nicht gespeichert.</span
+              >
             }
             @case ('unlesbar') {
               <span class="hinweis">Behörde (4c) nicht lesbar, bitte eintragen.</span>
@@ -81,8 +86,17 @@
     <button matButton="filled" (click)="starten()">
       <mat-icon>photo_camera</mat-icon> Kamera starten
     </button>
+  } @else if (phase() === 'ergebnis' && offen()) {
+    <button matButton="filled" (click)="uebernehmen()" [disabled]="speichert()">
+      Übernehmen und weiter
+    </button>
+    <button matButton="outlined" (click)="ohneBehoerde()" [disabled]="speichert()">
+      Weiter ohne Behörde
+    </button>
   } @else if (phase() === 'ergebnis') {
     <button matButton="filled" (click)="suchen()">Nächste Karte</button>
   }
-  <button matButton="outlined" (click)="beendet.emit()">Zurück zur Liste</button>
+  <button matButton="outlined" (click)="schliessen()" [disabled]="speichert()">
+    Zurück zur Liste
+  </button>
 </div>

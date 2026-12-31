@@ -4,7 +4,7 @@
   zurueck="/personal"
   zurueckText="Zurück zur Personalübersicht"
 >
-  @if (verbindung() === 'verbunden') {
+  @if (verbindung() === 'verbunden' && !scannerOffen()) {
     <button matButton="outlined" (click)="laden()" [disabled]="laedt()">
       <mat-icon>refresh</mat-icon> Aktualisieren
     </button>
@@ -77,7 +77,10 @@
             [personen]="mitNummer()"
             [behoerdeFehlt]="behoerdeFehlt"
             [bekannteBehoerden]="behoerdeVorschlaege()"
-            (behoerdeGelesen)="behoerdeUebernehmen($event)"
+            (behoerdeGelesen)="behoerdeEintragen($event)"
+            [behoerdeOffen]="behoerdeOffen"
+            [behoerdenSpeichern]="behoerdenSpeichern"
+            (behoerdenVerworfen)="behoerdenVerwerfen($event)"
             (beendet)="scannerOffen.set(false)"
           >
             <ng-template let-person>
@@ -87,7 +90,6 @@
                 [vorschlaege]="behoerdeVorschlaege()"
                 [gesperrt]="behoerden() === null"
                 (geaendert)="behoerdeGeaendert(person, $event)"
-                (fertig)="behoerdeSpeichern(person.id)"
               />
             </ng-template>
           </app-nummer-scanner>

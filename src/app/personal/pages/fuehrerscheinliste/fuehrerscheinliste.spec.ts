@@ -292,20 +292,26 @@ describe('Fuehrerscheinliste', () => {
       expect(seite.behoerden()?.has('a')).toBe(false);
     });
 
-    it('trägt eine gelesene Behörde nach, ersetzt aber nie eine erfasste oder getippte', async () => {
+    it('speichert eine gelesene Behörde erst nach der Bestätigung', async () => {
       const { seite, json } = mitAngaben({
         angaben: [{ hiorgId: 'a', ausstellungsbehoerde: 'Bielefeld' }],
       });
       await seite.laden();
       json.mockClear();
-      seite.behoerdeUebernehmen({ id: 'a', behoerde: 'Stadt Falsch' });
-      seite.behoerdeGeaendert(seite.personen()[1]!, 'Her');
-      seite.behoerdeUebernehmen({ id: 'b', behoerde: 'Stadt Falsch' });
+      // Eine erfasste Behörde wird nie ersetzt.
+      seite.behoerdeEintragen({ id: 'a', behoerde: 'Stadt Falsch' });
+      expect(seite.behoerdeOffen('a')).toBe(false);
+
+      seite.behoerdeEintragen({ id: 'b', behoerde: 'Stadt Falsch' });
+      expect(seite.behoerdeOffen('b')).toBe(true);
+      seite.behoerdenVerwerfen(['b']);
+      expect(seite.behoerdeOffen('b')).toBe(false);
       expect(json).not.toHaveBeenCalled();
 
-      seite.behoerdeEntwurf.set(new Map());
-      seite.behoerdeUebernehmen({ id: 'b', behoerde: 'Kreis Herford' });
-      await vi.waitFor(() => expect(seite.behoerden()?.get('b')).toBe('Kreis Herford'));
+      seite.behoerdeEintragen({ id: 'b', behoerde: 'Kreis Herford' });
+      expect(await seite.behoerdenSpeichern(['b'])).toBe(true);
+      expect(seite.behoerden()?.get('b')).toBe('Kreis Herford');
+      expect(seite.behoerdeOffen('b')).toBe(false);
       expect(json).toHaveBeenCalledOnce();
     });
 
