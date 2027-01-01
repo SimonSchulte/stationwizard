@@ -16,7 +16,19 @@
   gap: var(--space-xl);
 }
 
+.nur-schmal {
+  display: none;
+}
+
 @media (max-width: 780px) {
+  .nur-breit {
+    display: none;
+  }
+
+  .nur-schmal {
+    display: inline-block;
+  }
+
   .dashboard-content {
     padding: var(--space-md);
   }

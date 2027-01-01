@@ -1,4 +1,15 @@
 <app-seitenkopf hilfe="fahrzeuge" titel="Fahrzeuge" icon="local_shipping">
+  <a matButton="outlined" class="nur-breit" routerLink="/fahrzeuge/kilometer">
+    <mat-icon>speed</mat-icon> Kilometerübersicht
+  </a>
+  <a
+    matIconButton
+    class="nur-schmal"
+    routerLink="/fahrzeuge/kilometer"
+    aria-label="Kilometerübersicht"
+  >
+    <mat-icon>speed</mat-icon>
+  </a>
   <button matButton="filled" (click)="neuesFahrzeug()">
     <mat-icon>add</mat-icon> Neues Fahrzeug
   </button>

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { FuhrparkUebersicht } from '../../components/fuhrpark-uebersicht/fuhrpark-uebersicht';
@@ -10,11 +10,8 @@ import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand
 /**
  * Fuhrpark-Dashboard: die Fahrzeugseite selbst, ohne Tab-Umwege. Kilometer-
  * und Wartungsdaten stehen gemeinsam im Master/Detail (`FuhrparkUebersicht`).
- * „Liste Fahrzeuge", „Liste Wartungen" und „Kilometerübersicht" standen
- * zuvor als eigene Tabs hier; ihre Funktion deckt das Master/Detail
- * inzwischen weitgehend ab, die Tab-Fassung entfällt deshalb erstmal. Die
- * einzelnen Seiten/Komponenten bleiben erhalten und über ihre eigenen Routen
- * erreichbar.
+ * Die Fahrzeugliste und die Kilometerübersicht (Bericht über alle Fahrzeuge samt Versand) haben
+ * eigene Routen; `WartungenListe` ist derzeit nirgends eingebunden.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +21,7 @@ import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand
     Meldung,
     Ladeanzeige,
     Seitenkopf,
+    RouterLink,
     MatButtonModule,
     MatIconModule,
     FuhrparkUebersicht,

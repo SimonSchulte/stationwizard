@@ -97,6 +97,7 @@ const FAHRZEUGE_KNOTEN: NavKnoten = {
   kinder: [
     unterpunkt('Übersicht', 'dashboard', '/fahrzeuge', { exakt: true }),
     unterpunkt('Fahrzeugliste', 'list', '/fahrzeuge/liste'),
+    unterpunkt('Kilometerübersicht', 'speed', '/fahrzeuge/kilometer'),
     unterpunkt('Fahrzeug anlegen', 'add', '/fahrzeuge/neu'),
   ],
 };

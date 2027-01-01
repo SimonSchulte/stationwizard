@@ -33,9 +33,35 @@ export const FAHRZEUGE = {
     siehe: [
       'fahrzeugakte',
       'kilometer-erfassen',
+      'kilometeruebersicht',
       'fahrzeug-import',
       'systemkonfiguration/kilometer',
     ],
+  },
+  kilometeruebersicht: {
+    titel: 'Kilometerübersicht und Bericht',
+    icon: 'speed',
+    bereich: 'Fahrzeuge',
+    seite: '/fahrzeuge/kilometer',
+    einleitung:
+      'Zeigt alle Fahrzeuge mit letztem Stand, Ablesedatum, Jahresbilanz und Ampel und verschickt diese Aufstellung als Bericht per Mail.',
+    abschnitte: {
+      lesen: {
+        titel: 'Aufstellung lesen',
+        bloecke: [
+          'Zunächst stehen nur Fahrzeuge mit vorgeschriebener Laufleistung in der Tabelle. **Alle Fahrzeuge anzeigen** ergänzt die übrigen.',
+          '**Startstand unvollständig** oder **nicht berechenbar** heißt, dass eine Ablesung fehlt, meist die vom Jahresanfang. Trage sie in der Fahrzeugakte nach.',
+        ],
+      },
+      senden: {
+        titel: 'Bericht senden',
+        bloecke: [
+          '**Bericht senden** zeigt vorher die Empfängeradresse und fragt nach. Verschickt wird immer der gesamte Fuhrpark, auch wenn die Tabelle gefiltert ist. Einen automatischen Versand gibt es nicht.',
+          'Ist der Knopf gesperrt, fehlt die Empfängeradresse oder der Versandweg ist nicht eingerichtet. Beides steht in der Systemkonfiguration unter **E-Mail**.',
+        ],
+      },
+    },
+    siehe: ['fahrzeugakte/kilometer', 'systemkonfiguration/email', 'systemkonfiguration/kilometer'],
   },
   fahrzeugakte: {
     titel: 'Fahrzeugakte',

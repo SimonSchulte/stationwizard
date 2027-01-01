@@ -86,6 +86,7 @@ describe('Gemeinsame Anwendung', () => {
     for (const ziel of [
       '/kalender/uebernahme',
       '/fahrzeuge/liste',
+      '/fahrzeuge/kilometer',
       '/material/vorlagen',
       '/angebotswesen/preiskatalog',
       '/aufgaben/kilometermeldungen',

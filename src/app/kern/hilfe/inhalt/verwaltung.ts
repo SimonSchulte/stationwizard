@@ -92,7 +92,12 @@ export const VERWALTUNG = {
         ],
       },
     },
-    siehe: ['fahrzeugcheck/belege', 'schadensmeldung/senden', 'postfach/adressen'],
+    siehe: [
+      'kilometeruebersicht/senden',
+      'fahrzeugcheck/belege',
+      'schadensmeldung/senden',
+      'postfach/adressen',
+    ],
   },
   dokumentvorlagen: {
     titel: 'Dokumentvorlagen',

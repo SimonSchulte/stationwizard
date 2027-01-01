@@ -45,8 +45,8 @@ const HILFE_JE_REITER: readonly HilfeZiel[] = [
  * Systemkonfiguration: einziger Ort, an dem Betriebseinstellungen gesetzt
  * werden, aufgeteilt in einen Reiter je Themenbereich. Alles zum Mailversand
  * (Empfänger, Betreff, Versandweg von Kilometer-, Material- und Vorgangsmeldungen) steht im
- * Reiter „E-Mail“. Eine Seite für Vorschau und Versand des Kilometerstandsberichts ist derzeit
- * nicht erreichbar (`KilometerUebersicht` hat keine Route).
+ * Reiter „E-Mail“. Vorschau und Versand des Kilometerstandsberichts
+ * stehen unter `/fahrzeuge/kilometer` (`KilometerUebersicht`).
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
