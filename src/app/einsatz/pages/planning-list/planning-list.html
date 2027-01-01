@@ -1,4 +1,4 @@
-<app-seitenkopf titel="Einsatzplanung" icon="event_note">
+<app-seitenkopf hilfe="einsaetze" titel="Einsatzplanung" icon="event_note">
   @if (quelle.zustand() !== 'ungeprueft' && !quelle.laedt() && !quelle.erreichbar()) {
     <app-verbindungsstatus
       class="verbindungsstatus"

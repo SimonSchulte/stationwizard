@@ -1,4 +1,4 @@
-<app-seitenkopf titel="Offene Aufgaben" icon="task_alt">
+<app-seitenkopf hilfe="aufgaben" titel="Offene Aufgaben" icon="task_alt">
   <button matButton="outlined" (click)="neuLaden()" [disabled]="store.laedt()">
     <mat-icon>refresh</mat-icon> Aktualisieren
   </button>
@@ -14,10 +14,7 @@
   } @else if (store.anzahl() === 0 && fehlerListe().length > 0) {
     <app-ladefehler (erneut)="neuLaden()" />
   } @else if (store.anzahl() === 0) {
-    <app-leerzustand icon="task_alt" titel="Keine offenen Aufgaben.">
-      Hier erscheinen unter anderem Kilometermeldungen, die über den öffentlichen QR-Code
-      eingegangen sind und noch freigegeben werden müssen.
-    </app-leerzustand>
+    <app-leerzustand icon="task_alt" titel="Keine offenen Aufgaben." />
   } @else {
     @for (gruppe of gruppen(); track gruppe.kennung) {
       <h2 class="gruppe">{{ gruppe.bezeichnung }} ({{ gruppe.aufgaben.length }})</h2>

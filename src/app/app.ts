@@ -170,6 +170,13 @@ const VERWALTUNG_KNOTEN: NavKnoten = {
   ],
 };
 
+const ANLEITUNG_KNOTEN: NavKnoten = {
+  bezeichnung: 'Anleitung',
+  icon: 'menu_book',
+  link: '/hilfe',
+  ebene: 0,
+};
+
 export const NAVIGATION: NavKnoten[] = [
   KALENDER_KNOTEN,
   EINSATZPLANUNG_KNOTEN,
@@ -180,6 +187,7 @@ export const NAVIGATION: NavKnoten[] = [
   AUFGABEN_KNOTEN,
   VORGAENGE_KNOTEN,
   VERWALTUNG_KNOTEN,
+  ANLEITUNG_KNOTEN,
 ];
 
 /** Alle Knoten mit Kindern, auch verschachtelte, für das automatische Aufklappen. */
@@ -220,7 +228,7 @@ export class App {
 
   protected async anzeigenameBearbeiten(): Promise<void> {
     const neu = await this.dialog.eingabe(
-      'Dieser Name überschreibt den Namen aus der Anmeldung. Er erscheint in Ausgaben (etwa Unterschriften und Versandtexten) und in Logeinträgen. Leer lassen, um wieder den Namen aus der Anmeldung zu verwenden.',
+      'Ersetzt den Namen aus der Anmeldung. Leer lassen, um ihn wieder zu verwenden.',
       'Anzeigename',
       'Anzeigename',
       {

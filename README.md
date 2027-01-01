@@ -24,6 +24,7 @@ Zugangsdaten siehe [Einrichtung](docs/einrichtung.md).
 | Angebotswesen      | Preiskatalog und Angebote mit Schichten, Materialpauschale, Pauschalpreis und kopierbarer Kostenaufstellung                                                                                                             | `/#/angebotswesen`  |
 | Offene Aufgaben    | Freigabe öffentlicher Kilometermeldungen und Fahrzeugchecks; Marke mit Anzahl in der Navigation                                                                                                                         | `/#/aufgaben`       |
 | Verwaltung         | Einstieg in Stammdatenimport, Kalender-Übernahme, Systemkonfiguration, Prüfvorlagen, Benutzer und Dateivorlagen; kein Zugriffsschutz                                                                                    | `/#/verwaltung`     |
+| Anleitung          | Anwenderdokumentation nach Funktionen mit Suche; jede Seite öffnet über das Fragezeichen das passende Kapitel                                                                                                           | `/#/hilfe`          |
 
 Hash-Routing bleibt vorerst bewusst erhalten. Der Worker ist bereits mit
 `not_found_handling = "single-page-application"` vorbereitet, aber der reale
@@ -54,6 +55,7 @@ und Kalenderhilfen liegen im Kern; Sommer-/Winterzeit wird dabei berücksichtigt
 | `src/app/benutzerverwaltung/`  | Rollenvergabe an bereits angemeldete Personen                                                    |
 | `src/app/systemkonfiguration/` | Betriebseinstellungen aus fester Schlüsselliste                                                  |
 | `src/app/verwaltung/`          | Nur Einstieg in administrative Seiten; Fachlogik bleibt beim Fachmodul                           |
+| `src/app/hilfe/`               | Leseseite der Anleitung; die Texte liegen in `src/app/kern/hilfe/inhalt/`                        |
 | `src/app/kern/`                | `WorkerClient`, Dialoge, Aufgabenvertrag und -store, Kalender-, Text-, PDF-Grundlagen            |
 | `src/app/app.*`                | Gemeinsame Shell, Navigation und Anwendungsrouten                                                |
 | `src/tokens.less`              | Gemeinsame Design-Tokens (`--ci-*`, `--kat-*`, `--space-*`, `--surface-*`, Statusfarben)         |

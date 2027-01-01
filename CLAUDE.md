@@ -24,7 +24,7 @@ Prüfungen und offene Abnahmegrenzen.
   `AnforderungsAuswahl`, `PostenSchiene`, `Helferpool`, `BesetzungsBand`, `KuerzelAvatar`), `personal/components/` (`AuszeichnungsGruppe`, `StundenZelle`,
   `StundenImport`, `BehoerdeFeld`, `NummerScanner`, `ListenKopfdaten`, `TeilnehmendenAuswahl`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`),
   `kern/` (`Seitenkopf`, `Datumsblock`, `MeldungsDienst`/`Meldung`, `Leerzustand`, `Ladeanzeige`, `Suchfeld`,
-  `Verbindungsstatus`, `StatusChip`, `Filterbereich`, `schmalerBildschirm()`, `zurueckZiel()`, LESS-Vorlagen
+  `Verbindungsstatus`, `StatusChip`, `HilfeKnopf`, `Filterbereich`, `schmalerBildschirm()`, `zurueckZiel()`, LESS-Vorlagen
   `kopfleiste.less`, `marke.less`, `tabelle-karten.less`), `fahrzeuge/components/FahrzeugZeile`.
   Die Startseite liegt unter `src/app/startseite/` (nicht in `kern/`), weil sie Fachmodule zusammenführt.
   Vor einer neuen Komponente nach einer vorhandenen suchen.
@@ -77,6 +77,15 @@ Prüfungen und offene Abnahmegrenzen.
     Titel und Aktionen eine Zeile, deshalb dort höchstens ein beschrifteter Knopf und der Rest im
     `more_vert`-Menü (`.nur-breit`/`.nur-schmal`). `ungespeichert` zeigt „Nicht gespeichert“. Damit der
     Kopf kleben bleibt, braucht die Seite `:host { min-height: 100% }`. Ausnahmen mit eigener Werkzeugleiste: Kalender und Einsatz-Editor.
+    `hilfe` ist Pflicht und nennt das Kapitel der Anleitung.
+  - **Anleitung und Hilfe** `kern/hilfe/`: Die Anwenderdokumentation steht als typisierter Inhalt in
+    `inhalt/<bereich>.ts` und wird nur dynamisch geladen. Dieselben Kapitel zeigen das Hilfepanel
+    (`HilfeDienst`, `<app-hilfe-knopf ziel="kapitel/abschnitt">`) und die Leseseite `/hilfe`
+    (`src/app/hilfe/`). `HilfeZiel` ist aus dem Inhalt abgeleitet, ein ungültiger Sprung bricht den
+    Build. Eine neue oder geänderte Funktion ändert ihr Kapitel im selben Schritt; Beschriftungen stehen
+    dort wortgleich mit der Oberfläche. Auf der Seite selbst bleiben nur kurze Hinweise, die eine
+    Entscheidung im Moment betreffen (Unwiderrufliches, Geheimnisse, Pflichtangaben); Erklärungen gehören
+    in die Anleitung.
   - **Knöpfe**: höchstens eine Hauptaktion `matButton="filled"`, weitere `matButton="outlined"`,
     Nebenaktionen `matButton`, Symbolknöpfe `matIconButton`; viele Nebenaktionen in ein
     `more_vert`-Menü. Keine nativen `<button>` mit eigener Gestaltung, keine

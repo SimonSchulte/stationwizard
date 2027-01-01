@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="fahrzeug-import"
   titel="Fahrzeuge importieren"
   icon="upload_file"
   zurueck="/verwaltung"
@@ -9,16 +10,10 @@
   <section class="abschnitt">
     <h2>1. Vorlage</h2>
     <p>
-      Die Datei braucht eine Kopfzeile. Pflicht sind <strong>bezeichnung</strong> und
-      <strong>kennzeichen</strong>; optional sind funkrufname, fahrgestellnummer, eigentuemer,
-      bemerkung, hu_faellig und hu_erinnerung_tage. Ohne Eigentümer gilt „Organisation“ und damit
-      keine Mindestlaufleistung. Als Prüftermin wird nur die Hauptuntersuchung übernommen; weitere
-      Wartungstermine werden am Fahrzeug selbst gepflegt.
+      CSV mit Kopfzeile. Pflicht sind <strong>bezeichnung</strong> und <strong>kennzeichen</strong>,
+      die Mustervorlage enthält alle Spalten.
     </p>
-    <p class="hinweis">
-      Jedes Kennzeichen wird nur einmalig importiert. Ist es schon vergeben, wird die Zeile
-      abgewiesen – ein bestehendes Fahrzeug wird nie überschrieben.
-    </p>
+    <p class="hinweis">Bereits vergebene Kennzeichen werden abgewiesen, nie überschrieben.</p>
     <button matButton="outlined" type="button" (click)="vorlageHerunterladen()">
       <mat-icon>download</mat-icon>
       Mustervorlage herunterladen

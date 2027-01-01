@@ -1,0 +1,73 @@
+<ng-template #inhalt let-text>
+  @for (teil of teile(text); track $index) {
+    @switch (teil.art) {
+      @case ('fett') {
+        <strong>{{ teil.text }}</strong>
+      }
+      @case ('eingabe') {
+        <code>{{ teil.text }}</code>
+      }
+      @default {
+        <ng-container>{{ teil.text }}</ng-container>
+      }
+    }
+  }
+</ng-template>
+
+@let kapitel = eintrag().kapitel;
+<h2 [id]="anker(eintrag().id)" tabindex="-1">{{ kapitel.titel }}</h2>
+<p>
+  <ng-container *ngTemplateOutlet="inhalt; context: { $implicit: kapitel.einleitung }" />
+</p>
+@if (mitSeitenlink() && kapitel.seite) {
+  <p>
+    <a class="seitenlink" [routerLink]="kapitel.seite">
+      <mat-icon aria-hidden="true">arrow_forward</mat-icon>Seite öffnen
+    </a>
+  </p>
+}
+
+@for (abschnitt of kapitel.abschnitte | keyvalue: unsortiert; track abschnitt.key) {
+  <section>
+    <h3 [id]="anker(eintrag().id + '/' + abschnitt.key)" tabindex="-1">
+      {{ abschnitt.value.titel }}
+    </h3>
+    @for (block of abschnitt.value.bloecke; track $index) {
+      @if (absatz(block); as text) {
+        <p><ng-container *ngTemplateOutlet="inhalt; context: { $implicit: text }" /></p>
+      } @else if (schritte(block); as liste) {
+        <ol>
+          @for (text of liste; track $index) {
+            <li><ng-container *ngTemplateOutlet="inhalt; context: { $implicit: text }" /></li>
+          }
+        </ol>
+      } @else if (punkte(block); as liste) {
+        <ul>
+          @for (text of liste; track $index) {
+            <li><ng-container *ngTemplateOutlet="inhalt; context: { $implicit: text }" /></li>
+          }
+        </ul>
+      } @else if (hinweis(block); as text) {
+        <p class="hinweis">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span><ng-container *ngTemplateOutlet="inhalt; context: { $implicit: text }" /></span>
+        </p>
+      }
+    }
+  </section>
+}
+
+@if (verweise().length > 0) {
+  <nav class="siehe" [attr.aria-label]="'Siehe auch: ' + kapitel.titel">
+    <strong>Siehe auch</strong>
+    <ul>
+      @for (verweis of verweise(); track verweis.ziel) {
+        <li>
+          <a [href]="'#/hilfe/' + verweis.ziel" (click)="waehlen($event, verweis.ziel)">{{
+            verweis.titel
+          }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+}

@@ -1,12 +1,14 @@
-<app-seitenkopf titel="Packliste importieren" icon="upload_file" zurueck="/verwaltung" />
+<app-seitenkopf
+  hilfe="packliste-import"
+  titel="Packliste importieren"
+  icon="upload_file"
+  zurueck="/verwaltung"
+/>
 
 <div class="inhalt">
   <p class="beschreibung">
-    Übernimmt eine Excel-Packliste einmalig als Aufbau-Vorlage. Gelesen werden die Spalten Anzahl,
-    Material, Lagerort, Lagerplatz und „Transport mit“; das Ziel bestimmt die Ebene: ein Fahrzeug,
-    ein Wagen (Name enthält „wagen“) oder eine Kiste. Fehlende Lager und Plätze legt der Import in
-    den Stammdaten an. Lagerorte und Artikel lassen sich vorher Lagern und Katalogartikeln des
-    Bestands zuordnen; was nicht zugeordnet ist, wird ein freier Artikel.
+    Legt aus einer Excel-Packliste mit den Spalten Anzahl, Material, Lagerort, Lagerplatz und
+    „Transport mit“ eine Aufbau-Vorlage an.
   </p>
 
   <div class="auswahl">
@@ -67,10 +69,6 @@
       }
 
       <h3>Lager und Plätze</h3>
-      <p class="hinweis">
-        Jedem gefundenen Lagerort lässt sich ein bestehendes Lager zuordnen; fehlende Plätze legt
-        der Import dort an.
-      </p>
       <ul class="zuordnung">
         @for (l of lagerVorschau(); track l.schluessel) {
           <li>
@@ -111,12 +109,7 @@
       </ul>
 
       <h3>Artikel ({{ zugeordneteArtikel() }} von {{ artikelVorschau().length }} zugeordnet)</h3>
-      <p class="hinweis">
-        Jeder gefundene Artikel lässt sich einem Katalogartikel zuordnen; ohne Zuordnung bleibt er
-        ein freier Artikel. Steht im Lagerort eine Kiste („Kaltlager, Alu-Kiste“), ist das Lager
-        „Kaltlager“ und die gleichnamige Kiste aus dem Bestand vorbelegt; der Artikel liegt dann als
-        Position in dieser Kiste. Gleichnamige Katalogartikel sind ebenfalls vorbelegt.
-      </p>
+      <p class="hinweis">Ohne Zuordnung bleibt ein Artikel frei.</p>
       <ul class="zuordnung artikelzeilen">
         @for (a of artikelVorschau(); track a.zeile) {
           <li>

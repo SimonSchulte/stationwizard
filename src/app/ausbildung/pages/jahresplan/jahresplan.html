@@ -3,6 +3,7 @@
     <mat-icon>event_available</mat-icon>
     <h1 class="marke-text">Kalender</h1>
   </span>
+  <app-hilfe-knopf class="nur-breit" ziel="kalender" />
 
   <button
     matButton
@@ -135,6 +136,10 @@
     >
       <mat-icon>redo</mat-icon>
       <span>Wiederherstellen</span>
+    </button>
+    <button mat-menu-item class="nur-schmal" (click)="hilfe.oeffnen('kalender')">
+      <mat-icon>help_outline</mat-icon>
+      <span>Hilfe zu dieser Seite</span>
     </button>
     <mat-divider class="nur-schmal" />
 

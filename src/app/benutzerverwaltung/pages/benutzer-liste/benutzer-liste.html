@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="benutzer"
   titel="Benutzerverwaltung"
   icon="manage_accounts"
   zurueck="/verwaltung"
@@ -6,15 +7,10 @@
 />
 
 <div class="list-content">
-  <p class="beschreibung">
-    Nur wer sich bereits über Google angemeldet hat, erscheint hier. Wer sich anmelden darf,
-    entscheidet weiterhin die Zugriffsliste in Cloudflare Access, nicht diese Seite. Änderungen an
-    Rolle und Sonderrollen gelten erst nach Klick auf „Übernehmen".
-  </p>
+  <p class="beschreibung">Hier steht, wer sich schon einmal angemeldet hat.</p>
 
   <p class="beschreibung">
-    Neue Personen müssen zusätzlich in der Google-Cloud-Konsole als zulässiges Zielpublikum
-    freigeschaltet werden, bevor sich Google-Anmeldung und Cloudflare Access nutzen lassen:
+    Neue Personen zuerst in der Google-Cloud-Konsole und in Cloudflare Access freischalten:
     <a
       href="https://console.cloud.google.com/auth/audience?hl=en&orgonly=true&project=stationwizard&supportedpurview=organizationId"
       target="_blank"

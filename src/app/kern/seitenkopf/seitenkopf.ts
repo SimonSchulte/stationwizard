@@ -4,6 +4,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
+import { HilfeKnopf } from '../hilfe/hilfe-knopf/hilfe-knopf';
+import type { HilfeZiel } from '../hilfe/hilfe-ziel';
 
 /**
  * Einheitlicher Seitenkopf aller Fachseiten auf Basis von `mat-toolbar`: links optional der
@@ -17,13 +19,25 @@ import { RouterLink } from '@angular/router';
  */
 @Component({
   selector: 'app-seitenkopf',
-  imports: [MatButtonModule, MatIconModule, MatToolbarModule, MatTooltipModule, RouterLink],
+  imports: [
+    HilfeKnopf,
+    MatButtonModule,
+    MatIconModule,
+    MatToolbarModule,
+    MatTooltipModule,
+    RouterLink,
+  ],
   templateUrl: './seitenkopf.html',
   styleUrl: './seitenkopf.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Seitenkopf {
   readonly titel = input.required<string>();
+  /**
+   * Kapitel der Anleitung zu dieser Seite. Pflichtangabe, damit keine Seite ohne Hilfe bleibt;
+   * `null` nur auf der Anleitung selbst.
+   */
+  readonly hilfe = input.required<HilfeZiel | null>();
   readonly icon = input<string>();
   /** Ziel des Zurück-Pfeils; ohne Angabe kein Pfeil. */
   readonly zurueck = input<string>();

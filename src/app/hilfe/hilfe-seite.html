@@ -1,0 +1,50 @@
+<app-seitenkopf titel="Anleitung" icon="menu_book" [hilfe]="null" />
+
+<ng-template #verzeichnis>
+  @for (gruppe of gruppen(); track gruppe.bereich) {
+    <p class="gruppe">{{ gruppe.bereich }}</p>
+    <ul>
+      @for (eintrag of gruppe.eintraege; track eintrag.id) {
+        <li>
+          <a [routerLink]="['/hilfe', eintrag.id]" (click)="kapitelWaehlen(eintrag.id)">{{
+            eintrag.kapitel.titel
+          }}</a>
+        </li>
+      }
+    </ul>
+  }
+</ng-template>
+
+<div class="anleitung">
+  <div class="seitenspalte">
+    <app-suchfeld [(wert)]="suche" beschriftung="Anleitung durchsuchen" />
+    @if (schmal()) {
+      <mat-expansion-panel [(expanded)]="inhaltOffen">
+        <mat-expansion-panel-header>Inhalt</mat-expansion-panel-header>
+        <nav aria-label="Inhaltsverzeichnis">
+          <ng-container *ngTemplateOutlet="verzeichnis" />
+        </nav>
+      </mat-expansion-panel>
+    } @else {
+      <nav aria-label="Inhaltsverzeichnis">
+        <ng-container *ngTemplateOutlet="verzeichnis" />
+      </nav>
+    }
+  </div>
+
+  <div class="kapitelfolge">
+    @for (gruppe of gruppen(); track gruppe.bereich) {
+      @for (eintrag of gruppe.eintraege; track eintrag.id) {
+        <app-hilfe-kapitel
+          [eintrag]="eintrag"
+          [mitSeitenlink]="true"
+          (verweisGewaehlt)="oeffnen($event)"
+        />
+      }
+    } @empty {
+      <app-leerzustand icon="search_off" titel="Kein Kapitel passt zu dieser Suche.">
+        <button matButton="outlined" leerAktion (click)="suche.set('')">Suche zurücksetzen</button>
+      </app-leerzustand>
+    }
+  </div>
+</div>

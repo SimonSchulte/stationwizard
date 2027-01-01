@@ -44,8 +44,7 @@ export const VORLAGEN_ARTEN: readonly VorlagenArt[] = [
   {
     id: 'fuehrerscheinliste',
     titel: 'Führerscheinliste',
-    beschreibung:
-      'Gefüllt werden Name, ausstellende Behörde, Führerscheindatum und -nummer. Fahrgastbeförderung, Prüfung und Unterschrift bleiben für die Eintragung von Hand.',
+    beschreibung: 'Word-Formular der Führerscheinkontrolle.',
     verwendung: { titel: 'Führerscheine', ziel: '/personal/fuehrerscheine' },
     format: 'docx',
     dienst: FuehrerscheinVorlageService,
@@ -53,8 +52,7 @@ export const VORLAGEN_ARTEN: readonly VorlagenArt[] = [
   {
     id: 'teilnehmendenliste',
     titel: 'Teilnehmendenliste',
-    beschreibung:
-      'Das Formular ohne Zeitspalte. Das PDF übernimmt Titel, Freigabe und Revision aus dieser Datei, sein Aussehen entspricht der Revision 3.2.',
+    beschreibung: 'Word-Formular ohne Zeitspalte, Revision 3.2.',
     verwendung: LISTE,
     format: 'docx',
     dienst: TeilnehmendenlisteVorlageService,
@@ -63,8 +61,7 @@ export const VORLAGEN_ARTEN: readonly VorlagenArt[] = [
   {
     id: 'alarmierungsnachweis',
     titel: 'Alarmierungsnachweis',
-    beschreibung:
-      'Das Formular mit Zeitspalte, etwa „Eintreffzeit“. Das PDF übernimmt Titel, Überschrift der Zeitspalte, Freigabe und Revision aus dieser Datei.',
+    beschreibung: 'Word-Formular mit Zeitspalte, Revision 3.2.',
     verwendung: LISTE,
     format: 'docx',
     dienst: AlarmierungsnachweisVorlageService,
@@ -73,8 +70,7 @@ export const VORLAGEN_ARTEN: readonly VorlagenArt[] = [
   {
     id: 'ehrungsantrag',
     titel: 'Ehrungsantrag',
-    beschreibung:
-      '„Antrag auf Verleihung einer Auszeichnung“ mit den Formularfeldern der Revision 3.2. Datum der Verleihung und Unterschriften bleiben für die Eintragung von Hand.',
+    beschreibung: '„Antrag auf Verleihung einer Auszeichnung“, Revision 3.2.',
     verwendung: { titel: 'Offene Ehrungen', ziel: '/personal/offene-ehrungen' },
     format: 'pdf',
     dienst: EhrungsantragVorlageService,
@@ -83,8 +79,7 @@ export const VORLAGEN_ARTEN: readonly VorlagenArt[] = [
   {
     id: 'schadensmeldung',
     titel: 'Schadensmeldung',
-    beschreibung:
-      '„Schadens- und Verlustmeldung“ (Anlage 5) mit den Formularfeldern des Stands 23.11.2023. Gefüllt werden die Angaben der Meldung samt Unterschriften.',
+    beschreibung: '„Schadens- und Verlustmeldung“, Anlage 5, Stand 23.11.2023.',
     verwendung: { titel: 'Vorgänge', ziel: '/vorgaenge' },
     format: 'pdf',
     dienst: SchadensmeldungVorlageService,
