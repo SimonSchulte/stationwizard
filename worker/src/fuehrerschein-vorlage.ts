@@ -9,7 +9,7 @@ import {
 /**
  * Word-Vorlage der Führerscheinliste (`personal/pages/fuehrerscheinliste/`):
  * ein einzelnes, hinterlegtes `.docx`, das im Verwaltungsbereich ersetzt
- * werden kann (`personal/pages/fuehrerschein-vorlage-verwaltung/`) und dessen
+ * werden kann (`verwaltung/pages/dokumentvorlagen/`) und dessen
  * Tabelle der Client mit den Fahrerlaubnisdaten füllt (siehe
  * `personal/services/fuehrerschein-dokument.ts`). Die Ablage selbst steht
  * gemeinsam in `datei-vorlage.ts`; Migration 0012.
@@ -19,7 +19,7 @@ export type FuehrerscheinVorlageKonfiguration = DateiVorlageKonfiguration;
 export const FUEHRERSCHEIN_VORLAGE_PFAD = '/api/personal/fuehrerschein-vorlage';
 export const FUEHRERSCHEIN_VORLAGE_DATEI_PFAD = '/api/personal/fuehrerschein-vorlage/datei';
 
-const FUEHRERSCHEIN_VORLAGE: VorlagenArt = {
+export const FUEHRERSCHEIN_VORLAGE: VorlagenArt = {
   tabelle: 'fuehrerschein_vorlage',
   id: 'fuehrerscheinliste',
   pfad: FUEHRERSCHEIN_VORLAGE_PFAD,

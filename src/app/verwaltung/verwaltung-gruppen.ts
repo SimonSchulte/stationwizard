@@ -24,7 +24,8 @@ export const VERWALTUNG_GRUPPEN: readonly VerwaltungGruppe[] = [
     id: 'zugang',
     titel: 'Zugang und System',
     icon: 'tune',
-    beschreibung: 'Wer welche Rolle hat und wie der Betrieb eingestellt ist.',
+    beschreibung:
+      'Wer welche Rolle hat, wie der Betrieb eingestellt ist und welche Formulare gefüllt werden.',
     eintraege: [
       {
         titel: 'Benutzerverwaltung',
@@ -42,38 +43,13 @@ export const VERWALTUNG_GRUPPEN: readonly VerwaltungGruppe[] = [
         beschreibung:
           'Betriebseinstellungen wie den Mailversand-Weg des Kilometerstandsberichts setzen. Zugangsdaten bleiben davon unberührt; sie stehen ausschließlich am Worker. Vorschau und Versand selbst stehen im Fahrzeugmodul unter „Kilometerübersicht“.',
       },
-    ],
-  },
-  {
-    id: 'vorlagen',
-    titel: 'Dokumentvorlagen',
-    icon: 'description',
-    beschreibung:
-      'Word- und PDF-Formulare, die die Fachmodule beim Erstellen von Dokumenten füllen.',
-    eintraege: [
       {
-        titel: 'Führerschein-Vorlage',
+        titel: 'Dokumentvorlagen',
         icon: 'description',
-        ziel: '/verwaltung/fuehrerschein-vorlage',
-        aktion: 'Vorlage öffnen',
+        ziel: '/verwaltung/dokumentvorlagen',
+        aktion: 'Dokumentvorlagen öffnen',
         beschreibung:
-          'Die Word-Vorlage hinterlegen oder ersetzen, mit der die Führerscheinliste im Personalmodul Name, Führerscheindatum und -nummer füllt.',
-      },
-      {
-        titel: 'Ehrungsantrag-Vorlage',
-        icon: 'picture_as_pdf',
-        ziel: '/verwaltung/ehrungsantrag-vorlage',
-        aktion: 'Vorlage öffnen',
-        beschreibung:
-          'Das PDF-Formular „Antrag auf Verleihung einer Auszeichnung“ hinterlegen oder ersetzen, das die Seite „Offene Ehrungen“ je Antrag füllt.',
-      },
-      {
-        titel: 'Schadensmeldung-Vorlage',
-        icon: 'picture_as_pdf',
-        ziel: '/verwaltung/schadensmeldung-vorlage',
-        aktion: 'Vorlage öffnen',
-        beschreibung:
-          'Das PDF-Formular „Schadens- und Verlustmeldung“ (Anlage 5) hinterlegen oder ersetzen, das die Meldung eines Vorgangs beim Drucken und Einreichen füllt.',
+          'Die Word- und PDF-Formulare hinterlegen oder ersetzen, die beim Erstellen gefüllt werden: Führerscheinliste, Teilnehmendenliste, Alarmierungsnachweis, Ehrungsantrag und Schadensmeldung.',
       },
     ],
   },

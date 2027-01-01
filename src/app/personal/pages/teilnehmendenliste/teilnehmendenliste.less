@@ -1,0 +1,47 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.inhalt {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+
+.verbinden {
+  max-width: 720px;
+}
+
+.werkzeuge,
+.optionen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.gruppen {
+  flex: 1 1 260px;
+  max-width: 480px;
+}
+
+.optionen {
+  margin-top: var(--space-md);
+}
+
+h2 {
+  margin: var(--space-lg) 0 var(--space-md);
+}
+
+.anzahl {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 780px) {
+  .inhalt {
+    padding: var(--space-md);
+  }
+}

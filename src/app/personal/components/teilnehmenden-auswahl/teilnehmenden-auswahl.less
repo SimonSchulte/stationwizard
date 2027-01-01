@@ -1,0 +1,21 @@
+@import '../../../kern/tabelle-karten.less';
+
+:host {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.auswahl-tabelle {
+  width: 100%;
+}
+
+.abgewaehlt td {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 780px) {
+  .auswahl-tabelle {
+    .tabelle-karten();
+  }
+}

@@ -38,7 +38,7 @@ export class SchadensmeldungPdfService {
     } catch (fehler) {
       if (fehler instanceof WorkerFehler && fehler.status === 404) {
         throw new Error(
-          'Es ist noch keine Vorlage hinterlegt. Bitte im Verwaltungsbereich unter „Schadensmeldung-Vorlage“ hochladen.',
+          'Es ist noch keine Vorlage hinterlegt. Bitte im Verwaltungsbereich unter „Dokumentvorlagen“ hochladen.',
         );
       }
       throw fehler;

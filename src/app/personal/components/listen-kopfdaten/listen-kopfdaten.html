@@ -1,0 +1,35 @@
+@for (feld of textfelder; track feld.schluessel) {
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ feld.titel }}</mat-label>
+    <input
+      matInput
+      [attr.maxlength]="maxLaenge"
+      autocomplete="off"
+      [value]="kopf()[feld.schluessel]"
+      (input)="setzen(feld.schluessel, $event)"
+    />
+  </mat-form-field>
+}
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Datum</mat-label>
+  <input
+    matInput
+    [matDatepicker]="datumPicker"
+    [value]="alsDatum(kopf().datum)"
+    (dateChange)="datumSetzen($event)"
+    placeholder="TT.MM.JJJJ"
+  />
+  <mat-datepicker-toggle matSuffix [for]="datumPicker" />
+  <mat-datepicker #datumPicker />
+</mat-form-field>
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Zeit</mat-label>
+  <input
+    matInput
+    [attr.maxlength]="maxLaengeZeit"
+    autocomplete="off"
+    placeholder="19:00–22:30"
+    [value]="kopf().zeit"
+    (input)="setzen('zeit', $event)"
+  />
+</mat-form-field>

@@ -1,0 +1,107 @@
+<app-seitenkopf
+  titel="Teilnehmendenliste"
+  icon="assignment_ind"
+  zurueck="/personal"
+  zurueckText="Zurück zur Personalübersicht"
+>
+  @if (verbindung() === 'verbunden') {
+    <button
+      matIconButton
+      (click)="laden()"
+      [disabled]="laedt()"
+      aria-label="Personal aktualisieren"
+    >
+      <mat-icon>refresh</mat-icon>
+    </button>
+    <button matButton="filled" (click)="exportieren()" [disabled]="!exportMoeglich()">
+      <mat-icon>download</mat-icon> Exportieren
+    </button>
+  }
+</app-seitenkopf>
+
+<div class="inhalt">
+  @if (vorlageFehlt()) {
+    <app-meldung art="warnung">
+      Für „{{ titel[art()] }}“ ist noch kein Word-Formular hinterlegt.
+      <a matButton meldungAktion routerLink="/verwaltung/dokumentvorlagen">Hochladen</a>
+    </app-meldung>
+  }
+  @if (vorlageFehler()) {
+    <app-meldung art="fehler"
+      >{{ vorlageFehler() }}
+      <button matButton meldungAktion (click)="vorlagePruefen()">Erneut versuchen</button>
+    </app-meldung>
+  }
+  @if (exportFehler()) {
+    <app-meldung art="fehler" (geschlossen)="exportFehler.set('')">{{
+      exportFehler()
+    }}</app-meldung>
+  }
+
+  @if (laedt()) {
+    <app-ladeanzeige text="Personal wird vom HiOrg-Server geladen…" />
+  } @else if (fehler()) {
+    <app-meldung art="fehler">{{ fehler() }}</app-meldung>
+    <app-ladefehler (erneut)="laden()" />
+  } @else {
+    @switch (verbindung()) {
+      @case ('nicht-eingerichtet') {
+        <app-meldung art="warnung">
+          Die HiOrg-Server-API ist am Server noch nicht eingerichtet (Client-ID, Client-Secret und
+          Datenbankmigration).
+        </app-meldung>
+      }
+      @case ('getrennt') {
+        <app-hiorg-verbinden class="verbinden" ziel="personal" (verbunden)="laden()" />
+      }
+      @case ('verbunden') {
+        @if (standardFehlt()) {
+          <app-meldung art="warnung">
+            HiOrg führt keine Gruppe „{{ standardGruppe }}“. Bitte die Gruppen selbst wählen.
+          </app-meldung>
+        }
+        <div class="werkzeuge">
+          <mat-button-toggle-group
+            aria-label="Art der Liste"
+            hideSingleSelectionIndicator
+            [value]="art()"
+            (change)="artWaehlen($event.value)"
+          >
+            @for (eintrag of arten; track eintrag) {
+              <mat-button-toggle [value]="eintrag">{{ titel[eintrag] }}</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+          <app-gruppen-filter class="gruppen" [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl" />
+        </div>
+
+        <h2>Angaben im Kopf (optional)</h2>
+        <app-listen-kopfdaten [(kopf)]="kopf" />
+        <div class="optionen">
+          <mat-checkbox
+            [checked]="funktionEintragen()"
+            (change)="funktionEintragen.set($event.checked)"
+          >
+            Gruppe als Funktion eintragen
+          </mat-checkbox>
+          <mat-checkbox [checked]="mitWord()" (change)="mitWord.set($event.checked)">
+            Zusätzlich als Word-Datei
+          </mat-checkbox>
+        </div>
+
+        <h2>Personen</h2>
+        @if (personen().length === 0) {
+          <app-leerzustand kompakt titel="Der HiOrg-Server hat kein aktives Personal geliefert." />
+        } @else if (gruppenAuswahl().length === 0) {
+          <app-leerzustand kompakt titel="Mindestens eine Gruppe wählen." />
+        } @else if (vorschau().length === 0) {
+          <app-leerzustand kompakt titel="Keine Person gehört zu den gewählten Gruppen." />
+        } @else {
+          <p class="anzahl" role="status">
+            {{ aufgenommen().length }} von {{ vorschau().length }} Personen werden aufgenommen
+          </p>
+          <app-teilnehmenden-auswahl [zeilen]="vorschau()" (umgeschaltet)="umschalten($event)" />
+        }
+      }
+    }
+  }
+</div>

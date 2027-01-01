@@ -26,6 +26,11 @@
         <mat-icon>badge</mat-icon> Führerscheinliste
       </a>
     }
+    @if (verbindung() === 'verbunden') {
+      <a mat-menu-item routerLink="/personal/teilnehmendenliste">
+        <mat-icon>assignment_ind</mat-icon> Teilnehmendenliste
+      </a>
+    }
     <button mat-menu-item (click)="laden()" [disabled]="laedt()">
       <mat-icon>refresh</mat-icon> Aktualisieren
     </button>

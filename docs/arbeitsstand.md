@@ -4033,3 +4033,20 @@ Schreibvorgang. **Nicht geprüft:** echte Karten; Anordnung und Schrift von Feld
 
 **Nachtrag:** Die gelesene oder getippte Behörde wird nicht mehr automatisch gespeichert, sondern erst mit „Übernehmen und
 weiter“; „Weiter ohne Behörde“ und „Zurück zur Liste“ verwerfen sie. Im selben Aufbau in Chromium geprüft.
+
+## Teilnehmendenliste und Alarmierungsnachweis – 2027-01-01
+
+Neue Seite „Teilnehmendenliste“ unter Personal mit Export als PDF und wahlweise Word. **Migration
+`0033_teilnehmendenliste_vorlagen.sql` vor dem Deployment einspielen** (`wrangler d1 migrations apply BENUTZER_DB`), danach
+beide Word-Formulare in der Verwaltung hochladen; bis dahin ist der Export gesperrt. In Chromium (Desktop und 390 px) mit den
+Originalformularen und 103 erfundenen Personen geprüft: PDF und Word-Datei haben je 7 Seiten mit gleicher Aufteilung, die
+Word-Datei wurde in LibreOffice geöffnet. Titel und Überschrift der Zeitspalte („Uhrzeit“, in der neuen Fassung
+„Eintreffzeit“) übernimmt das PDF aus dem Formular. **Nicht geprüft:** Microsoft Word, echtes HiOrg-Personal und die genaue Schreibweise
+der Gruppe „OV Bielefeld“ und der beiden ausgeschlossenen Einträge dort.
+
+### Dokumentvorlagen auf einer Seite – 2027-01-01
+
+Die fünf Einzelseiten der Verwaltung sind zu `/verwaltung/dokumentvorlagen` zusammengelegt: eine Karte je Formular mit
+Stand, Hochladen und Herunterladen. Gespeichert wird direkt nach der Dateiauswahl, vor dem Ersetzen mit Rückfrage. Neu ist
+`GET /api/vorlagen` (Stand aller Vorlagen, eine Abfrage); die Tabellen und Endpunkte je Vorlage sind unverändert, eine
+Migration ist nicht nötig. Die früheren Adressen leiten um. In Chromium am Desktop und mit 390 px geprüft.

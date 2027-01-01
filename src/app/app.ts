@@ -82,6 +82,7 @@ const PERSONAL_KNOTEN: NavKnoten = {
   kinder: [
     unterpunkt('Übersicht', 'people', '/personal', { exakt: true }),
     unterpunkt('Führerscheine', 'drive_eta', '/personal/fuehrerscheine'),
+    unterpunkt('Teilnehmendenliste', 'assignment_ind', '/personal/teilnehmendenliste'),
     unterpunkt('Ehrungsmanager', 'military_tech', '/personal/ehrungen', { exakt: true }),
     unterpunkt('Offene Ehrungen', 'pending_actions', '/personal/offene-ehrungen'),
   ],

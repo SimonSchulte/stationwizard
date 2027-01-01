@@ -1,3 +1,10 @@
+import {
+  WordFormularFehler,
+  escapeXmlText,
+  zeileUmschliessend,
+  zellenDerZeile,
+  zellenErgebnisErsetzen,
+} from '../../kern/dateien/word-formular';
 import { zipLesen, zipSchreiben } from '../../kern/dateien/zip';
 
 /**
@@ -39,84 +46,7 @@ const NUMMER_SPALTE = 3;
 /** Eindeutig genug, um die Kopfzeile der Tabelle in der Vorlage zu finden. */
 const KOPFZEILEN_MARKER = 'Name des Mitarbeitenden';
 
-export class FuehrerscheinDokumentFehler extends Error {}
-
-function escapeXmlText(wert: string): string {
-  return wert.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-/** Anfang und Ende des `<w:tr>…</w:tr>`, das `ab` (einschließlich) als Erstes umschließt. */
-function zeileUmschliessend(xml: string, ab: number): { start: number; ende: number } {
-  const start = xml.lastIndexOf('<w:tr', ab);
-  if (start === -1) throw new FuehrerscheinDokumentFehler('Keine Tabellenzeile gefunden.');
-  const endeMarker = '</w:tr>';
-  const endeIndex = xml.indexOf(endeMarker, ab);
-  if (endeIndex === -1) throw new FuehrerscheinDokumentFehler('Tabellenzeile nicht abgeschlossen.');
-  return { start, ende: endeIndex + endeMarker.length };
-}
-
-/** Zerlegt eine Zeile in ihre `<w:tc>…</w:tc>`-Zellen; die Vorlage verschachtelt keine Tabellen. */
-function zellenDerZeile(zeilenXml: string): { start: number; ende: number }[] {
-  const zellen: { start: number; ende: number }[] = [];
-  let position = 0;
-  while (true) {
-    const start = zeilenXml.indexOf('<w:tc>', position);
-    if (start === -1) break;
-    const endeMarker = '</w:tc>';
-    const endeIndex = zeilenXml.indexOf(endeMarker, start);
-    if (endeIndex === -1) {
-      throw new FuehrerscheinDokumentFehler('Tabellenzelle nicht abgeschlossen.');
-    }
-    const ende = endeIndex + endeMarker.length;
-    zellen.push({ start, ende });
-    position = ende;
-  }
-  return zellen;
-}
-
-/**
- * Ersetzt in einer einzelnen Zelle den Formularfeld-Ergebnislauf (zwischen
- * `separate` und `end`) durch einen neuen Lauf mit `wert`. Übernimmt die
- * `<w:rPr>` des ersten Ergebnislaufs, damit Schrift und Farbe erhalten
- * bleiben. Zellen ohne Formularfeld bleiben unverändert – die Vorlage nicht
- * als über jede Word-Version hinweg exakt gleich geformt voraussetzen.
- */
-/** `<w:r>` oder `<w:r w:rsidRPr="…">`, nie `<w:rPr>`/`<w:rFonts>` (kein Leerzeichen/`>` direkt nach `r`). */
-const LAUF_START_MUSTER = /<w:r(?:\s[^>]*)?>/g;
-
-/** Position des letzten Laufanfangs vor `grenze`, oder `-1`. */
-function letzterLaufStart(xml: string, grenze: number): number {
-  LAUF_START_MUSTER.lastIndex = 0;
-  let ergebnis = -1;
-  let treffer: RegExpExecArray | null;
-  while ((treffer = LAUF_START_MUSTER.exec(xml))) {
-    if (treffer.index >= grenze) break;
-    ergebnis = treffer.index;
-  }
-  return ergebnis;
-}
-
-function zellenErgebnisErsetzen(zelleXml: string, wert: string): string {
-  const separateMarker = 'w:fldCharType="separate"';
-  const separateIndex = zelleXml.indexOf(separateMarker);
-  if (separateIndex === -1) return zelleXml;
-  const laufEndeNachSeparate = zelleXml.indexOf('</w:r>', separateIndex);
-  if (laufEndeNachSeparate === -1) return zelleXml;
-  const ergebnisStart = laufEndeNachSeparate + '</w:r>'.length;
-
-  const endMarker = 'w:fldCharType="end"';
-  const endMarkerIndex = zelleXml.indexOf(endMarker, ergebnisStart);
-  if (endMarkerIndex === -1) return zelleXml;
-  const ergebnisEnde = letzterLaufStart(zelleXml, endMarkerIndex);
-  if (ergebnisEnde === -1 || ergebnisEnde < ergebnisStart) return zelleXml;
-
-  const ergebnisLaeufe = zelleXml.slice(ergebnisStart, ergebnisEnde);
-  const rPrMatch = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(ergebnisLaeufe);
-  const rPr = rPrMatch ? rPrMatch[0] : '';
-  const neuerLauf = `<w:r>${rPr}<w:t xml:space="preserve">${escapeXmlText(wert)}</w:t></w:r>`;
-
-  return zelleXml.slice(0, ergebnisStart) + neuerLauf + zelleXml.slice(ergebnisEnde);
-}
+export class FuehrerscheinDokumentFehler extends WordFormularFehler {}
 
 /**
  * Schreibt `wert` in eine Zelle ohne Formularfeld: ein neuer Lauf am Ende des ersten Absatzes, mit
