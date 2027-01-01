@@ -77,6 +77,22 @@ export const verwaltungRouten: Routes = [
       ),
   },
   {
+    path: 'teilnehmendenliste-vorlage',
+    data: { vorlage: 'teilnehmendenliste' },
+    loadComponent: () =>
+      import('../personal/pages/fuehrerschein-vorlage-verwaltung/fuehrerschein-vorlage-verwaltung').then(
+        (modul) => modul.FuehrerscheinVorlageVerwaltung,
+      ),
+  },
+  {
+    path: 'alarmierungsnachweis-vorlage',
+    data: { vorlage: 'alarmierungsnachweis' },
+    loadComponent: () =>
+      import('../personal/pages/fuehrerschein-vorlage-verwaltung/fuehrerschein-vorlage-verwaltung').then(
+        (modul) => modul.FuehrerscheinVorlageVerwaltung,
+      ),
+  },
+  {
     path: 'einsatz-vorlagen',
     loadComponent: () =>
       import('../einsatz/pages/einsatz-vorlagen/einsatz-vorlagen').then(

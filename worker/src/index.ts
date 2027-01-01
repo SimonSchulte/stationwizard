@@ -46,6 +46,10 @@ import {
   SCHADENSMELDUNG_VORLAGE_PFAD,
   verarbeiteSchadensmeldungVorlage,
 } from './schadensmeldung-vorlage';
+import {
+  teilnehmendenlisteVorlage,
+  verarbeiteTeilnehmendenlisteVorlage,
+} from './teilnehmendenliste-vorlagen';
 import { verarbeiteHiorgApi } from './hiorg-api';
 import {
   HIORG_ANTRAGSDATEN_MUSTER,
@@ -286,6 +290,11 @@ export default {
       url.pathname === EHRUNGSANTRAG_VORLAGE_DATEI_PFAD
     ) {
       return verarbeiteEhrungsantragVorlage(anfrage, umgebung, benutzer);
+    }
+
+    const listenVorlage = teilnehmendenlisteVorlage(url.pathname);
+    if (listenVorlage) {
+      return verarbeiteTeilnehmendenlisteVorlage(listenVorlage, anfrage, umgebung, benutzer);
     }
 
     if (url.pathname === EHRUNGEN_PFAD || url.pathname.startsWith(`${EHRUNGEN_PFAD}/`)) {

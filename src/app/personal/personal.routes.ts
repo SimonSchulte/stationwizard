@@ -21,6 +21,13 @@ export const personalRouten: Routes = [
       ),
   },
   {
+    path: 'teilnehmendenliste',
+    loadComponent: () =>
+      import('./pages/teilnehmendenliste/teilnehmendenliste').then(
+        (modul) => modul.Teilnehmendenliste,
+      ),
+  },
+  {
     path: 'ehrungen',
     canDeactivate: [ehrungenVerlassen],
     loadComponent: () => import('./pages/ehrungen/ehrungen').then((modul) => modul.Ehrungen),

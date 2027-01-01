@@ -22,7 +22,7 @@ Prüfungen und offene Abnahmegrenzen.
   (fachübergreifend), reine Berechnungen eine Funktion mit eigenem Test. Beispiele:
   `einsatz/components/` (`PositionZeile`, `StaerkeBlock`, `QualifikationsChips`,
   `AnforderungsAuswahl`, `PostenSchiene`, `Helferpool`, `BesetzungsBand`, `KuerzelAvatar`), `personal/components/` (`AuszeichnungsGruppe`, `StundenZelle`,
-  `StundenImport`, `BehoerdeFeld`, `NummerScanner`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`),
+  `StundenImport`, `BehoerdeFeld`, `NummerScanner`, `ListenKopfdaten`, `TeilnehmendenAuswahl`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`),
   `kern/` (`Seitenkopf`, `Datumsblock`, `MeldungsDienst`/`Meldung`, `Leerzustand`, `Ladeanzeige`, `Suchfeld`,
   `Verbindungsstatus`, `StatusChip`, `Filterbereich`, `schmalerBildschirm()`, `zurueckZiel()`, LESS-Vorlagen
   `kopfleiste.less`, `marke.less`, `tabelle-karten.less`), `fahrzeuge/components/FahrzeugZeile`.
@@ -301,6 +301,8 @@ Prüfungen und offene Abnahmegrenzen.
 | `/api/personal/ehrungen/<UUID>/zustaendigkeit`      | PUT                 | Zuständiger OV der Person (`bielefeld`, `werther` oder `null`); ohne Version                           |
 | `/api/personal/ehrungsantrag-vorlage`               | GET / PUT           | PDF-Formular des Ehrungsantrags: Metadaten bzw. Ersetzen; Update nur mit `If-Match`                    |
 | `/api/personal/ehrungsantrag-vorlage/datei`         | GET                 | Rohinhalt des PDF-Formulars; der Worker liest ihn nie, er verwahrt ihn nur                             |
+| `/api/personal/teilnehmendenliste-vorlage`          | GET / PUT           | Word-Formular der Liste: Metadaten bzw. Ersetzen (`If-Match`); Rohinhalt unter `…/datei`               |
+| `/api/personal/alarmierungsnachweis-vorlage`        | GET / PUT           | Dasselbe Formular mit Uhrzeit, gleiche Regeln, ebenfalls mit `…/datei`                                 |
 | `/api/fahrzeuge`                                    | GET / POST          | Fahrzeugliste; Neuanlage nur mit `If-None-Match: *`, Kennzeichen eindeutig                             |
 | `/api/fahrzeuge/<UUID>`                             | GET / PUT           | Einzelnes Fahrzeug; Update nur mit `If-Match`, Kennzeichen eindeutig                                   |
 | `/api/fahrzeuge/<UUID>/ablesungen`                  | GET / POST          | Kilometerablesungen; kein Update, nur Anhängen                                                         |
@@ -1094,6 +1096,18 @@ Metadaten bzw. Ersetzen (`If-Match`/`If-None-Match` wie bei der Excel-Arbeitsmap
 Übergangslösung „Rechte vorerst alle, Rollen später". `leseBegrenzt()`/`istZip()`
 stehen gemeinsam in `worker/src/binaer-lesen.ts`, damit der Upload nicht dieselbe
 Größenprüfung ein zweites Mal bekommt.
+
+Die **Teilnehmendenliste** (`/personal/teilnehmendenliste`, `src/app/personal/pages/teilnehmendenliste/`) erzeugt aus dem
+HiOrg-Personal die Teilnehmendenliste oder den **Alarmierungsnachweis** (dasselbe Formular mit der Spalte „Uhrzeit“; der
+Titel im Dokument bleibt „Teilnehmendenliste“). Auswahl und Seitenaufteilung stehen in `teilnehmendenliste.ts`: „OV
+Bielefeld“ ist vorausgewählt, weitere Gruppen **erweitern** die Liste, „EFD Einsatzleiter“ und „Heda Schnittstelle“ stehen
+nie darauf, ohne Gruppe ist der Export gesperrt. Seite 1 trägt Kopfblock und 16 Zeilen, Folgeseiten nur die Tabelle mit 19;
+zum Schluss folgt immer eine leere Seite, „Nr.“ zählt auch über freie Zeilen weiter. Kopfdaten, Auswahl und abgewählte
+Personen werden nicht gespeichert. Das PDF entsteht immer, die Word-Datei auf Wunsch, beide im Browser aus denselben Seiten.
+Die Word-Formulare liegen in `teilnehmendenliste_vorlagen` (`BENUTZER_DB`, Migration `0033`), nicht im Repository: ihre
+Fußzeile nennt die freigebende Person. Das PDF ist ein Nachbau der Revision 3.2 (`teilnehmendenliste-pdf-definition.ts`)
+und übernimmt Titel, Freigabe, Geltungsbereich und Revision aus dem hinterlegten Formular; ein geändertes Formularlayout
+muss dort nachgezogen werden. Gemeinsame Word-Hilfen: `kern/dateien/word-formular.ts`.
 
 Die Hauptnavigation (Sidenav in `app.html`, Daten `NAVIGATION` in `app.ts`) ist ein `mat-tree`: „Personal“ klappt
 auf und führt als eigene Seiten zu Übersicht (`/personal`, nur exakt aktiv), Führerscheine und Ehrungsmanager;

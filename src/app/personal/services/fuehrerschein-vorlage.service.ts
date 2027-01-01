@@ -34,3 +34,26 @@ export class EhrungsantragVorlageService extends DateiVorlageDienst {
     );
   }
 }
+
+@Injectable({ providedIn: 'root' })
+export class TeilnehmendenlisteVorlageService extends DateiVorlageDienst {
+  constructor() {
+    super(
+      '/api/personal/teilnehmendenliste-vorlage',
+      '/api/personal/teilnehmendenliste-vorlage/datei',
+      FUEHRERSCHEIN_VORLAGE_MEDIENTYP,
+    );
+  }
+}
+
+/** Dasselbe Formular mit der Spalte „Uhrzeit“. */
+@Injectable({ providedIn: 'root' })
+export class AlarmierungsnachweisVorlageService extends DateiVorlageDienst {
+  constructor() {
+    super(
+      '/api/personal/alarmierungsnachweis-vorlage',
+      '/api/personal/alarmierungsnachweis-vorlage/datei',
+      FUEHRERSCHEIN_VORLAGE_MEDIENTYP,
+    );
+  }
+}

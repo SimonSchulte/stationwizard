@@ -9,7 +9,7 @@ import { starkesEtag, versionAusEtag } from './etag';
  * Word-Vorlage der Führerscheinliste (`fuehrerschein-vorlage.ts`, Migration 0012) und das
  * PDF-Formular des Ehrungsantrags (`ehrungsantrag-vorlage.ts`, Migration 0019). Der Worker liest
  * oder schreibt dabei nie in die Datei hinein, er verwahrt sie nur. Genau eine Zeile mit fester
- * `id` je Tabelle; Ersetzen nur mit `If-Match`, Neuanlage nur mit `If-None-Match: *`.
+ * `id` je Vorlage; Ersetzen nur mit `If-Match`, Neuanlage nur mit `If-None-Match: *`.
  */
 export interface DateiVorlageKonfiguration {
   BENUTZER_DB?: D1Database;
@@ -17,7 +17,11 @@ export interface DateiVorlageKonfiguration {
 
 export interface VorlagenArt {
   /** Fester Tabellenname aus der Migration, nie aus einer Eingabe. */
-  tabelle: 'fuehrerschein_vorlage' | 'ehrungsantrag_vorlage' | 'schadensmeldung_vorlage';
+  tabelle:
+    | 'fuehrerschein_vorlage'
+    | 'ehrungsantrag_vorlage'
+    | 'schadensmeldung_vorlage'
+    | 'teilnehmendenliste_vorlagen';
   id: string;
   pfad: string;
   dateiPfad: string;

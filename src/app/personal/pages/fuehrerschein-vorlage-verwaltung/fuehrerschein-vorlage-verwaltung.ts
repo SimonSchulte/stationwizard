@@ -1,25 +1,29 @@
 import { DatePipe } from '@angular/common';
 import { AnzeigenamePipe } from '../../../kern/text/anzeigename-pipe';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Type, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute } from '@angular/router';
 import { DialogDienst } from '../../../kern/dialog/dialog-dienst';
 import { dateiHerunterladen } from '../../../kern/storage/datei-storage';
+import { listenVorlagePruefen } from '../../services/teilnehmendenliste-dokument';
+import type { ListenArt } from '../../services/teilnehmendenliste';
 import { fehlendeFelder } from '../../services/ehrungsantrag-pdf';
 import { fehlendeFelder as fehlendeFelderSchadensmeldung } from '../../../vorgaenge/services/schadensmeldung-pdf';
 import { SchadensmeldungVorlageService } from '../../../vorgaenge/services/schadensmeldung-vorlage.service';
 import {
+  AlarmierungsnachweisVorlageService,
   EhrungsantragVorlageService,
   FuehrerscheinVorlageService,
+  TeilnehmendenlisteVorlageService,
   type DateiVorlageDienst,
   type DateiVorlageMetadaten,
 } from '../../services/fuehrerschein-vorlage.service';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 
-export type VorlagenSeite = 'fuehrerschein' | 'ehrungsantrag' | 'schadensmeldung';
+export type VorlagenSeite = 'fuehrerschein' | 'ehrungsantrag' | 'schadensmeldung' | ListenArt;
 
 interface SeitenArt {
   titel: string;
@@ -84,16 +88,49 @@ const ARTEN: Readonly<Record<VorlagenSeite, SeitenArt>> = {
       }
     },
   },
+  teilnehmendenliste: {
+    titel: 'Teilnehmendenliste-Vorlage',
+    beschreibung:
+      'Das Word-Formular „Teilnehmendenliste“ ohne Uhrzeit. Gefüllt werden Kopfblock, Nr., Name, Vorname und auf Wunsch die Funktion. Das PDF übernimmt Freigabe, Geltungsbereich und Revision aus dieser Datei, sein Aussehen entspricht der Revision 3.2.',
+    endung: /\.docx$/i,
+    endungText: '.docx',
+    accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    standardDateiname: 'teilnehmendenliste-vorlage.docx',
+    ersetzenFolge: 'Bereits heruntergeladene Listen bleiben davon unberührt.',
+    pruefen: async (datei) => listenVorlagePruefen(await datei.arrayBuffer(), 'teilnehmendenliste'),
+  },
+  alarmierungsnachweis: {
+    titel: 'Alarmierungsnachweis-Vorlage',
+    beschreibung:
+      'Das Word-Formular „Teilnehmendenliste“ mit der Spalte „Uhrzeit“. Gefüllt werden Kopfblock, Nr., Name, Vorname und auf Wunsch die Funktion. Das PDF übernimmt Freigabe, Geltungsbereich und Revision aus dieser Datei, sein Aussehen entspricht der Revision 3.2.',
+    endung: /\.docx$/i,
+    endungText: '.docx',
+    accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    standardDateiname: 'alarmierungsnachweis-vorlage.docx',
+    ersetzenFolge: 'Bereits heruntergeladene Listen bleiben davon unberührt.',
+    pruefen: async (datei) =>
+      listenVorlagePruefen(await datei.arrayBuffer(), 'alarmierungsnachweis'),
+  },
+};
+
+const VORLAGEN_DIENSTE: Readonly<Record<VorlagenSeite, Type<DateiVorlageDienst>>> = {
+  fuehrerschein: FuehrerscheinVorlageService,
+  ehrungsantrag: EhrungsantragVorlageService,
+  schadensmeldung: SchadensmeldungVorlageService,
+  teilnehmendenliste: TeilnehmendenlisteVorlageService,
+  alarmierungsnachweis: AlarmierungsnachweisVorlageService,
 };
 
 function leseSeite(wert: unknown): VorlagenSeite {
-  return wert === 'ehrungsantrag' || wert === 'schadensmeldung' ? wert : 'fuehrerschein';
+  return typeof wert === 'string' && Object.hasOwn(ARTEN, wert)
+    ? (wert as VorlagenSeite)
+    : 'fuehrerschein';
 }
 
 /**
  * Verwaltungsseite zum Hinterlegen/Ersetzen einer Dokumentvorlage: die Word-Vorlage der
- * Führerscheinliste (Standard) oder, über `data: { vorlage: 'ehrungsantrag' }` an der Route, das
- * PDF-Formular des Ehrungsantrags. Nur Ablage – das Füllen selbst passiert beim Download.
+ * Führerscheinliste (Standard) oder, über `data: { vorlage: … }` an der Route, eines der
+ * übrigen Formulare aus `ARTEN`. Nur Ablage – das Füllen selbst passiert beim Download.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -117,12 +154,7 @@ export class FuehrerscheinVorlageVerwaltung implements OnInit {
     inject(ActivatedRoute, { optional: true })?.snapshot.data['vorlage'],
   );
   readonly art = ARTEN[this.seite];
-  private readonly vorlageDienst: DateiVorlageDienst =
-    this.seite === 'ehrungsantrag'
-      ? inject(EhrungsantragVorlageService)
-      : this.seite === 'schadensmeldung'
-        ? inject(SchadensmeldungVorlageService)
-        : inject(FuehrerscheinVorlageService);
+  private readonly vorlageDienst: DateiVorlageDienst = inject(VORLAGEN_DIENSTE[this.seite]);
   private readonly dialogDienst = inject(DialogDienst);
 
   readonly vorlage = signal<DateiVorlageMetadaten | null>(null);

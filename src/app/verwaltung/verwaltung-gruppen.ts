@@ -60,6 +60,22 @@ export const VERWALTUNG_GRUPPEN: readonly VerwaltungGruppe[] = [
           'Die Word-Vorlage hinterlegen oder ersetzen, mit der die Führerscheinliste im Personalmodul Name, Führerscheindatum und -nummer füllt.',
       },
       {
+        titel: 'Teilnehmendenliste-Vorlage',
+        icon: 'description',
+        ziel: '/verwaltung/teilnehmendenliste-vorlage',
+        aktion: 'Vorlage öffnen',
+        beschreibung:
+          'Das Word-Formular „Teilnehmendenliste“ ohne Uhrzeit hinterlegen oder ersetzen, das die Seite „Teilnehmendenliste“ im Personalmodul füllt.',
+      },
+      {
+        titel: 'Alarmierungsnachweis-Vorlage',
+        icon: 'description',
+        ziel: '/verwaltung/alarmierungsnachweis-vorlage',
+        aktion: 'Vorlage öffnen',
+        beschreibung:
+          'Das Word-Formular „Teilnehmendenliste“ mit der Spalte „Uhrzeit“ hinterlegen oder ersetzen, aus dem der Alarmierungsnachweis entsteht.',
+      },
+      {
         titel: 'Ehrungsantrag-Vorlage',
         icon: 'picture_as_pdf',
         ziel: '/verwaltung/ehrungsantrag-vorlage',
