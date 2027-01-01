@@ -4043,3 +4043,10 @@ Originalformularen und 103 erfundenen Personen geprüft: PDF und Word-Datei habe
 Word-Datei wurde in LibreOffice geöffnet. Titel und Überschrift der Zeitspalte („Uhrzeit“, in der neuen Fassung
 „Eintreffzeit“) übernimmt das PDF aus dem Formular. **Nicht geprüft:** Microsoft Word, echtes HiOrg-Personal und die genaue Schreibweise
 der Gruppe „OV Bielefeld“ und der beiden ausgeschlossenen Einträge dort.
+
+### Dokumentvorlagen auf einer Seite – 2027-01-01
+
+Die fünf Einzelseiten der Verwaltung sind zu `/verwaltung/dokumentvorlagen` zusammengelegt: eine Karte je Formular mit
+Stand, Hochladen und Herunterladen. Gespeichert wird direkt nach der Dateiauswahl, vor dem Ersetzen mit Rückfrage. Neu ist
+`GET /api/vorlagen` (Stand aller Vorlagen, eine Abfrage); die Tabellen und Endpunkte je Vorlage sind unverändert, eine
+Migration ist nicht nötig. Die früheren Adressen leiten um. In Chromium am Desktop und mit 390 px geprüft.

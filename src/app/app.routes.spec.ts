@@ -116,6 +116,14 @@ describe('Fachbereiche in der gemeinsamen Anwendung', () => {
     expect(TestBed.inject(Router).url).toBe('/verwaltung/einsatz-vorlagen');
   });
 
+  it('leitet die früheren Einzelseiten der Formulare auf die Dokumentvorlagen um', async () => {
+    const ansicht = await RouterTestingHarness.create();
+    for (const alt of ['fuehrerschein', 'alarmierungsnachweis', 'schadensmeldung']) {
+      await ansicht.navigateByUrl(`/verwaltung/${alt}-vorlage`);
+      expect(TestBed.inject(Router).url).toBe('/verwaltung/dokumentvorlagen');
+    }
+  });
+
   it('zeigt im Personalmodul das vom HiOrg-Server gelieferte Personal als Tabelle', async () => {
     const ansicht = await RouterTestingHarness.create('/personal');
     await vi.waitFor(() => {

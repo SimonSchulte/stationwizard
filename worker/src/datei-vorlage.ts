@@ -38,14 +38,14 @@ export interface VorlagenArt {
 /** Großzügig für ein einseitiges Formular, aber begrenzt gegen das Tageskontingent. */
 const VORLAGE_GRENZE = 5 * 1024 * 1024;
 
-interface VorlageMetaZeile {
+export interface VorlageMetaZeile {
   dateiname: string;
   version: number;
   geaendert_am: string;
   geaendert_von: string;
 }
 
-function metadatenJson(zeile: VorlageMetaZeile | null): Record<string, unknown> {
+export function metadatenJson(zeile: VorlageMetaZeile | null): Record<string, unknown> {
   if (!zeile) {
     return {
       vorhanden: false,

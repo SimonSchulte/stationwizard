@@ -16,7 +16,7 @@ export type SchadensmeldungVorlageKonfiguration = DateiVorlageKonfiguration;
 export const SCHADENSMELDUNG_VORLAGE_PFAD = '/api/vorlagen/schadensmeldung';
 export const SCHADENSMELDUNG_VORLAGE_DATEI_PFAD = '/api/vorlagen/schadensmeldung/datei';
 
-const SCHADENSMELDUNG_VORLAGE: VorlagenArt = {
+export const SCHADENSMELDUNG_VORLAGE: VorlagenArt = {
   tabelle: 'schadensmeldung_vorlage',
   id: 'schadensmeldung',
   pfad: SCHADENSMELDUNG_VORLAGE_PFAD,

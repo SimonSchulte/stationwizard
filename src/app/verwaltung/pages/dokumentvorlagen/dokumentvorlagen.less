@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.inhalt {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+
+.beschreibung {
+  margin: 0 0 var(--space-lg);
+  color: var(--text-secondary);
+}
+
+.karten {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (max-width: 780px) {
+  .inhalt {
+    padding: var(--space-md);
+  }
+}

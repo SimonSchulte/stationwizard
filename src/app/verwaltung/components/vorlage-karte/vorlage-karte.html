@@ -1,0 +1,64 @@
+<mat-card appearance="outlined" class="karte">
+  <div class="text">
+    <h2>
+      <mat-icon aria-hidden="true">{{
+        art().format === 'pdf' ? 'picture_as_pdf' : 'description'
+      }}</mat-icon>
+      {{ art().titel }}
+    </h2>
+    <p class="beschreibung">
+      {{ art().beschreibung }} Verwendet unter
+      <a [routerLink]="art().verwendung.ziel">{{ art().verwendung.titel }}</a
+      >.
+    </p>
+    @if (stand().vorhanden) {
+      <p class="stand">
+        <strong>{{ stand().dateiname }}</strong>
+        <span
+          >Version {{ stand().version }}, {{ stand().geaendertAm | date: 'dd.MM.yyyy, HH:mm' }} von
+          {{ stand().geaendertVon | anzeigename }}</span
+        >
+      </p>
+    } @else {
+      <p class="stand fehlt">
+        <mat-icon aria-hidden="true">warning</mat-icon>
+        <strong>Noch nicht hinterlegt</strong>
+      </p>
+    }
+  </div>
+  <div class="aktionen">
+    <input
+      #datei
+      hidden
+      type="file"
+      [accept]="'.' + art().format"
+      (change)="dateiGewaehlt($event)"
+    />
+    <button
+      matButton="outlined"
+      type="button"
+      [disabled]="gesperrt()"
+      [attr.aria-label]="art().titel + (stand().vorhanden ? ' ersetzen' : ' hochladen')"
+      (click)="datei.click()"
+    >
+      @if (laeuft()) {
+        <mat-progress-spinner class="laeuft" diameter="18" mode="indeterminate" />
+      } @else {
+        <mat-icon>upload_file</mat-icon>
+      }
+      {{ stand().vorhanden ? 'Ersetzen' : 'Hochladen' }}
+    </button>
+    @if (stand().vorhanden) {
+      <button
+        matButton
+        type="button"
+        [disabled]="gesperrt()"
+        [attr.aria-label]="art().titel + ' herunterladen'"
+        (click)="heruntergeladen.emit()"
+      >
+        <mat-icon>download</mat-icon>
+        Herunterladen
+      </button>
+    }
+  </div>
+</mat-card>

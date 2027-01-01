@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { type Route, type Routes } from '@angular/router';
 import { verlassenGuard } from '../kern/verlassen-guard';
 import type { Stammdaten } from '../einsatz/pages/stammdaten/stammdaten';
 
@@ -54,44 +54,18 @@ export const verwaltungRouten: Routes = [
       ),
   },
   {
-    path: 'fuehrerschein-vorlage',
+    path: 'dokumentvorlagen',
     loadComponent: () =>
-      import('../personal/pages/fuehrerschein-vorlage-verwaltung/fuehrerschein-vorlage-verwaltung').then(
-        (modul) => modul.FuehrerscheinVorlageVerwaltung,
-      ),
+      import('./pages/dokumentvorlagen/dokumentvorlagen').then((modul) => modul.Dokumentvorlagen),
   },
-  {
-    path: 'ehrungsantrag-vorlage',
-    data: { vorlage: 'ehrungsantrag' },
-    loadComponent: () =>
-      import('../personal/pages/fuehrerschein-vorlage-verwaltung/fuehrerschein-vorlage-verwaltung').then(
-        (modul) => modul.FuehrerscheinVorlageVerwaltung,
-      ),
-  },
-  {
-    path: 'schadensmeldung-vorlage',
-    data: { vorlage: 'schadensmeldung' },
-    loadComponent: () =>
-      import('../personal/pages/fuehrerschein-vorlage-verwaltung/fuehrerschein-vorlage-verwaltung').then(
-        (modul) => modul.FuehrerscheinVorlageVerwaltung,
-      ),
-  },
-  {
-    path: 'teilnehmendenliste-vorlage',
-    data: { vorlage: 'teilnehmendenliste' },
-    loadComponent: () =>
-      import('../personal/pages/fuehrerschein-vorlage-verwaltung/fuehrerschein-vorlage-verwaltung').then(
-        (modul) => modul.FuehrerscheinVorlageVerwaltung,
-      ),
-  },
-  {
-    path: 'alarmierungsnachweis-vorlage',
-    data: { vorlage: 'alarmierungsnachweis' },
-    loadComponent: () =>
-      import('../personal/pages/fuehrerschein-vorlage-verwaltung/fuehrerschein-vorlage-verwaltung').then(
-        (modul) => modul.FuehrerscheinVorlageVerwaltung,
-      ),
-  },
+  // Frühere Einzelseiten je Formular.
+  ...[
+    'fuehrerschein-vorlage',
+    'teilnehmendenliste-vorlage',
+    'alarmierungsnachweis-vorlage',
+    'ehrungsantrag-vorlage',
+    'schadensmeldung-vorlage',
+  ].map((path): Route => ({ path, redirectTo: 'dokumentvorlagen' })),
   {
     path: 'einsatz-vorlagen',
     loadComponent: () =>

@@ -455,7 +455,7 @@ export class OffeneEhrungen implements OnInit {
     } catch (fehler) {
       this.fehler.set(
         fehler instanceof WorkerFehler && fehler.status === 404
-          ? 'Es ist noch keine Antragsvorlage hinterlegt. Bitte im Verwaltungsbereich unter „Ehrungsantrag-Vorlage“ hochladen.'
+          ? 'Es ist noch keine Antragsvorlage hinterlegt. Bitte im Verwaltungsbereich unter „Dokumentvorlagen“ hochladen.'
           : fehler instanceof Error
             ? fehler.message
             : 'Der Antrag konnte nicht erstellt werden.',

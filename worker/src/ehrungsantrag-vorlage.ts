@@ -28,7 +28,7 @@ export function istPdf(inhalt: Uint8Array): boolean {
   );
 }
 
-const EHRUNGSANTRAG_VORLAGE: VorlagenArt = {
+export const EHRUNGSANTRAG_VORLAGE: VorlagenArt = {
   tabelle: 'ehrungsantrag_vorlage',
   id: 'ehrungsantrag',
   pfad: EHRUNGSANTRAG_VORLAGE_PFAD,

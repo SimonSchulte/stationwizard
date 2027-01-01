@@ -294,6 +294,8 @@ Die zurückgegebene `database_id` in den `[[d1_databases]]`-Block für `BENUTZER
 
 #### Zusatzangaben zum Führerschein
 
+`vorlagen-uebersicht.ts` liefert unter `GET /api/vorlagen` den Stand aller Dokumentvorlagen in einer Abfrage.
+
 `teilnehmendenliste-vorlagen.ts` verwahrt in `BENUTZER_DB` (Migration `0033_teilnehmendenliste_vorlagen.sql`) die
 beiden Word-Formulare der Teilnehmendenliste und des Alarmierungsnachweises (`GET`/`PUT
 /api/personal/teilnehmendenliste-vorlage` und `…/alarmierungsnachweis-vorlage`, jeweils mit `…/datei`).

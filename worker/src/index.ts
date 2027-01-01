@@ -50,6 +50,7 @@ import {
   teilnehmendenlisteVorlage,
   verarbeiteTeilnehmendenlisteVorlage,
 } from './teilnehmendenliste-vorlagen';
+import { VORLAGEN_UEBERSICHT_PFAD, verarbeiteVorlagenUebersicht } from './vorlagen-uebersicht';
 import { verarbeiteHiorgApi } from './hiorg-api';
 import {
   HIORG_ANTRAGSDATEN_MUSTER,
@@ -290,6 +291,10 @@ export default {
       url.pathname === EHRUNGSANTRAG_VORLAGE_DATEI_PFAD
     ) {
       return verarbeiteEhrungsantragVorlage(anfrage, umgebung, benutzer);
+    }
+
+    if (url.pathname === VORLAGEN_UEBERSICHT_PFAD) {
+      return verarbeiteVorlagenUebersicht(anfrage, umgebung);
     }
 
     const listenVorlage = teilnehmendenlisteVorlage(url.pathname);

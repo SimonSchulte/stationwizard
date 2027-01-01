@@ -23,7 +23,7 @@
   @if (vorlageFehlt()) {
     <app-meldung art="warnung">
       Für „{{ titel[art()] }}“ ist noch kein Word-Formular hinterlegt.
-      <a matButton meldungAktion [routerLink]="'/verwaltung/' + art() + '-vorlage'">Hochladen</a>
+      <a matButton meldungAktion routerLink="/verwaltung/dokumentvorlagen">Hochladen</a>
     </app-meldung>
   }
   @if (vorlageFehler()) {

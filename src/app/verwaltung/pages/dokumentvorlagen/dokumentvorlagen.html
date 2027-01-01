@@ -1,0 +1,44 @@
+<app-seitenkopf
+  titel="Dokumentvorlagen"
+  icon="description"
+  zurueck="/verwaltung"
+  zurueckText="Zurück zur Verwaltung"
+>
+  <button
+    matIconButton
+    type="button"
+    aria-label="Neu laden"
+    matTooltip="Neu laden"
+    (click)="laden()"
+    [disabled]="laedt() || beschaeftigt() !== null"
+  >
+    <mat-icon>refresh</mat-icon>
+  </button>
+</app-seitenkopf>
+
+<div class="inhalt">
+  <p class="beschreibung">
+    Diese Formulare füllt die App beim Erstellen von Dokumenten. Fehlt eines, lässt sich das
+    zugehörige Dokument nicht erstellen.
+  </p>
+
+  @if (fehler()) {
+    <app-meldung art="fehler">{{ fehler() }}</app-meldung>
+    <app-ladefehler (erneut)="laden()" />
+  } @else if (staende(); as alle) {
+    <div class="karten">
+      @for (art of arten; track art.id) {
+        <app-vorlage-karte
+          [art]="art"
+          [stand]="alle[art.id]"
+          [laeuft]="beschaeftigt() === art.id"
+          [gesperrt]="beschaeftigt() !== null || laedt()"
+          (gewaehlt)="hochladen(art, $event)"
+          (heruntergeladen)="herunterladen(art)"
+        />
+      }
+    </div>
+  } @else {
+    <app-ladeanzeige text="Dokumentvorlagen werden geladen…" />
+  }
+</div>

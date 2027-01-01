@@ -27,7 +27,7 @@ function wordFormular(id: string, code: string, bezeichnung: string): VorlagenAr
   };
 }
 
-const VORLAGEN: readonly VorlagenArt[] = [
+export const LISTEN_VORLAGEN: readonly VorlagenArt[] = [
   wordFormular(
     'teilnehmendenliste',
     'TEILNEHMENDENLISTE_VORLAGE',
@@ -42,7 +42,7 @@ const VORLAGEN: readonly VorlagenArt[] = [
 
 /** Das Formular zu einem festen Pfad, sonst `undefined`. */
 export function teilnehmendenlisteVorlage(pfad: string): VorlagenArt | undefined {
-  return VORLAGEN.find((art) => art.pfad === pfad || art.dateiPfad === pfad);
+  return LISTEN_VORLAGEN.find((art) => art.pfad === pfad || art.dateiPfad === pfad);
 }
 
 export function verarbeiteTeilnehmendenlisteVorlage(

@@ -230,7 +230,7 @@ und `postfach/<mailId>.eml`. Der Worker liefert Dateien gestreamt, ohne sie zu l
 **PDF-Befüllung (im Browser, `pdf-lib`, Muster `ehrungsantrag-pdf.ts`).** Die Vorlage wird
 wie die Führerschein- und Ehrungsantrag-Vorlage im Verwaltungsbereich hinterlegt
 (`datei-vorlage.ts`, Migration in `BENUTZER_DB`, Route
-`/verwaltung/schadensmeldung-vorlage`). Befunde zur vorliegenden Anlage 5 (mit `pypdf`
+`/verwaltung/dokumentvorlagen`). Befunde zur vorliegenden Anlage 5 (mit `pypdf`
 geprüft): ein Blatt, A4, **ein AcroForm mit 16 Feldern**, davon 3 mehrzeilige Felder ohne
 Scrollen (`Darstellung`, `Stellungnahme eines Verantwortlichen`, `Verfahrensweise`), je drei
 Textfelder `Name`/`Datum` (mit Suffix `_2`, `_3`), zwei Kontrollkästchen (`Check Box11`,

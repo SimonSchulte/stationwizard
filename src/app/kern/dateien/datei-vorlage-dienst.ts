@@ -54,6 +54,11 @@ export abstract class DateiVorlageDienst {
     return metadaten;
   }
 
+  /** Übernimmt einen über die Sammelübersicht geladenen Stand, für ein späteres `hochladen()`. */
+  standUebernehmen(metadaten: DateiVorlageMetadaten): void {
+    this.etag = metadaten.version === null ? null : `"${metadaten.version}"`;
+  }
+
   /** Bewusst nur beim Erstellen des Dokuments abgerufen, nicht zwischengespeichert. */
   async datenLaden(): Promise<ArrayBuffer> {
     const antwort = await this.worker.anfragen(this.dateiPfad, {
