@@ -46,7 +46,7 @@ export class TeilnehmendenlisteVorlageService extends DateiVorlageDienst {
   }
 }
 
-/** Dasselbe Formular mit der Spalte „Uhrzeit“. */
+/** Dasselbe Formular mit einer Zeitspalte („Eintreffzeit“). */
 @Injectable({ providedIn: 'root' })
 export class AlarmierungsnachweisVorlageService extends DateiVorlageDienst {
   constructor() {

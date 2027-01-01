@@ -1098,8 +1098,8 @@ stehen gemeinsam in `worker/src/binaer-lesen.ts`, damit der Upload nicht dieselb
 Größenprüfung ein zweites Mal bekommt.
 
 Die **Teilnehmendenliste** (`/personal/teilnehmendenliste`, `src/app/personal/pages/teilnehmendenliste/`) erzeugt aus dem
-HiOrg-Personal die Teilnehmendenliste oder den **Alarmierungsnachweis** (dasselbe Formular mit der Spalte „Uhrzeit“; der
-Titel im Dokument bleibt „Teilnehmendenliste“). Auswahl und Seitenaufteilung stehen in `teilnehmendenliste.ts`: „OV
+HiOrg-Personal die Teilnehmendenliste oder den **Alarmierungsnachweis** (dasselbe Formular mit einer
+Zeitspalte; deren Überschrift, derzeit „Eintreffzeit“, und der Titel im Dokument kommen aus dem hinterlegten Formular). Auswahl und Seitenaufteilung stehen in `teilnehmendenliste.ts`: „OV
 Bielefeld“ ist vorausgewählt, weitere Gruppen **erweitern** die Liste, „EFD Einsatzleiter“ und „Heda Schnittstelle“ stehen
 nie darauf, ohne Gruppe ist der Export gesperrt. Seite 1 trägt Kopfblock und 16 Zeilen, Folgeseiten nur die Tabelle mit 19;
 zum Schluss folgt immer eine leere Seite, „Nr.“ zählt auch über freie Zeilen weiter. Kopfdaten, Auswahl und abgewählte

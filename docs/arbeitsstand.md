@@ -4040,5 +4040,6 @@ Neue Seite „Teilnehmendenliste“ unter Personal mit Export als PDF und wahlwe
 `0033_teilnehmendenliste_vorlagen.sql` vor dem Deployment einspielen** (`wrangler d1 migrations apply BENUTZER_DB`), danach
 beide Word-Formulare in der Verwaltung hochladen; bis dahin ist der Export gesperrt. In Chromium (Desktop und 390 px) mit den
 Originalformularen und 103 erfundenen Personen geprüft: PDF und Word-Datei haben je 7 Seiten mit gleicher Aufteilung, die
-Word-Datei wurde in LibreOffice geöffnet. **Nicht geprüft:** Microsoft Word, echtes HiOrg-Personal und die genaue Schreibweise
+Word-Datei wurde in LibreOffice geöffnet. Titel und Überschrift der Zeitspalte („Uhrzeit“, in der neuen Fassung
+„Eintreffzeit“) übernimmt das PDF aus dem Formular. **Nicht geprüft:** Microsoft Word, echtes HiOrg-Personal und die genaue Schreibweise
 der Gruppe „OV Bielefeld“ und der beiden ausgeschlossenen Einträge dort.

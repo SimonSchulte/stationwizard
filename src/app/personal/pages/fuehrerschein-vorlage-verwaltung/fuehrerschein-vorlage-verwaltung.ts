@@ -91,7 +91,7 @@ const ARTEN: Readonly<Record<VorlagenSeite, SeitenArt>> = {
   teilnehmendenliste: {
     titel: 'Teilnehmendenliste-Vorlage',
     beschreibung:
-      'Das Word-Formular „Teilnehmendenliste“ ohne Uhrzeit. Gefüllt werden Kopfblock, Nr., Name, Vorname und auf Wunsch die Funktion. Das PDF übernimmt Freigabe, Geltungsbereich und Revision aus dieser Datei, sein Aussehen entspricht der Revision 3.2.',
+      'Das Word-Formular „Teilnehmendenliste“ ohne Zeitspalte. Gefüllt werden Kopfblock, Nr., Name, Vorname und auf Wunsch die Funktion. Das PDF übernimmt Freigabe, Geltungsbereich und Revision aus dieser Datei, sein Aussehen entspricht der Revision 3.2.',
     endung: /\.docx$/i,
     endungText: '.docx',
     accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -102,7 +102,7 @@ const ARTEN: Readonly<Record<VorlagenSeite, SeitenArt>> = {
   alarmierungsnachweis: {
     titel: 'Alarmierungsnachweis-Vorlage',
     beschreibung:
-      'Das Word-Formular „Teilnehmendenliste“ mit der Spalte „Uhrzeit“. Gefüllt werden Kopfblock, Nr., Name, Vorname und auf Wunsch die Funktion. Das PDF übernimmt Freigabe, Geltungsbereich und Revision aus dieser Datei, sein Aussehen entspricht der Revision 3.2.',
+      'Das Word-Formular „Teilnehmendenliste“ mit der Spalte „Eintreffzeit“. Gefüllt werden Kopfblock, Nr., Name, Vorname und auf Wunsch die Funktion. Das PDF übernimmt Freigabe, Geltungsbereich und Revision aus dieser Datei, sein Aussehen entspricht der Revision 3.2.',
     endung: /\.docx$/i,
     endungText: '.docx',
     accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',

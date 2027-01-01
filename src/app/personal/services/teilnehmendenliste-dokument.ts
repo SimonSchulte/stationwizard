@@ -10,7 +10,7 @@ import { zipLesen, zipSchreiben, type ZipEintrag } from '../../kern/dateien/zip'
 import type { ListenArt, ListenKopf, ListenZeile } from './teilnehmendenliste';
 
 /**
- * Füllt die Word-Formulare „Teilnehmendenliste“ (Revision 3.2, mit und ohne Uhrzeit) im Browser.
+ * Füllt die Word-Formulare „Teilnehmendenliste“ (Revision 3.2, mit und ohne Zeitspalte) im Browser.
  * Der Kopfblock und die Spalten Nr., Name, Vorname und Funktion sind Formularfelder und bleiben
  * ausfüllbar. Jede Seite ist eine eigene Tabelle hinter einem Seitenumbruch, damit Word dieselbe
  * Aufteilung zeigt wie das PDF.
@@ -24,6 +24,8 @@ export interface FormularAngaben {
   freigabe: string | null;
   geltungsbereich: string | null;
   revision: string | null;
+  /** Überschrift der Spalte zwischen Funktion und Unterschrift, nur beim Alarmierungsnachweis. */
+  zeitspalte: string | null;
 }
 
 export interface ListenVorlage {
@@ -39,6 +41,7 @@ interface ListenTabelle {
   /** Tabelle bis einschließlich Spaltenüberschriften. */
   anfang: string;
   zeile: string;
+  zeitspalte: string | null;
 }
 
 /** Beschriftungen des Kopfblocks; das Feld steht jeweils in der Zelle daneben. */
@@ -54,10 +57,9 @@ const KOPFFELDER: Readonly<Record<keyof ListenKopf, string>> = {
 const SPALTEN = ['Nr.', 'Name', 'Vorname', 'Funktion'] as const;
 const DOKUMENT = 'word/document.xml';
 const FUSSZEILE = /^word\/footer\d*\.xml$/;
-const KOPFZEILE = /^word\/header\d*\.xml$/;
+const VERWEISE = 'word/_rels/document.xml.rels';
 
-/** Dokumentvariablen in Kopf- und Fußzeile; das Leerzeichen grenzt `12` von `120` ab. */
-const FELD_TITEL = 'CS.ID.12 ';
+/** Dokumentvariablen der Fußzeile; das Leerzeichen grenzt `96` von `960` ab. */
 const FELD_FREIGABE = 'CS.ID.107 ';
 const FELD_GEDRUCKT = 'CS.ID.921 ';
 const FELD_GELTUNGSBEREICH = 'CS.ID.96 ';
@@ -86,13 +88,17 @@ function listenTabelleFinden(xml: string, art: ListenArt): ListenTabelle {
     const tabelle = treffer[0];
     const [kopf, ersteZeile, zweiteZeile] = tabellenZeilen(tabelle);
     if (!kopf || !ersteZeile) continue;
-    const titel = zellen(tabelle.slice(kopf.start, kopf.ende)).map((zelle) => textAus(zelle));
-    if (!SPALTEN.every((spalte, i) => titel[i]?.trim().startsWith(spalte))) continue;
-    if (titel.some((text) => text.trim() === 'Uhrzeit') !== (art === 'alarmierungsnachweis')) {
+    const titel = zellen(tabelle.slice(kopf.start, kopf.ende)).map((zelle) =>
+      textAus(zelle).trim(),
+    );
+    if (!SPALTEN.every((spalte, i) => titel[i]?.startsWith(spalte))) continue;
+    // Die Bezeichnung der Zeitspalte wechselt zwischen den Fassungen („Uhrzeit“, „Eintreffzeit“).
+    const zusatz = titel.slice(SPALTEN.length).filter((text) => text !== 'Unterschrift');
+    if (zusatz.length !== (art === 'alarmierungsnachweis' ? 1 : 0)) {
       throw new WordFormularFehler(
         art === 'alarmierungsnachweis'
-          ? 'Dem Formular fehlt die Spalte „Uhrzeit“. Für den Alarmierungsnachweis wird die Fassung mit Uhrzeit benötigt.'
-          : 'Das Formular enthält die Spalte „Uhrzeit“. Für die Teilnehmendenliste wird die Fassung ohne Uhrzeit benötigt.',
+          ? 'Für den Alarmierungsnachweis wird die Fassung mit genau einer Zeitspalte zwischen Funktion und Unterschrift benötigt.'
+          : 'Für die Teilnehmendenliste wird die Fassung ohne Zeitspalte benötigt.',
       );
     }
     // Die erste Datenzeile ist im Formular niedriger als die übrigen.
@@ -111,6 +117,7 @@ function listenTabelleFinden(xml: string, art: ListenArt): ListenTabelle {
       anfang:
         tabelle.slice(0, kopf.start) + nummernspalteOhneRand(tabelle.slice(kopf.start, kopf.ende)),
       zeile: nummernspalteOhneRand(zeile),
+      zeitspalte: zusatz[0] ?? null,
     };
   }
   throw new WordFormularFehler(
@@ -189,6 +196,19 @@ const LEERER_KOPF: ListenKopf = {
   leitung: '',
 };
 
+/** Text der normalen Kopfzeile, also der Titel – im Formular ein Feld oder fester Text. */
+function titelLesen(dokumentXml: string, teil: (name: string) => string): string | null {
+  const verweis = [...dokumentXml.matchAll(/<w:headerReference\b[^>]*>/g)]
+    .map((treffer) => treffer[0])
+    .find((element) => element.includes('w:type="default"'));
+  const id = verweis && /r:id="([^"]+)"/.exec(verweis)?.[1];
+  const beziehung = [...teil(VERWEISE).matchAll(/<Relationship\b[^>]*>/g)]
+    .map((treffer) => treffer[0])
+    .find((element) => element.includes(` Id="${id}"`));
+  const ziel = beziehung && /Target="([^"]+)"/.exec(beziehung)?.[1];
+  return (ziel && textAus(teil(`word/${ziel}`)).trim()) || null;
+}
+
 /** Liest und prüft das hinterlegte Formular; wirft `WordFormularFehler`, wenn es nicht passt. */
 export async function listenVorlageLesen(
   daten: ArrayBuffer,
@@ -203,18 +223,22 @@ export async function listenVorlageLesen(
   kopfFuellen(dokumentXml.slice(0, liste.start), LEERER_KOPF);
 
   const fuss = eintraege.filter((eintrag) => FUSSZEILE.test(eintrag.name)).map(text);
-  const kopf = eintraege.filter((eintrag) => KOPFZEILE.test(eintrag.name)).map(text);
-  const wert = (teile: string[], feld: string) =>
-    teile.map((xml) => feldErgebnis(xml, feld)).find((ergebnis) => ergebnis !== null) ?? null;
+  const teil = (name: string) => {
+    const eintrag = eintraege.find((kandidat) => kandidat.name === name);
+    return eintrag ? text(eintrag) : '';
+  };
+  const wert = (feld: string) =>
+    fuss.map((xml) => feldErgebnis(xml, feld)).find((ergebnis) => ergebnis !== null) ?? null;
   return {
     eintraege,
     dokumentXml,
     liste,
     angaben: {
-      titel: wert(kopf, FELD_TITEL) ?? 'Teilnehmendenliste',
-      freigabe: wert(fuss, FELD_FREIGABE),
-      geltungsbereich: wert(fuss, FELD_GELTUNGSBEREICH),
-      revision: wert(fuss, FELD_REVISION),
+      titel: titelLesen(dokumentXml, teil) ?? 'Teilnehmendenliste',
+      freigabe: wert(FELD_FREIGABE),
+      geltungsbereich: wert(FELD_GELTUNGSBEREICH),
+      revision: wert(FELD_REVISION),
+      zeitspalte: liste.zeitspalte,
     },
   };
 }

@@ -24,12 +24,14 @@ const eingabe = zelle(
 const zeile = (zellen: string) => `<w:tr w:rsidR="0A"><w:trPr/>${zellen}</w:tr>`;
 
 /** Nachbildung des Formulars mit erfundenem Inhalt; „Veranstaltung:“ ist wie dort zerlegt. */
-async function formular(optionen: { uhrzeit?: boolean; ohneLeitung?: boolean } = {}) {
+async function formular(
+  optionen: { zeitspalte?: string; festerTitel?: string; ohneLeitung?: boolean } = {},
+) {
   const abschnitt = '<w:p><w:pPr><w:sectPr><w:pgNumType w:start="1"/></w:sectPr></w:pPr></w:p>';
   const spalten = ['Nr.', 'Name', 'Vorname', 'Funktion / Firma'];
-  const frei = [...(optionen.uhrzeit ? ['Uhrzeit'] : []), 'Unterschrift'];
+  const frei = [...(optionen.zeitspalte ? [optionen.zeitspalte] : []), 'Unterschrift'];
   const xml =
-    '<w:document><w:body><w:tbl><w:tblPr/>' +
+    '<w:document><w:body><w:headerReference w:type="even" r:id="rId1"/><w:headerReference w:type="default" r:id="rId2"/><w:tbl><w:tblPr/>' +
     zeile(zelle(text('Veranstaltung') + text(':')) + eingabe) +
     zeile(zelle(text('Inhalt/Thema:')) + eingabe) +
     zeile(zelle(text('Veranstaltungsort:')) + eingabe) +
@@ -40,12 +42,18 @@ async function formular(optionen: { uhrzeit?: boolean; ohneLeitung?: boolean } =
     zeile(eingabe.repeat(4) + zelle('').repeat(frei.length)).repeat(16) +
     `</w:tbl>${abschnitt}</w:body></w:document>`;
   const fuss = `<w:ftr><w:p>${feld('DOCVARIABLE CS.ID.107 ', 'Erika Muster')}${feld('DOCVARIABLE CS.ID.921 ', '01.01.2000')}${feld('DOCVARIABLE CS.ID.96 ', 'Testverband')}${feld('DOCVARIABLE CS.ID.100 ', '9.9')}</w:p></w:ftr>`;
-  const kopf = `<w:hdr><w:p>${feld('DOCVARIABLE CS.ID.12 ', 'Testliste')}</w:p></w:hdr>`;
+  const titel = optionen.festerTitel
+    ? text(optionen.festerTitel)
+    : feld('DOCVARIABLE CS.ID.12 ', 'Testliste');
   const archiv = await zipSchreiben(
     Object.entries({
       'word/document.xml': xml,
       'word/footer1.xml': fuss,
-      'word/header1.xml': kopf,
+      // Die Kopfzeile gerader Seiten behält im Formular den alten Titel.
+      'word/header1.xml': `<w:hdr><w:p>${text('Alter Titel')}</w:p></w:hdr>`,
+      'word/header2.xml': `<w:hdr><w:p>${titel}</w:p></w:hdr>`,
+      'word/_rels/document.xml.rels':
+        '<Relationships><Relationship Id="rId1" Target="header1.xml"/><Relationship Id="rId2" Target="header2.xml"/></Relationships>',
     }).map(([name, inhalt]) => ({ name, daten: new TextEncoder().encode(inhalt) })),
   );
   return archiv.buffer as ArrayBuffer;
@@ -97,7 +105,7 @@ describe('listenDokumentFuellen', () => {
   it('hinterlässt wohlgeformtes XML mit einer durchgehenden Seitenzählung', async () => {
     const { xml } = await fuellen(3);
     const dokument = new DOMParser().parseFromString(
-      xml.replace('<w:document>', '<w:document xmlns:w="urn:w">'),
+      xml.replace('<w:document>', '<w:document xmlns:w="urn:w" xmlns:r="urn:r">'),
       'application/xml',
     );
     expect(dokument.querySelector('parsererror')).toBeNull();
@@ -120,15 +128,25 @@ describe('listenVorlageLesen', () => {
       freigabe: 'Erika Muster',
       geltungsbereich: 'Testverband',
       revision: '9.9',
+      zeitspalte: null,
     });
   });
 
+  it.each(['Uhrzeit', 'Eintreffzeit'])(
+    'übernimmt Titel und Zeitspalte „%s“ aus dem Nachweis',
+    async (zeitspalte) => {
+      const daten = await formular({ zeitspalte, festerTitel: 'Testliste Übung' });
+      const { angaben } = await listenVorlageLesen(daten, 'alarmierungsnachweis');
+      expect(angaben).toMatchObject({ titel: 'Testliste Übung', zeitspalte });
+    },
+  );
+
   it('lehnt vertauschte und unvollständige Formulare ab', async () => {
-    const mit = await formular({ uhrzeit: true });
+    const mit = await formular({ zeitspalte: 'Eintreffzeit' });
     expect(await listenVorlagePruefen(mit, 'alarmierungsnachweis')).toBeNull();
-    expect(await listenVorlagePruefen(mit, 'teilnehmendenliste')).toContain('ohne Uhrzeit');
+    expect(await listenVorlagePruefen(mit, 'teilnehmendenliste')).toContain('ohne Zeitspalte');
     expect(await listenVorlagePruefen(await formular(), 'alarmierungsnachweis')).toContain(
-      'mit Uhrzeit',
+      'mit genau einer Zeitspalte',
     );
     expect(
       await listenVorlagePruefen(await formular({ ohneLeitung: true }), 'teilnehmendenliste'),

@@ -27,6 +27,9 @@ const KOPF_ZEILE = pt(419);
 const LISTEN_ZEILE = pt(567);
 const SCHRIFT = 10;
 
+/** Platzhalter; die Überschrift gibt das hinterlegte Formular vor. */
+const ZEITSPALTE = 'Uhrzeit';
+
 /** Spaltenbreiten in Zwanzigstelpunkt; beim Nachweis verteilt auf die volle Tabellenbreite. */
 const SPALTEN: Readonly<Record<ListenArt, readonly (readonly [string, number])[]>> = {
   teilnehmendenliste: [
@@ -41,8 +44,8 @@ const SPALTEN: Readonly<Record<ListenArt, readonly (readonly [string, number])[]
     ['Name', 2425],
     ['Vorname', 1688],
     ['Funktion /\nVerband / Firma', 2092],
-    ['Uhrzeit', 1330],
-    ['Unterschrift', 1678],
+    [ZEITSPALTE, 1435],
+    ['Unterschrift', 1573],
   ],
 };
 
@@ -92,8 +95,15 @@ function kopfblock(kopf: ListenKopf): Content {
   };
 }
 
-function liste(art: ListenArt, zeilen: readonly ListenZeile[], neueSeite: boolean): Content {
-  const spalten = SPALTEN[art];
+function liste(
+  art: ListenArt,
+  zeilen: readonly ListenZeile[],
+  zeitspalte: string | null,
+  neueSeite: boolean,
+): Content {
+  const spalten = SPALTEN[art].map(
+    ([titel, breite]) => [titel === ZEITSPALTE ? (zeitspalte ?? titel) : titel, breite] as const,
+  );
   const frei = spalten.slice(4).map(() => zelle(''));
   return {
     table: {
@@ -181,7 +191,7 @@ export function baueListenPdfDefinition(
     }),
     content: seiten.flatMap((zeilen, i) => [
       ...(i === 0 ? [kopfblock(kopf)] : []),
-      liste(art, zeilen, i > 0),
+      liste(art, zeilen, angaben.zeitspalte, i > 0),
     ]),
   };
 }

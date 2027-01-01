@@ -65,7 +65,7 @@ export const VERWALTUNG_GRUPPEN: readonly VerwaltungGruppe[] = [
         ziel: '/verwaltung/teilnehmendenliste-vorlage',
         aktion: 'Vorlage öffnen',
         beschreibung:
-          'Das Word-Formular „Teilnehmendenliste“ ohne Uhrzeit hinterlegen oder ersetzen, das die Seite „Teilnehmendenliste“ im Personalmodul füllt.',
+          'Das Word-Formular „Teilnehmendenliste“ ohne Zeitspalte hinterlegen oder ersetzen, das die Seite „Teilnehmendenliste“ im Personalmodul füllt.',
       },
       {
         titel: 'Alarmierungsnachweis-Vorlage',
@@ -73,7 +73,7 @@ export const VERWALTUNG_GRUPPEN: readonly VerwaltungGruppe[] = [
         ziel: '/verwaltung/alarmierungsnachweis-vorlage',
         aktion: 'Vorlage öffnen',
         beschreibung:
-          'Das Word-Formular „Teilnehmendenliste“ mit der Spalte „Uhrzeit“ hinterlegen oder ersetzen, aus dem der Alarmierungsnachweis entsteht.',
+          'Das Word-Formular „Teilnehmendenliste“ mit der Spalte „Eintreffzeit“ hinterlegen oder ersetzen, aus dem der Alarmierungsnachweis entsteht.',
       },
       {
         titel: 'Ehrungsantrag-Vorlage',
