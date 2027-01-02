@@ -92,6 +92,12 @@ const BEREICHE: readonly Kachel[] = [
     ziel: '/verwaltung',
     text: 'Vorlagen, Importe, Einstellungen',
   },
+  {
+    titel: 'Anleitung',
+    icon: 'menu_book',
+    ziel: '/hilfe',
+    text: 'Alle Funktionen erklärt',
+  },
 ];
 
 /**

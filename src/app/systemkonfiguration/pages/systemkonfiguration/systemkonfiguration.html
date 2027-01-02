@@ -1,4 +1,5 @@
 <app-seitenkopf
+  [hilfe]="hilfeZiel()"
   titel="Systemkonfiguration"
   icon="tune"
   zurueck="/verwaltung"
@@ -13,23 +14,11 @@
     <app-meldung art="fehler">{{ ladeFehler() }}</app-meldung>
   }
 
-  <mat-tab-group>
+  <mat-tab-group [(selectedIndex)]="reiterIndex">
     <mat-tab label="E-Mail">
       @if (entwurf(); as werte) {
         <div class="tab-inhalt">
-          <p class="beschreibung">
-            Alle Einstellungen zum Mailversand an einer Stelle: wohin und worüber Berichte und
-            Meldungen gehen. Zugangsdaten stehen bewusst nicht hier: Absenderadresse und API-Token
-            des Mailversands bleiben Geheimnisse am Worker und lassen sich nur dort setzen. Ein
-            Versandweg, der am Worker nicht eingerichtet ist, lässt sich vorab speichern, ein
-            Versand schlägt aber fehl, bis die Einrichtung nachgeholt ist.
-          </p>
-
           <h2 class="gruppentitel">Kilometerbericht</h2>
-          <p class="beschreibung">
-            Vorschau und Versand selbst stehen im Fahrzeugmodul unter „Kilometerübersicht“.
-          </p>
-
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
             <mat-label>Empfängeradresse</mat-label>
             <input
@@ -60,12 +49,7 @@
           />
 
           <h2 class="gruppentitel">Materialberichte</h2>
-          <p class="beschreibung">
-            Standardempfänger der Belege zum Fahrzeugcheck. Sie sind im Sendedialog vorbelegt und
-            lassen sich dort für einen einzelnen Versand überschreiben. Ändern dürfen sie nur die
-            Zugführung und die Gruppenführung Sanität; die Sperre setzt der Worker durch, nicht
-            diese Seite.
-          </p>
+          <p class="beschreibung">Beim Senden vorbelegt und dort änderbar.</p>
 
           @if (!darfMaterialAendern()) {
             <app-meldung art="info"
@@ -133,11 +117,7 @@
           />
 
           <h2 class="gruppentitel">Schadens- und Verlustmeldung</h2>
-          <p class="beschreibung">
-            Empfänger der unterschriebenen Meldung eines Vorgangs. Im Sendedialog lässt sich nur aus
-            diesen Adressen auswählen. Ändern darf sie nur die Zugführung; die Sperre setzt der
-            Worker durch, nicht diese Seite.
-          </p>
+          <p class="beschreibung">Beim Einreichen lässt sich nur aus diesen Adressen auswählen.</p>
 
           @if (!darfVorgangAendern()) {
             <app-meldung art="info"
@@ -184,9 +164,7 @@
       <div class="tab-inhalt">
         <h2 class="gruppentitel">Postfach-Adressen als Kontakte</h2>
         <p class="beschreibung">
-          Jedes Fahrzeug hat zwei Adressen für Angebote, abgeleitet aus Kennzeichen und Funkrufname
-          (ohne „72“); dazu das Sammelpostfach. Die Liste lässt sich in Outlook oder ein anderes
-          Adressbuch importieren.
+          Alle Adressen für Angebote zum Import in Outlook oder ein anderes Adressbuch.
         </p>
         <div class="aktionen">
           <button
@@ -209,16 +187,11 @@
       </div>
     </mat-tab>
 
-    <mat-tab label="Kilometerübersicht">
+    <mat-tab label="Kilometer-Ampel">
       @if (entwurf(); as werte) {
         <div class="tab-inhalt">
           <p class="beschreibung">
-            Ab wann die Ampel je Fahrzeug in der Kilometerübersicht auf Gelb bzw. Rot springt. Grün
-            bleibt es, solange die Rest-km eines Fahrzeugs beim Mindesttempo seines Eigentümers in
-            den noch vollständig verbleibenden Monaten erreichbar sind (der laufende Monat zählt
-            dafür nicht mit, er ist ja noch nicht abgeschlossen). Die beiden Werte hier sind ein
-            zusätzlicher Puffer in Monaten darauf – ab wie vielen Monaten Rückstand es zunächst gelb
-            und dann rot wird.
+            Ab wie vielen Monaten Rückstand auf die Mindestkilometer die Ampel umspringt.
           </p>
 
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
@@ -253,11 +226,7 @@
     <mat-tab label="Organisationsstammdaten">
       @if (entwurf(); as werte) {
         <div class="tab-inhalt">
-          <p class="beschreibung">
-            Angaben zur eigenen Gliederung, die in Formulare übernommen werden, etwa in den Antrag
-            auf Verleihung einer Auszeichnung. Ändern darf sie nur die Zugführung; die Sperre setzt
-            der Worker durch, nicht diese Seite.
-          </p>
+          <p class="beschreibung">Erscheinen im Ehrungsantrag und auf den Kalenderdrucken.</p>
 
           @if (!darfOrganisationAendern()) {
             <app-meldung art="info"
@@ -322,11 +291,7 @@
     <mat-tab label="Vorgänge">
       @if (entwurf(); as werte) {
         <div class="tab-inhalt">
-          <p class="beschreibung">
-            Einstellungen der Schadens- und Verlustmeldung: die vorbelegte Einheit. Empfänger und
-            Versandweg stehen im Reiter „E-Mail“. Ändern darf sie nur die Zugführung; die Sperre
-            setzt der Worker durch, nicht diese Seite.
-          </p>
+          <p class="beschreibung">Empfänger und Versandweg stehen im Reiter „E-Mail“.</p>
 
           @if (!darfVorgangAendern()) {
             <app-meldung art="info"

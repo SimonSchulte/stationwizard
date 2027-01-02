@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="kalender-import"
   titel="Kalender aus Excel übernehmen"
   icon="upload_file"
   zurueck="/verwaltung"
@@ -44,11 +45,7 @@
   @if (befund() === 'leer' || arbeitsmappe()) {
     <section class="abschnitt">
       <h2>2. Arbeitsmappe wählen</h2>
-      <p>
-        Die bisherige Excel-Arbeitsmappe der Ausbildungsplanung, etwa aus der NextCloud-Freigabe
-        heruntergeladen. Übernommen werden alle Jahresblätter, „Offene Ideen“ und die
-        KatS-A-Plan-Themen je Jahr.
-      </p>
+      <p>Die bisherige Excel-Arbeitsmappe der Ausbildungsplanung.</p>
       <label class="datei-feld">
         <input
           type="file"
@@ -115,9 +112,7 @@
         </a>
       } @else {
         <p class="hinweis">
-          Die Übernahme schreibt alles in einem Schritt – vollständig oder gar nicht. Danach ist die
-          Datenbank die führende Quelle; eine Excel-Kopie lässt sich im Kalender jederzeit
-          herunterladen.
+          Die Übernahme ist nur einmal möglich. Danach wird ausschließlich im Kalender gearbeitet.
         </p>
         @if (uebertraegt()) {
           <mat-progress-bar mode="indeterminate" />

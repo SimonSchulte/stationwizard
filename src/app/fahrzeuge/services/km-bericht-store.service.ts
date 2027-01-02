@@ -36,8 +36,16 @@ export class KmBerichtStoreService {
     }
   }
 
+  /** Ergebnis eines früheren Versands verwerfen, etwa beim erneuten Öffnen der Seite. */
+  versandErgebnisVerwerfen(): void {
+    this.sendeFehler.set('');
+    this.quittung.set(null);
+  }
+
   /** `true` bei bestätigtem Versand. */
   async senden(): Promise<boolean> {
+    // Ein zweiter Tipp bei langsamem Netz würde die Mail doppelt versenden.
+    if (this.sendet()) return false;
     this.sendet.set(true);
     this.sendeFehler.set('');
     this.quittung.set(null);

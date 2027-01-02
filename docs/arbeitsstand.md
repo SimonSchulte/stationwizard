@@ -4050,3 +4050,24 @@ Die fünf Einzelseiten der Verwaltung sind zu `/verwaltung/dokumentvorlagen` zus
 Stand, Hochladen und Herunterladen. Gespeichert wird direkt nach der Dateiauswahl, vor dem Ersetzen mit Rückfrage. Neu ist
 `GET /api/vorlagen` (Stand aller Vorlagen, eine Abfrage); die Tabellen und Endpunkte je Vorlage sind unverändert, eine
 Migration ist nicht nötig. Die früheren Adressen leiten um. In Chromium am Desktop und mit 390 px geprüft.
+
+## Anwenderdokumentation und Hilfe je Seite
+
+- Anleitung mit 38 Kapiteln in neun Bereichen (`src/app/kern/hilfe/inhalt/`), vollständig lesbar und
+  durchsuchbar unter `/hilfe`, erreichbar über das Menü und die Startseite.
+- Fragezeichen im Seitenkopf jeder Fachseite, dazu in Kalender und PEP-Editor (am Handy dort im Menü). Es
+  öffnet das Kapitel als Panel über der Seite, Eingaben bleiben erhalten. Fahrzeugakte, Systemkonfiguration
+  und „Lager und Artikel“ springen zum Abschnitt des sichtbaren Reiters.
+- Lange Erklärtexte auf rund 30 Seiten gekürzt oder entfernt; Warnungen zu Unwiderruflichem und zu
+  QR-Codes als Zugangsmerkmal bleiben in Kurzform stehen.
+- Beim Schreiben aufgefallen: `KilometerUebersicht` (Vorschau und Versand des Kilometerberichts) hatte keine
+  Route. Sie ist jetzt als `/fahrzeuge/kilometer` eingebunden (Menü und Seitenkopf der Fahrzeugübersicht), am
+  Handy als Karten; der Versand ist gegen einen zweiten Tipp gesperrt. Ein echter Mailversand wurde nicht geprüft.
+- Weiter offen: `WartungenListe` ist nirgends eingebunden.
+  Zu einem abgeschlossenen Check führt nur der Weg direkt nach dem Abschluss, eine Liste früherer
+  Checks gibt es nicht. Die Anleitung beschreibt beides deshalb nicht als Funktion.
+- Geprüft: Build, Angular- und Worker-Tests, `test:spa`, Deployment-Trockenlauf und Formatprüfung; im Browser
+  (Chromium, 1400 px und 390 px) Leseseite, Suche, Sprungziele, Panel samt Fokusrückgabe und die Seitenköpfe
+  von zwölf Seiten ohne horizontalen Überlauf.
+- Nicht geprüft: gekürzte Texte mit gefüllten Echtdaten (die Testantworten waren überwiegend leer oder
+  Fehlerantworten), Bedienung mit Screenreader, echte Telefone.

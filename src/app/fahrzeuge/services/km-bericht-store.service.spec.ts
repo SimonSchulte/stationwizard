@@ -63,4 +63,30 @@ describe('KmBerichtStoreService', () => {
     expect(service.quittung()).toBeNull();
     expect(service.sendeFehler()).toBe('Es ist keine Empfängeradresse hinterlegt.');
   });
+
+  it('verschickt bei einem zweiten Aufruf während des Versands nicht doppelt', async () => {
+    let fertig: (quittung: VersandQuittung) => void = () => undefined;
+    const sendeBericht = vi.fn(
+      () => new Promise<VersandQuittung>((aufloesen) => (fertig = aufloesen)),
+    );
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: ApiKmBerichtStorage, useValue: { sendeBericht } }],
+    });
+    const store = TestBed.inject(KmBerichtStoreService);
+    const erster = store.senden();
+    expect(await store.senden()).toBe(false);
+    fertig({
+      gesendetAn: 'leitung@example.test',
+      gesendetAm: '2026-06-15T10:00:00Z',
+      gesendetVon: 'test@example.test',
+      anzahlFahrzeuge: 1,
+      versandweg: 'resend',
+    });
+    expect(await erster).toBe(true);
+    expect(sendeBericht).toHaveBeenCalledOnce();
+
+    store.versandErgebnisVerwerfen();
+    expect(store.quittung()).toBeNull();
+  });
 });

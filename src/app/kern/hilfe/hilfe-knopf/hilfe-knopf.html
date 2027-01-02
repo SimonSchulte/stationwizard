@@ -1,0 +1,9 @@
+<button
+  matIconButton
+  type="button"
+  [matTooltip]="beschriftung()"
+  [attr.aria-label]="beschriftung()"
+  (click)="hilfe.oeffnen(ziel())"
+>
+  <mat-icon>help_outline</mat-icon>
+</button>

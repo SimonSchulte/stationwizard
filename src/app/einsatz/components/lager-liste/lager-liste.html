@@ -18,9 +18,7 @@
     Lege zuerst die Orte an, an denen Material liegt, zum Beispiel Küchenlager oder Kfz-Halle.
   </app-leerzustand>
 } @else {
-  <p class="hinweis">
-    Die Reihenfolge ist der Laufweg: Zettel sortieren das Material in dieser Folge.
-  </p>
+  <p class="hinweis">Die Reihenfolge ist der Laufweg auf den Zetteln.</p>
   <ol class="liste" cdkDropList (cdkDropListDropped)="abgelegt($event)">
     @for (
       eintrag of lager();
@@ -94,9 +92,7 @@
         @if (offenesLager() === eintrag.id) {
           <div class="plaetze" [id]="'plaetze-' + eintrag.id">
             <p class="hinweis">
-              Plätze im Lager, zum Beispiel Regal oder Spinde. Artikel, Kisten und Aufbau-Einträge
-              wählen einen Platz ihres Lagers; auf dem Zettel ordnet die Reihenfolge hier die
-              Zeilen.
+              Plätze, zum Beispiel Regal oder Spind, in der Reihenfolge des Zettels.
             </p>
             @for (platz of eintrag.plaetze; track platz.id) {
               <div class="platz">

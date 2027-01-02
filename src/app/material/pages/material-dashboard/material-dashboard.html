@@ -1,15 +1,10 @@
-<app-seitenkopf titel="Materialverwaltung" icon="inventory_2">
+<app-seitenkopf hilfe="material" titel="Materialverwaltung" icon="inventory_2">
   <button matButton="filled" (click)="neuerBehaelter()">
     <mat-icon>add</mat-icon> Neuer Behälter
   </button>
 </app-seitenkopf>
 
 <div class="listen-inhalt">
-  <p class="beschreibung">
-    Behälter sind einzeln geführte Ausrüstungsstücke eines Fahrzeugs – ein Gerätewagen trägt mehrere
-    Notfallrucksäcke, jeder wird für sich geprüft. Jeder Behälter folgt einer Prüfvorlage.
-  </p>
-
   @if (anzahlBehaelter() > 0) {
     <p class="kennzahlen">
       {{ anzahlBehaelter() }} Behälter

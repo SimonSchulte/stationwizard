@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  min-height: 100%;
+  /* Höhe des klebenden Seitenkopfs, damit ein Sprungziel nicht darunter verschwindet. */
+  --hilfe-sprungabstand: calc(var(--space-2xl) + var(--space-lg));
+}
+
+.anleitung {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-2xl);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+
+.seitenspalte {
+  position: sticky;
+  top: calc(var(--space-2xl) + var(--space-xl));
+  align-self: start;
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+}
+
+nav {
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    padding: var(--space-compact) var(--space-sm);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+}
+
+.gruppe {
+  margin: var(--space-md) 0 var(--space-xs);
+  padding-left: var(--space-sm);
+  color: var(--text-secondary);
+  font: var(--mat-sys-label-large);
+}
+
+.kapitelfolge {
+  app-hilfe-kapitel + app-hilfe-kapitel {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--border-light);
+  }
+}
+
+@media (max-width: 780px) {
+  .anleitung {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    padding: var(--space-md);
+  }
+
+  .seitenspalte {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  nav a {
+    padding: var(--space-base) var(--space-sm);
+  }
+}

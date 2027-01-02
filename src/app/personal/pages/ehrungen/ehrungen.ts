@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { HilfeKnopf } from '../../../kern/hilfe/hilfe-knopf/hilfe-knopf';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -87,6 +88,7 @@ import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-ehrungen',
   imports: [
+    HilfeKnopf,
     Filterbereich,
     Ladefehler,
     Suchfeld,

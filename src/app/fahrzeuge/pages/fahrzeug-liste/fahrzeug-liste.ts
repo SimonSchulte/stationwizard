@@ -23,11 +23,18 @@ import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
 import { FahrzeugZeile, type FahrzeugZweck } from '../../components/fahrzeug-zeile/fahrzeug-zeile';
+import type { HilfeZiel } from '../../../kern/hilfe/hilfe-ziel';
 
 const TITEL: Record<FahrzeugZweck, string> = {
   akte: 'Fahrzeuge',
   kilometer: 'Kilometer: Fahrzeug wählen',
   schaden: 'Schaden: Fahrzeug wählen',
+};
+
+const HILFE: Record<FahrzeugZweck, HilfeZiel> = {
+  akte: 'fahrzeuge',
+  kilometer: 'kilometer-erfassen',
+  schaden: 'schadensmeldung',
 };
 
 @Component({
@@ -77,6 +84,8 @@ export class FahrzeugListe implements OnInit {
     return zweck === 'kilometer' || zweck === 'schaden' ? zweck : 'akte';
   });
   readonly titel = computed(() => TITEL[this.zweckGewaehlt()]);
+
+  readonly hilfeZiel = computed(() => HILFE[this.zweckGewaehlt()]);
 
   readonly EIGENTUEMER_LABEL = EIGENTUEMER_LABEL;
   readonly laedt = this.store.listeLaedt;

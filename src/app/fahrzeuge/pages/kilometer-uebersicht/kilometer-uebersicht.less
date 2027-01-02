@@ -1,13 +1,21 @@
+@import '../../../kern/tabelle-karten.less';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.inhalt {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+
 .beschreibung {
   color: var(--text-secondary);
   margin-bottom: var(--space-lg);
-}
-
-.aktionen {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
 }
 
 .filter-checkbox {
@@ -69,12 +77,41 @@
   .kennung {
     display: block;
     color: var(--text-secondary);
-    font-size: 0.85em;
+    font-size: var(--font-size-sm);
   }
 
   .fehlt {
     display: block;
-    color: var(--status-error);
-    font-size: 0.85em;
+    color: var(--ci-red-text);
+    font-size: var(--font-size-sm);
+  }
+}
+
+.nur-schmal {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .nur-breit {
+    display: none;
+  }
+
+  .nur-schmal {
+    display: inline;
+  }
+
+  .inhalt {
+    padding: var(--space-md);
+  }
+
+  .bericht-tabelle {
+    .tabelle-karten();
+
+    td,
+    .rechts {
+      border: 0;
+      padding: var(--space-xs) 0;
+      text-align: left;
+    }
   }
 }

@@ -9,6 +9,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { DialogDienst } from '../../../kern/dialog/dialog-dienst';
 import { SystemkonfigurationStoreService } from '../../../systemkonfiguration/services/systemkonfiguration-store.service';
 import { BerichtZeile } from '../../models/km-bericht.model';
@@ -19,8 +20,9 @@ import {
   KilometerAmpel,
   restmonateImJahr,
 } from '../../services/kilometer-soll';
-import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
-import { Leerzustand } from '../../../kern/zustand/leerzustand';
+import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
+import { Ladefehler } from '../../../kern/zustand/ladefehler';
+import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 
 interface AnzeigeZeile {
   zeile: BerichtZeile;
@@ -36,7 +38,17 @@ interface AnzeigeZeile {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-kilometer-uebersicht',
-  imports: [Meldung, Leerzustand, Ladeanzeige, MatButtonModule, MatCheckboxModule, MatIconModule],
+  imports: [
+    Meldung,
+    Leerzustand,
+    Ladeanzeige,
+    Ladefehler,
+    Seitenkopf,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatIconModule,
+    MatTooltipModule,
+  ],
   templateUrl: './kilometer-uebersicht.html',
   styleUrl: './kilometer-uebersicht.less',
 })
@@ -54,6 +66,10 @@ export class KilometerUebersicht implements OnInit {
 
   /** Der gespeicherte Stand entscheidet über den Versand, nicht ein Entwurf. */
   private readonly gespeicherteEinstellungen = this.konfiguration.gespeicherteEinstellungen;
+
+  readonly konfigurationFehler = this.konfiguration.ladeFehler;
+  /** Vor dem Laden ist noch nichts über Empfänger und Versandweg bekannt. */
+  readonly konfigurationGeladen = computed(() => this.gespeicherteEinstellungen() !== null);
 
   readonly gewaehlterWegVerfuegbar = computed(() => {
     const gespeichert = this.gespeicherteEinstellungen();
@@ -132,7 +148,12 @@ export class KilometerUebersicht implements OnInit {
     return tage === 1 ? 'vor 1 Tag' : `vor ${this.zahl(tage)} Tagen`;
   }
 
+  ampelText(ampel: KilometerAmpel): string {
+    return ampel === 'gruen' ? 'Ampel grün' : `Ampel ${ampel}`;
+  }
+
   ngOnInit(): void {
+    this.berichtStore.versandErgebnisVerwerfen();
     void this.konfiguration.laden();
     void this.berichtStore.berichtLaden();
   }

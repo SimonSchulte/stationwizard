@@ -88,12 +88,15 @@ import {
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
 import { MeldungsDienst, type MeldungArt } from '../../../kern/zustand/zustand';
 import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
+import { HilfeKnopf } from '../../../kern/hilfe/hilfe-knopf/hilfe-knopf';
+import { HilfeDienst } from '../../../kern/hilfe/hilfe-dienst';
 
 /** Hauptansicht: Wochenraster links, Ideen/Auswertung/KatS-A-Plan rechts. */
 @Component({
   selector: 'app-jahresplan',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    HilfeKnopf,
     Filterbereich,
     Suchfeld,
     StatusChip,
@@ -128,6 +131,7 @@ import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
   },
 })
 export class Jahresplan {
+  protected readonly hilfe = inject(HilfeDienst);
   private readonly dialog = inject(MatDialog);
   private readonly dialogDienst = inject(DialogDienst);
   private readonly meldungen = inject(MeldungsDienst);

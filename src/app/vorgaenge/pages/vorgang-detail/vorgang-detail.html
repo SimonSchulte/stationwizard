@@ -1,5 +1,6 @@
 @if (daten(); as d) {
   <app-seitenkopf
+    hilfe="vorgang"
     [titel]="d.vorgang.titel"
     icon="build"
     [zurueck]="'/fahrzeuge/' + d.vorgang.fahrzeugId"
@@ -7,6 +8,7 @@
   />
 } @else {
   <app-seitenkopf
+    hilfe="vorgang"
     titel="Vorgang"
     icon="build"
     zurueck="/fahrzeuge"

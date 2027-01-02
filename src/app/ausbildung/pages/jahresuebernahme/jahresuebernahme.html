@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="jahresuebernahme"
   titel="Jahresübernahme"
   icon="event_repeat"
   zurueck="/kalender"
@@ -10,11 +11,7 @@
 }
 
 <div class="uebernahme-inhalt">
-  <p class="hinweis">
-    Jedes Jahr hat seine eigene Ideensammlung und seinen eigenen KatS-Ausbildungsplan. Wähle hier,
-    was aus einem früheren Jahr weiterlaufen soll. Übernommen werden Kopien – das Quelljahr bleibt
-    unverändert.
-  </p>
+  <p class="hinweis">Übernommen werden Kopien, das Quelljahr bleibt unverändert.</p>
 
   @if (fehler()) {
     <app-meldung art="fehler">{{ fehler() }}</app-meldung>
@@ -136,12 +133,6 @@
           />
         }
       </section>
-
-      <p class="hinweis">
-        Ideen, die auf ein übernommenes KatS-Thema verweisen, zeigen im Zieljahr auf die Kopie. Wird
-        das Thema nicht übernommen, bleibt nur sein Titel an der Idee stehen. Bereits vorhandene
-        Themen (gleiche Nummer und Titel) werden nicht doppelt angelegt.
-      </p>
 
       <div class="aktionen">
         <button matButton="filled" [disabled]="!kannUebernehmen()" (click)="uebernehmen()">

@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="ehrungen"
   titel="Ehrungsmanager"
   icon="military_tech"
   zurueck="/personal"
@@ -303,14 +304,8 @@
       aria-label="Seite der Personenliste"
     />
     <p class="legende">
-      „Zu vergeben“ ist die höchste Auszeichnung, die nach Stunden (&gt; 1000 Bronze, &gt; 2000
-      Silber, &gt; 4000 Gold), Mitgliedsjahren ({{ jahr }} minus Eintrittsjahr; Jubiläum ab 25, 40,
-      50, 60) und – für Ehrenzeichen – bei „Besondere Verdienste“ (Ehrenzeichen ab 4, am Bande ab 6
-      Dienstjahren; Ehrennadel 12 Jahre nach Verleihung des Ehrenzeichens am Bande, dafür muss
-      dessen Vergabejahr eingetragen sein) erreicht ist. Gold wird erst nach Silber und Silber erst
-      nach Bronze vergeben, ebenso Ehrenzeichen, Band und Ehrennadel; „Zu vergeben“ zeigt dann die
-      nächste Stufe und eine Warnung, wenn der Anspruch weiter reicht. Hervorgehoben, wenn sie noch
-      nicht als erhalten angehakt ist. Zu jeder erhaltenen Auszeichnung gehört das Jahr der Vergabe.
+      Hervorgehoben: noch nicht als erhalten angehakt. So wird „Zu vergeben“ berechnet:
+      <app-hilfe-knopf ziel="ehrungen/regeln" beschriftung="Regeln für „Zu vergeben“" />
     </p>
   }
 </div>

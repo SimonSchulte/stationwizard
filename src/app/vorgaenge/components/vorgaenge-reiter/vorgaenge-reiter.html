@@ -1,5 +1,5 @@
 <div class="kopf">
-  <p class="beschreibung">Vorgänge „Fahrzeug/Material defekt“ mit ihren Stufen.</p>
+  <p class="beschreibung">Vorgänge „Fahrzeug/Material defekt“</p>
   <button matButton="filled" type="button" (click)="neu()">
     <mat-icon>add</mat-icon> Neuer Vorgang
   </button>
@@ -13,8 +13,7 @@
       <span>({{ a.art === 'kennzeichen' ? 'Kennzeichen' : 'Funkrufname' }})</span
       >{{ letzte ? '' : ' oder ' }}
     }
-    . Sie erscheinen im <a routerLink="/vorgaenge/postfach">Postfach</a> und lassen sich einem
-    Vorgang zuordnen.
+    . Eingang im <a routerLink="/vorgaenge/postfach">Postfach</a>.
   </p>
 }
 

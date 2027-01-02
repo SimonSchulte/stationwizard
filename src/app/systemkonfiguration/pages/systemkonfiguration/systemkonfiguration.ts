@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -24,14 +31,22 @@ import { MeldungsDienst } from '../../../kern/zustand/meldungs-dienst';
 import { VersandwegAuswahl } from '../../components/versandweg-auswahl/versandweg-auswahl';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
+import type { HilfeZiel } from '../../../kern/hilfe/hilfe-ziel';
+
+/** In der Reihenfolge der Reiter. */
+const HILFE_JE_REITER: readonly HilfeZiel[] = [
+  'systemkonfiguration/email',
+  'systemkonfiguration/kilometer',
+  'systemkonfiguration/organisation',
+  'systemkonfiguration/vorgaenge',
+];
 
 /**
  * Systemkonfiguration: einziger Ort, an dem Betriebseinstellungen gesetzt
  * werden, aufgeteilt in einen Reiter je Themenbereich. Alles zum Mailversand
  * (Empfänger, Betreff, Versandweg von Kilometer-, Material- und Vorgangsmeldungen) steht im
- * Reiter „E-Mail“. Vorschau und Versand des Kilometerstandsberichts selbst laufen
- * im Fahrzeugmodul, Reiter „Kilometerübersicht" – hier steht nur noch, wohin
- * und worüber gesendet wird.
+ * Reiter „E-Mail“. Vorschau und Versand des Kilometerstandsberichts
+ * stehen unter `/fahrzeuge/kilometer` (`KilometerUebersicht`).
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +66,12 @@ import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
   styleUrl: './systemkonfiguration.less',
 })
 export class Systemkonfiguration implements OnInit {
+  protected readonly reiterIndex = signal(0);
+  /** Die Hilfe öffnet beim Abschnitt des sichtbaren Reiters. */
+  protected readonly hilfeZiel = computed(
+    () => HILFE_JE_REITER[this.reiterIndex()] ?? HILFE_JE_REITER[0],
+  );
+
   private readonly store = inject(SystemkonfigurationStoreService);
   private readonly benutzerStore = inject(BenutzerverwaltungStoreService);
   private readonly postfach = inject(PostfachStoreService);
