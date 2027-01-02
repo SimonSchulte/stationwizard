@@ -1,0 +1,100 @@
+<mat-card appearance="outlined" class="karte">
+  <div class="text">
+    <h2>
+      <mat-icon aria-hidden="true">{{ art().icon }}</mat-icon>
+      {{ art().titel }}
+    </h2>
+    <p class="beschreibung">
+      {{ art().beschreibung }} Verwendet unter
+      <a [routerLink]="art().verwendung.ziel">{{ art().verwendung.titel }}</a
+      >.
+    </p>
+
+    @for (eintrag of empfaenger(); track eintrag.feld) {
+      @if (eintrag.wert.trim()) {
+        <p class="stand">
+          <span
+            >{{ eintrag.kurz }}: <strong>{{ eintrag.wert }}</strong></span
+          >
+        </p>
+      } @else if (art().ohneEmpfaenger.gesperrt) {
+        <p class="stand fehlt">
+          <mat-icon aria-hidden="true">warning</mat-icon>
+          <strong>{{ art().ohneEmpfaenger.text }}</strong>
+        </p>
+      } @else {
+        <p class="stand">
+          <span>{{ eintrag.kurz }}: {{ art().ohneEmpfaenger.text }}</span>
+        </p>
+      }
+    }
+    <p class="stand">
+      <span>Betreff: {{ betreff() }}</span>
+    </p>
+    @if (wegEingerichtet()) {
+      <p class="stand">
+        <span>Versandweg: {{ versandwegLabel() }}</span>
+      </p>
+    } @else {
+      <p class="stand fehlt">
+        <mat-icon aria-hidden="true">warning</mat-icon>
+        <span>Versandweg: {{ versandwegLabel() }} – nicht eingerichtet</span>
+      </p>
+    }
+    @if (!aenderbar()) {
+      <p class="stand nur-lesbar">
+        <mat-icon aria-hidden="true">lock</mat-icon>
+        <span>{{ art().rollen?.text }}</span>
+      </p>
+    }
+    @if (ungespeichert()) {
+      <p class="stand ungespeichert"><strong>Nicht gespeichert</strong></p>
+    }
+  </div>
+
+  @if (aenderbar()) {
+    <div class="aktionen">
+      <button
+        matButton="outlined"
+        type="button"
+        [attr.aria-expanded]="bearbeitet()"
+        [attr.aria-label]="art().titel + (bearbeitet() ? ' schließen' : ' bearbeiten')"
+        (click)="offen.set(!offen())"
+      >
+        <mat-icon>{{ bearbeitet() ? 'expand_less' : 'edit' }}</mat-icon>
+        {{ bearbeitet() ? 'Schließen' : 'Bearbeiten' }}
+      </button>
+    </div>
+  }
+
+  @if (bearbeitet()) {
+    <div class="felder">
+      @for (eintrag of art().empfaenger; track eintrag.feld) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ eintrag.label }}</mat-label>
+          <input
+            matInput
+            [type]="eintrag.mehrere ? 'text' : 'email'"
+            autocomplete="off"
+            [value]="werte()[eintrag.feld]"
+            (input)="textAendern(eintrag.feld, $event)"
+            [placeholder]="eintrag.platzhalter"
+          />
+          @if (eintrag.hinweis) {
+            <mat-hint>{{ eintrag.hinweis }}</mat-hint>
+          }
+        </mat-form-field>
+      }
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Betreff</mat-label>
+        <input matInput [value]="betreff()" (input)="textAendern(art().betreff, $event)" />
+        <mat-hint>{{ art().betreffHinweis }}</mat-hint>
+      </mat-form-field>
+      <app-versandweg-auswahl
+        [wert]="versandweg()"
+        (wertChange)="versandwegAendern($event)"
+        [eingerichtet]="eingerichtet()"
+      />
+    </div>
+  }
+</mat-card>

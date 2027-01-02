@@ -1,0 +1,25 @@
+<mat-card appearance="outlined" class="karte">
+  <div class="text">
+    <h2>
+      <mat-icon aria-hidden="true">contacts</mat-icon>
+      Postfach-Adressen als Kontakte
+    </h2>
+    <p class="beschreibung">
+      Alle Adressen für Angebote zum Import in Outlook oder ein anderes Adressbuch. Verwendet unter
+      <a routerLink="/vorgaenge/postfach">Postfach</a>.
+    </p>
+  </div>
+  <div class="aktionen">
+    <button
+      matButton="outlined"
+      type="button"
+      [disabled]="!bereit()"
+      (click)="heruntergeladen.emit('csv')"
+    >
+      <mat-icon>download</mat-icon> Kontakte als CSV (Outlook)
+    </button>
+    <button matButton type="button" [disabled]="!bereit()" (click)="heruntergeladen.emit('vcf')">
+      <mat-icon>download</mat-icon> Kontakte als vCard (.vcf)
+    </button>
+  </div>
+</mat-card>

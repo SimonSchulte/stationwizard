@@ -4099,3 +4099,11 @@ Ausstellungsdatum und Behörde liest der Scanner zuerst aus demselben Kamerabild
 lädt beim Kamerastart (`docs/konzept-fuehrerscheinkontrolle.md`, „Tempo“). In Chromium mit künstlichem Kamerabild
 und verzögert gelieferten Sprachdaten geprüft: Wird die Karte direkt nach dem Treffer weggenommen, war das Datum vorher „nicht lesbar“, jetzt
 stimmt der Vergleich. **Nicht geprüft:** Tempo auf echten Handys, echte Karten.
+
+## E-Mail-Einstellungen als Karten – 2027-01-02
+
+Der Reiter „E-Mail“ der Systemkonfiguration zeigt je E-Mail-Art eine Karte wie die Dokumentvorlagen (gemeinsame Gestaltung
+`kern/eintragskarte.less`): Empfänger, Betreff und Versandweg auf einen Blick, fehlende Angaben rot, Felder erst nach
+„Bearbeiten“. Gespeichert wird weiterhin gemeinsam, die Leiste mit „Speichern“ bleibt am unteren Rand sichtbar. Behoben:
+Meldungen nicht sichtbarer Reiter („… nur lesbar“) verdeckten am Handy den Knopf „Speichern“. Worker und Datenvertrag sind
+unverändert. In Chromium (1400 und 390 px) mit nachgestellten Serverantworten geprüft; kein echter Mailversand.
