@@ -1291,6 +1291,12 @@ nötig. Ohne erfolgreichen Upload und bestätigte PR-Erstellung lokale Commits a
 Commits bezeichnen; keine Veröffentlichung behaupten. Tests mit echten HiOrg-Daten
 und produktiven Google-Sitzungen nur als geprüft melden, wenn sie tatsächlich ausgeführt wurden.
 
+**Ablauf („PR und Abfahrt“):** Ist eine beauftragte Änderung fertig und geprüft, den Branch pushen, einen Pull Request
+gegen `main` erstellen und ihn per Squash mergen, sobald alle CI-Prüfungen des letzten Commits grün sind – ohne
+erneute Rückfrage. Bei roter CI die Ursache beheben, nie Tests abschalten oder trotzdem mergen. Der Merge nach `main`
+löst das Deployment aus: Nicht mergen, solange eine nötige Migration noch nicht eingespielt ist, ein
+Review-Einwand offen ist oder eine Entscheidung des Betreibers fehlt; dann nachfragen.
+
 Infrastrukturänderungen erst mit bestätigtem Hostnamen, DNS-/Mail-Bestand und vereinbarter
 Google-Zugriffsliste ausführen. Altrepositorys und alten Worker erst nach erfolgreicher
 Abnahme stilllegen. DNS-/Mail-Daten oder fremde Services nicht für eine vermeintlich
