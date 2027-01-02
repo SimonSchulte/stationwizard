@@ -22,8 +22,8 @@
         <p class="hinweis">Behörde gespeichert.</p>
       }
       <p>
-        <strong>Feld 5 (Nummer) in den Rahmen halten</strong>, möglichst groß und scharf. Feld 4c
-        darüber sollte mit im Bild sein.
+        <strong>Feld 5 (Nummer) in den Rahmen halten</strong>, möglichst groß und scharf. Die Felder
+        4a und 4c darüber sollten mit im Bild sein.
       </p>
       @if (dauertLange()) {
         <p class="hinweis">
@@ -54,6 +54,34 @@
           <strong class="name">{{ person.nachname }}, {{ person.vorname }}</strong>
           <span class="nummer">{{ person.fahrerlaubnis?.fuehrerscheinnummer }}</span>
           <span>ausgestellt am {{ datum(person) || 'unbekannt' }}</span>
+          @switch (datumStand()) {
+            @case ('liest') {
+              <span class="hinweis">Ausstellungsdatum wird geprüft, Karte kurz liegen lassen…</span>
+            }
+            @case ('stimmt') {
+              <span class="datum ok">
+                <mat-icon>check_circle</mat-icon> Ausstellungsdatum stimmt überein
+              </span>
+            }
+            @case ('weicht-ab') {
+              <strong class="datum">
+                <mat-icon>warning</mat-icon> Ausstellungsdatum weicht ab: auf der Karte
+                {{ datumKarte() }} gelesen, in HiOrg {{ datum(person) }}
+              </strong>
+            }
+            @case ('ohne-vergleich') {
+              <span class="datum">
+                <mat-icon>help</mat-icon> In HiOrg fehlt ein gültiges Datum, auf der Karte
+                {{ datumKarte() }} gelesen
+              </span>
+            }
+            @case ('unlesbar') {
+              <span class="datum">
+                <mat-icon>help</mat-icon> Ausstellungsdatum (4a) nicht lesbar, bitte selbst
+                vergleichen
+              </span>
+            }
+          }
           @if (zusatz(); as vorlage) {
             <ng-container
               [ngTemplateOutlet]="vorlage"

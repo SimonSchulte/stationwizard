@@ -4071,3 +4071,11 @@ Migration ist nicht nötig. Die früheren Adressen leiten um. In Chromium am Des
   von zwölf Seiten ohne horizontalen Überlauf.
 - Nicht geprüft: gekürzte Texte mit gefüllten Echtdaten (die Testantworten waren überwiegend leer oder
   Fehlerantworten), Bedienung mit Screenreader, echte Telefone.
+
+## Kamera-Suche prüft das Ausstellungsdatum – 2027-01-02
+
+Nach dem Fund einer Person vergleicht der Scanner Feld 4a der Karte mit dem Führerscheindatum aus HiOrg, auch wenn die
+Behörde schon erfasst ist (`docs/konzept-fuehrerscheinkontrolle.md`, Abschnitt „Kamera-Erkennung“). Reine Anzeige, keine
+Migration. In Chromium (1280 und 390 px) mit künstlichem Kamerabild erfundener Karten und echter Texterkennung geprüft:
+Übereinstimmung (gerade und schräg), Abweichung, fehlendes HiOrg-Datum, gleichzeitig gelesene Behörde. **Nicht geprüft:**
+echte Karten, echte Handykameras, Safari.

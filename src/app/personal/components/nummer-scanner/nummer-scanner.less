@@ -66,6 +66,21 @@ p {
   }
 }
 
+.datum {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--status-warn);
+
+  &.ok {
+    color: var(--status-ok);
+  }
+
+  mat-icon {
+    flex: none;
+  }
+}
+
 .person {
   display: flex;
   flex-direction: column;

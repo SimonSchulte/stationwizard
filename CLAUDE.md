@@ -1090,7 +1090,8 @@ Führerscheinliste (`BehoerdeFeld`, Speichern beim Verlassen des Feldes) nur bei
 Ortsspalte der Vorlage ist kein Formularfeld, deshalb ergänzt `zellenTextErgaenzen()` dort einen Textlauf; ohne Angabe
 bleibt sie frei. Das Abhaken der Kontrolle bleibt auf dem Papier.
 
-„Mit Kamera suchen“ (`NummerScanner`) liest die Nummer mit `tesseract.js` im Browser und zeigt die passende Person; fehlt deren ausstellende
+„Mit Kamera suchen“ (`NummerScanner`) liest die Nummer mit `tesseract.js` im Browser und zeigt die passende Person. Danach vergleicht er das
+Ausstellungsdatum (Feld 4a) mit HiOrg (`ausstellungsdatum-lesen.ts`; nur Anzeige, nichts wird gespeichert; eine Abweichung erst nach zwei gleichen Lesungen). Fehlt die ausstellende
 Behörde, liest er auch Feld 4c und schlägt sie vor, gespeichert wird erst mit „Übernehmen und weiter“ (nur bei sicherem Nummerntreffer im selben Bild, zwei gleiche Lesungen, nie über einen erfassten Wert). Programm
 und Sprachdaten liefert die App selbst unter `/texterkennung/` aus (`angular.json`), nie ein Fremdserver; Bilder verlassen das
 Gerät nicht und werden nicht gespeichert.

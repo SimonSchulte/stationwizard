@@ -44,7 +44,7 @@ describe('NummerScanner', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     vi.spyOn(NummerLeser, 'starten').mockResolvedValue({
       lesen: () => new Promise((fertig) => setTimeout(() => fertig(bild), 1)),
-      behoerdeLesen: () => new Promise((fertig) => setTimeout(() => fertig(karte), 1)),
+      karteLesen: () => new Promise((fertig) => setTimeout(() => fertig(karte), 1)),
       beenden: leserBeenden,
     } as unknown as NummerLeser);
   });
@@ -115,6 +115,62 @@ describe('NummerScanner', () => {
       await new Promise((weiter) => setTimeout(weiter, 30));
       expect(scanner.behoerdeStand()).toBe('aus');
       expect(gemeldet).toEqual([]);
+    });
+  });
+
+  describe('Ausstellungsdatum', () => {
+    function lesen(nummer = 'B072RRE2I51') {
+      bild = `5. ${nummer}`;
+      const { scanner, ansicht } = oeffnen();
+      const text = () => {
+        ansicht.detectChanges();
+        return (ansicht.nativeElement as HTMLElement).textContent;
+      };
+      return { scanner, text };
+    }
+
+    it('bestätigt das Datum auch bei bereits erfasster Behörde', async () => {
+      karte = '4a. 15.06.20 4c. Stadt Bielefeld\n5. B072RRE2I51';
+      const { scanner, text } = lesen();
+      await vi.waitFor(() => expect(scanner.datumStand()).toBe('stimmt'));
+      expect(text()).toContain('Ausstellungsdatum stimmt überein');
+    });
+
+    it('zeigt bei einer Abweichung beide Daten', async () => {
+      karte = '4a. 16.07.21 4c. Stadt Bielefeld\n5. B072RRE2I51';
+      const { scanner, text } = lesen();
+      await vi.waitFor(() => expect(scanner.datumStand()).toBe('weicht-ab'));
+      expect(text()).toContain('15.06.2020');
+      expect(text()).toContain('16.07.2021');
+    });
+
+    it('meldet eine Abweichung nicht nach einer einzelnen Lesung', async () => {
+      karte = '4a. 16.06.20 4c. Stadt Bielefeld\n5. B072RRE2I51';
+      let lesungen = 0;
+      vi.mocked(NummerLeser.starten).mockResolvedValue({
+        lesen: async () => bild,
+        karteLesen: async () => {
+          lesungen += 1;
+          return lesungen === 1 ? karte : karte.replace('16.06', '15.06');
+        },
+        beenden: leserBeenden,
+      } as unknown as NummerLeser);
+      const { scanner } = lesen();
+      await vi.waitFor(() => expect(scanner.datumStand()).toBe('stimmt'));
+    });
+
+    it('vergleicht nicht mit dem Datum einer inzwischen gewechselten Karte', async () => {
+      karte = '4a. 16.07.21 4c. Kreis Gütersloh\n5. J430A12KX71';
+      const { scanner } = lesen();
+      await vi.waitFor(() => expect(scanner.datumStand()).toBe('unlesbar'));
+    });
+
+    it('prüft das Datum auch, wenn die Nummer abweicht', async () => {
+      karte = '4a. 15.06.20 4c. Stadt Bielefeld\n5. B072RRE2X51';
+      const { scanner } = lesen('B072RRE2X51');
+      await vi.waitFor(() => expect(scanner.datumStand()).toBe('stimmt'));
+      expect(scanner.fund()?.art).toBe('aehnlich');
+      expect(scanner.behoerdeStand()).toBe('aus');
     });
   });
 

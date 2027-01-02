@@ -45,8 +45,9 @@ export const PERSONAL = {
           {
             schritte: [
               'Wähle **Mit Kamera suchen** und erlaube den Kamerazugriff.',
-              'Halte Feld 5 (Nummer) groß und scharf in den Rahmen; Feld 4c darüber sollte mit im Bild sein.',
+              'Halte Feld 5 (Nummer) groß und scharf in den Rahmen; die Felder 4a und 4c darüber sollten mit im Bild sein.',
               'Vergleiche die angezeigte Person mit der Karte und beachte den Hinweis zur Übereinstimmung.',
+              'Lass die Karte kurz liegen, bis das Ausstellungsdatum (Feld 4a) mit HiOrg verglichen ist. Weicht es ab oder ist es nicht lesbar, vergleiche es selbst und berichtige einen falschen Wert in HiOrg.',
               'Fehlte die Behörde, prüfe den gelesenen Vorschlag und wähle **Übernehmen und weiter**. Ohne diesen Schritt wird nichts gespeichert.',
             ],
           },
