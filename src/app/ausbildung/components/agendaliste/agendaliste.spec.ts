@@ -1,5 +1,7 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { of } from 'rxjs';
 import { HiorgEintrag } from '../../models/hiorg-kalender.model';
 import { Termin, leererTermin } from '../../models/plan.model';
 import { baueHiorgAbgleich } from '../../services/hiorg-abgleich';
@@ -263,5 +265,29 @@ describe('Agendaliste', () => {
     expect(karte.querySelector('.datum')).toBeNull();
     expect(karte.textContent).toContain('bis 20:00');
     expect(karte.textContent).not.toContain('18:30');
+  });
+
+  it('stellt den Monat über die Kalenderwoche, mit deren erstem Tag er beginnt', () => {
+    aufbauen([termin('2026-03-04', { thema: 'Erfundenes Thema' })]);
+
+    const woche = tagMitNr('04').closest('.woche')!;
+    const reihenfolge = [...woche.children].map((kind) => kind.className || kind.tagName);
+    expect(reihenfolge.slice(0, 2)).toEqual(['monat-kopf', 'woche-kopf']);
+    expect(woche.querySelectorAll('.monat-kopf')).toHaveLength(1);
+  });
+
+  it('bietet am Handy das Plus im Datumsblock an und überlässt die Filter der Seite', () => {
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: { observe: () => of({ matches: true, breakpoints: {} }), isMatched: () => true },
+    });
+    aufbauen([termin('2026-03-04', { thema: 'Erfundenes Thema' }), termin('2026-03-02')]);
+    const angelegt: string[] = [];
+    fixture.componentInstance.anlegen.subscribe((d) => angelegt.push(d));
+
+    tagMitNr('04').querySelector<HTMLButtonElement>('app-datumsblock button')!.click();
+
+    expect(angelegt).toEqual(['2026-03-04']);
+    expect(tagMitNr('02').querySelector('app-datumsblock button')).toBeNull();
+    expect(element().querySelector('.tag-neu, app-agenda-filter')).toBeNull();
   });
 });

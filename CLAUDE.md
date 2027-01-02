@@ -22,7 +22,7 @@ Prüfungen und offene Abnahmegrenzen.
   (fachübergreifend), reine Berechnungen eine Funktion mit eigenem Test. Beispiele:
   `einsatz/components/` (`PositionZeile`, `StaerkeBlock`, `QualifikationsChips`,
   `AnforderungsAuswahl`, `PostenSchiene`, `Helferpool`, `BesetzungsBand`, `KuerzelAvatar`), `personal/components/` (`AuszeichnungsGruppe`, `StundenZelle`,
-  `StundenImport`, `BehoerdeFeld`, `PruefStatus`, `NummerScanner`, `ListenKopfdaten`, `TeilnehmendenAuswahl`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`),
+  `StundenImport`, `BehoerdeFeld`, `PruefStatus`, `NummerScanner`, `ListenKopfdaten`, `TeilnehmendenAuswahl`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`, `AgendaFilter`),
   `kern/` (`Seitenkopf`, `Datumsblock`, `MeldungsDienst`/`Meldung`, `Leerzustand`, `Ladeanzeige`, `Suchfeld`,
   `Verbindungsstatus`, `StatusChip`, `HilfeKnopf`, `Filterbereich`, `schmalerBildschirm()`, `zurueckZiel()`, LESS-Vorlagen
   `kopfleiste.less`, `marke.less`, `tabelle-karten.less`, `eintragskarte.less`), `fahrzeuge/components/FahrzeugZeile`.
@@ -437,7 +437,8 @@ Sitzung und werden nicht gespeichert. Beide Ansichten sind rein darstellend und 
 mit Offene Ideen, Auswertung und KatS-A-Plan sowie `mobilAnsicht` bleiben; eine Idee lässt sich
 über „Auf nächste Lücke legen“ einplanen (`naechsteLuecke()` in `plan-raster.ts`). Die Monatsansicht ist am
 Handy eng (Karten brechen in schmalen Spalten um) und bleibt dort eine Desktop-Darstellung; am
-Handy ist die Liste gedacht. `main` in `app.less` hat eine feste Höhe, damit der Kalender
+Handy ist die Liste gedacht: Kategorie und Typ (`AgendaFilter`) stehen dort im Filterbereich und zählen in „Filter (n)“
+mit, „Termin an diesem Tag“ ist ein Plus im Datumsblock, das Kartenmenü sitzt fest in der Ecke. `main` in `app.less` hat eine feste Höhe, damit der Kalender
 selbst scrollt und die untere Navigation am Rand bleibt. Eine Exportschnittstelle ist nur als
 Vertrag vorbereitet (`src/app/ausbildung/export/kalender-export.ts`, leere
 `KALENDER_EXPORTFORMATE`), ohne Endpunkt und ohne Menüpunkt. Rechte vorerst alle, Rollen

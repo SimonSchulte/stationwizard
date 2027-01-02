@@ -4107,3 +4107,11 @@ Der Reiter „E-Mail“ der Systemkonfiguration zeigt je E-Mail-Art eine Karte w
 „Bearbeiten“. Gespeichert wird weiterhin gemeinsam, die Leiste mit „Speichern“ bleibt am unteren Rand sichtbar. Behoben:
 Meldungen nicht sichtbarer Reiter („… nur lesbar“) verdeckten am Handy den Knopf „Speichern“. Worker und Datenvertrag sind
 unverändert. In Chromium (1400 und 390 px) mit nachgestellten Serverantworten geprüft; kein echter Mailversand.
+
+## Kalenderliste am Handy – 2027-01-02
+
+Kategorie und Typ stehen am Handy hinter „Filter“ und zählen dort mit, die Ansichten sind beschriftet, Symbolknöpfe sind quadratisch,
+das Plus je Tag sitzt unter dem Datum. Behoben: Das Menü einer Terminkarte mit langer Kopfzeile war am Handy aus der Karte
+geschoben und damit unerreichbar; lange KatS-Themen enden mit „…“. Auch am Desktop steht der Monat jetzt über der
+Kalenderwoche, mit der er beginnt. In Chromium (1400, 412 und 320 px) mit erfundenen Daten und nachgestellten Serverantworten
+geprüft. **Nicht geprüft:** echte Handys, Safari. Bei 320 px ragt die Kopfzeile der App-Hülle weiterhin 9 px über den Rand.

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@an
 /**
  * Datumsblock für Listen: Monat klein, Tag groß, darunter eine kurze Zeile (Wochentag, Beginn).
  * Gleiche Anmutung wie in der Einsatzkarte (`--einsatz-datum-breite`). Rein darstellend; was
- * in den Zeilen steht, bestimmt die Seite.
+ * in den Zeilen steht, bestimmt die Seite; eine kleine Aktion lässt sich hineinprojizieren.
  */
 @Component({
   selector: 'app-datumsblock',

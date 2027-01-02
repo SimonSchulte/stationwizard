@@ -624,8 +624,24 @@ describe('Ansichten und Ideen auf Lücken', () => {
       matches: abfrage.includes('780px') && schmal,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
+      // Der BreakpointObserver des CDK nutzt noch die älteren Namen.
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
     }));
   }
+
+  it('zählt Kategorie und Typ bei „Filter (n)“ mit, aber nur in der Liste', () => {
+    stubMatchMedia(true);
+    const ansicht = erzeuge();
+    expect(ansicht.anzahlFilter()).toBe(0);
+
+    ansicht.agendaKategorien.set(new Set(['SAN', 'UF']));
+    ansicht.agendaTyp.set('dienst');
+    expect(ansicht.anzahlFilter()).toBe(2);
+
+    ansicht.ansicht.set('monat');
+    expect(ansicht.anzahlFilter()).toBe(0);
+  });
 
   it('startet auf breiten Bildschirmen mit dem Monatsraster', () => {
     stubMatchMedia(false);

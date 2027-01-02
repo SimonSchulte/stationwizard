@@ -84,6 +84,15 @@
   background: var(--surface-primary);
 }
 
+/* Breit fließen die Filter in die Plan-Kopfzeile, am Handy stehen sie untereinander. */
+.plan-filter {
+  display: contents;
+}
+
+.gruppen-titel {
+  display: none;
+}
+
 .filter-marken {
   flex: 0 0 auto;
 }
@@ -297,13 +306,66 @@
   }
 
   // Zwei Zeilen: Ansichten mit „Termin“, darunter Monat mit „Filter“.
-  .ansicht-umschalter {
+  .ansicht-wahl {
+    // Füllt die Zeile bis auf den Knopf „Termin“ (40 px) und den Abstand davor.
+    flex: 1 1 calc(100% - 40px - var(--space-sm));
+    flex-wrap: nowrap;
+    min-width: 0;
     order: -3;
+
+    mat-button-toggle {
+      flex: 1 1 0;
+      text-align: center;
+    }
+
+    mat-icon {
+      display: none;
+    }
+  }
+
+  .ansicht-umschalter {
+    --mat-button-toggle-height: 40px;
+    --mat-button-toggle-label-text-size: 0.8125rem;
+  }
+
+  .plan-filter {
+    --mat-chip-container-height: 36px;
+
+    display: flex;
+    flex: 1 1 100%;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+    // Die Kopfzeile scrollt nicht mit; auf kleinen Geräten bleibt so immer Platz für die Liste.
+    max-height: 50dvh;
+    padding-block: var(--space-xs);
+    overflow-y: auto;
+  }
+
+  .gruppen-titel {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  // Nur das Symbol: runder Knopf ohne den Platz für den ausgeblendeten Text.
+  .nur-symbol {
+    width: 40px;
+    min-width: 0;
+    height: 40px;
+    padding: 0;
+
+    mat-icon {
+      margin: 0;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
   }
 
   .neuer-termin {
     order: -2;
-    margin-left: auto;
   }
 
   app-monats-navigation {
@@ -311,7 +373,7 @@
   }
 
   .plan-kopf {
-    padding-inline: var(--space-md);
+    padding-inline: var(--space-base);
   }
 
   .kopfleiste {
@@ -323,8 +385,11 @@
     display: none;
   }
 
-  .quelle {
-    max-width: 88px;
+  // Der Punkt für ungespeicherte Änderungen sitzt in der Ecke des Symbols.
+  .ungespeichert {
+    position: absolute;
+    top: calc(-1 * var(--space-compact));
+    left: calc(-1 * var(--space-2xs));
   }
 
   .knopf-text {
@@ -345,7 +410,7 @@
   }
 
   .plan-suche {
-    flex: 1 1 100%;
+    flex: 0 0 auto;
     width: auto;
   }
 

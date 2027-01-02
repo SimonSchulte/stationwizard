@@ -12,20 +12,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs) var(--space-sm);
-}
-
-.kat-punkt {
-  width: var(--space-sm) !important;
-  height: var(--space-sm) !important;
-  border-radius: var(--radius-sm);
-  background: var(--kat-farbe, var(--kat-ereignis));
-}
-
 .liste {
   display: flex;
   flex-direction: column;
@@ -136,6 +122,21 @@
   align-self: flex-start;
 }
 
+/* Handy: Plus am Fuß des Datumsblocks statt einer eigenen Zeile je Tag. */
+.tag-neu-kurz {
+  --mat-icon-button-state-layer-size: 40px;
+
+  width: 40px;
+  height: 40px;
+  margin-block: auto calc(-1 * var(--space-sm));
+  padding: var(--space-sm);
+  color: var(--ci-red-text);
+}
+
+.tag.heute .tag-neu-kurz {
+  color: var(--text-on-dark);
+}
+
 .luecke-zeile {
   display: flex;
   flex-wrap: wrap;
@@ -155,17 +156,6 @@
   color: var(--luecke-text);
   font-size: 0.875rem;
   font-weight: 500;
-}
-
-@media (max-width: 780px) {
-  :host {
-    padding-inline: var(--space-md);
-  }
-
-  .tag {
-    grid-template-columns: var(--einsatz-datum-breite) minmax(0, 1fr);
-    gap: var(--space-sm);
-  }
 }
 
 .tag.cdk-drop-list-receiving,
@@ -208,5 +198,28 @@
   &.dringend {
     background: var(--status-warn-bg);
     color: var(--status-warn);
+  }
+}
+
+@media (max-width: 780px) {
+  :host {
+    padding: var(--space-sm) var(--space-base) var(--space-md);
+  }
+
+  .liste {
+    gap: var(--space-sm);
+  }
+
+  .luecke-zeile button {
+    margin-inline-start: 0;
+  }
+
+  .monat-kopf {
+    margin-block: 0;
+  }
+
+  .tag {
+    grid-template-columns: var(--einsatz-datum-breite) minmax(0, 1fr);
+    gap: var(--space-sm);
   }
 }

@@ -30,6 +30,7 @@ import { BacklogPanel } from '../../components/backlog-panel/backlog-panel';
 import { DatumDialog, DatumDialogDaten } from '../../components/datum-dialog/datum-dialog';
 import { KatsPanel } from '../../components/kats-panel/kats-panel';
 import { KatsAusbildungsplan } from '../../components/kats-ausbildungsplan/kats-ausbildungsplan';
+import { AgendaFilter } from '../../components/agenda-filter/agenda-filter';
 import { Agendaliste } from '../../components/agendaliste/agendaliste';
 import {
   AblageAufTag,
@@ -87,6 +88,7 @@ import {
 } from '../../../kern/kalender/datum';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
 import { MeldungsDienst, type MeldungArt } from '../../../kern/zustand/zustand';
+import { schmalerBildschirm } from '../../../kern/schmaler-bildschirm';
 import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
 import { HilfeKnopf } from '../../../kern/hilfe/hilfe-knopf/hilfe-knopf';
 import { HilfeDienst } from '../../../kern/hilfe/hilfe-dienst';
@@ -102,6 +104,7 @@ import { HilfeDienst } from '../../../kern/hilfe/hilfe-dienst';
     StatusChip,
     HiorgEbenenAuswahl,
     MonatsNavigation,
+    AgendaFilter,
     Agendaliste,
     AuswertungPanel,
     BacklogPanel,
@@ -172,9 +175,17 @@ export class Jahresplan {
   /** Für den Knopf „Filter (n)“ am Handy. */
   readonly anzahlFilter = computed(
     () =>
-      [this.nurLuecken(), this.nurAbweichungen(), this.suche().trim() !== ''].filter(Boolean)
-        .length,
+      [
+        this.nurLuecken(),
+        this.nurAbweichungen(),
+        this.suche().trim() !== '',
+        // Kategorie und Typ wirken nur in der Liste.
+        this.ansicht() === 'liste' && this.agendaKategorien().size > 0,
+        this.ansicht() === 'liste' && this.agendaTyp() !== 'alle',
+      ].filter(Boolean).length,
   );
+  /** Am Handy stehen Kategorie und Typ der Liste mit im Filterbereich. */
+  protected readonly schmal = schmalerBildschirm();
   /** Nur auf schmalen Bildschirmen relevant: Plan und Seitenleiste teilen sich dort den Platz. */
   readonly mobilAnsicht = signal<'plan' | 'liste'>('plan');
 
