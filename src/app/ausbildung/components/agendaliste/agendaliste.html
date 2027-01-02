@@ -1,31 +1,14 @@
-<div class="filter">
-  <mat-chip-listbox multiple aria-label="Nach Rolle filtern">
-    @for (kategorie of kategorieOptionen; track kategorie) {
-      <mat-chip-option
-        [selected]="kategorien().has(kategorie)"
-        [style.--kat-farbe]="farbe(kategorie)"
-        (selectionChange)="$event.isUserInput && schalteKategorie(kategorie)"
-      >
-        <span matChipAvatar class="kat-punkt" aria-hidden="true"></span>
-        {{ kategorie }}
-      </mat-chip-option>
-    }
-  </mat-chip-listbox>
-  <mat-chip-listbox
-    aria-label="Nach Art filtern"
-    hideSingleSelectionIndicator
-    [value]="typ()"
-    (change)="$event.value && typ.set($event.value)"
-  >
-    @for (option of typOptionen; track option.wert) {
-      <mat-chip-option [value]="option.wert">{{ option.text }}</mat-chip-option>
-    }
-  </mat-chip-listbox>
-</div>
+@if (!schmal()) {
+  <app-agenda-filter [(kategorien)]="kategorien" [(typ)]="typ" />
+}
 
 <div class="liste">
   @for (zeile of zeilen(); track zeile.woche.start) {
     <section class="woche">
+      <!-- Beginnt der Monat mit dem ersten Tag der Woche, steht er über der Kalenderwoche. -->
+      @if (zeile.tage[0]?.monatsTitel; as monatsTitel) {
+        <h2 class="monat-kopf">{{ monatsTitel }}</h2>
+      }
       <h3 class="woche-kopf">
         <span>KW {{ zeile.woche.nummer }}</span>
         <span class="woche-bereich"
@@ -35,7 +18,7 @@
 
       @for (anzeige of zeile.tage; track anzeige.tag.slot.datum) {
         @let tag = anzeige.tag;
-        @if (anzeige.monatsTitel; as monatsTitel) {
+        @if (!$first && anzeige.monatsTitel; as monatsTitel) {
           <h2 class="monat-kopf">{{ monatsTitel }}</h2>
         }
         <article
@@ -58,7 +41,18 @@
             [luecke]="tag.luecke"
             [wochenende]="tag.slot.tag === 'Sa' || tag.slot.tag === 'So'"
             [beschriftung]="anzeige.beschriftung"
-          />
+          >
+            @if (schmal() && !tag.luecke) {
+              <button
+                matIconButton
+                class="tag-neu-kurz"
+                [attr.aria-label]="'Termin an diesem Tag anlegen, ' + anzeige.beschriftung"
+                (click)="anlegen.emit(tag.slot.datum)"
+              >
+                <mat-icon>add</mat-icon>
+              </button>
+            }
+          </app-datumsblock>
 
           <div class="tag-inhalt">
             @if (tag.slot.feiertag) {
@@ -156,7 +150,7 @@
               }
             }
 
-            @if (!tag.luecke) {
+            @if (!schmal() && !tag.luecke) {
               <!-- An einem Tag mit Einträgen: weiterer Termin am selben Datum. -->
               <button matButton class="tag-neu" (click)="anlegen.emit(tag.slot.datum)">
                 <mat-icon>add</mat-icon>

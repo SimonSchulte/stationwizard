@@ -101,7 +101,7 @@
   <div class="meta">
     @if (termin().ausbilder) {
       <span class="meta-eintrag" matTooltip="Ausbilder / Verantwortlich">
-        <mat-icon inline>person</mat-icon>{{ termin().ausbilder }}
+        <mat-icon inline>person</mat-icon><span class="meta-text">{{ termin().ausbilder }}</span>
       </span>
     }
     @if (katsAnzeige()) {
@@ -113,7 +113,7 @@
         "
       >
         <mat-icon inline>{{ katsThema() ? 'link' : 'link_off' }}</mat-icon
-        >{{ katsAnzeige() }}
+        ><span class="meta-text">{{ katsAnzeige() }}</span>
       </span>
     }
     @if (termin().material) {

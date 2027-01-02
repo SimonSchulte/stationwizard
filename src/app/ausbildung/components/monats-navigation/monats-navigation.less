@@ -7,3 +7,14 @@
 .monat {
   min-width: 8.5rem;
 }
+
+@media (max-width: 780px) {
+  /* Nimmt die freie Breite ein, damit „Filter“ rechts am Rand steht. */
+  :host {
+    flex: 1 1 auto;
+  }
+
+  .monat {
+    min-width: 0;
+  }
+}

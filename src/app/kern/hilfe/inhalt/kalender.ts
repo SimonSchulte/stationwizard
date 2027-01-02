@@ -15,7 +15,7 @@ export const KALENDER = {
           {
             punkte: [
               '**Monat**: Monatsraster; ein Klick auf einen Tag zeigt rechts seine Agenda.',
-              '**Liste**: nach Kalenderwochen, nur Tage mit Einträgen oder Lücken, filterbar nach Rolle und Art. Am Handy ist das die Startansicht.',
+              '**Liste**: nach Kalenderwochen, nur Tage mit Einträgen oder Lücken, filterbar nach Kategorie und Typ. Am Handy ist das die Startansicht; die Filter stehen dort hinter **Filter**.',
               '**KatS**: alle KatS-Ausbildungen des Jahres und die Themen ohne Termin.',
               '**Jahr**: nur die Diensttage oder **Alle Termine**. Ein Klick auf einen Tag öffnet den Monat.',
             ],
@@ -28,7 +28,7 @@ export const KALENDER = {
         bloecke: [
           {
             schritte: [
-              'Wähle **Termin** oder das Plus an einem Tag.',
+              'Wähle **Termin** oder das Plus an einem Tag. Am Handy steht es in der Liste unter dem Datum.',
               'Trage Thema, Rolle, Verantwortliche und Datum ein. **Mehrtägig** und **KatS-Ausbildungsplan** klappst du nur bei Bedarf auf.',
               'Bestätige mit **Übernehmen** und sichere den Plan mit **Speichern** (Strg+S).',
             ],
@@ -55,7 +55,7 @@ export const KALENDER = {
         titel: 'Mit HiOrg abgleichen',
         bloecke: [
           'Weicht ein HiOrg-Name vom Thema im Plan ab, hast du zwei Wege: **Namen übernehmen** ändert den Plan, **In HiOrg öffnen** führt zum Termin, um ihn dort zu ändern. Fehlt der Termin im Plan, legt **Als Termin in den Jahresplan** ihn an.',
-          'Über **HiOrg** in der Leiste zeigst du die HiOrg-Termine einzeln, gesammelt oder gar nicht. Abweichende Namen bleiben immer einzeln sichtbar.',
+          'Über **HiOrg** in der Leiste (am Handy hinter **Filter**) zeigst du die HiOrg-Termine einzeln, gesammelt oder gar nicht. Abweichende Namen bleiben immer einzeln sichtbar.',
         ],
       },
       ideen: {

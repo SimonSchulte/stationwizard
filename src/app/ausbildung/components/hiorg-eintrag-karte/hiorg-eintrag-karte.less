@@ -171,3 +171,32 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Handy: ein Menü in der Ecke wie an der Terminkarte; „In HiOrg öffnen“ steht darin. */
+@media (max-width: 780px) {
+  :host(:not(.kompakt)) {
+    position: relative;
+    padding-inline-end: 40px;
+
+    .oeffnen-knopf {
+      display: none;
+    }
+
+    .menue-knopf {
+      --mat-icon-button-state-layer-size: 40px;
+
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 40px;
+      height: 40px;
+      padding: var(--space-sm);
+    }
+
+    .menue-knopf mat-icon {
+      width: 24px;
+      height: 24px;
+      font-size: 24px;
+    }
+  }
+}

@@ -14,7 +14,7 @@
     [attr.aria-label]="'Jahr wechseln, aktuell ' + store.jahr()"
   >
     {{ store.jahr() }}
-    <mat-icon inline>arrow_drop_down</mat-icon>
+    <mat-icon inline iconPositionEnd>arrow_drop_down</mat-icon>
   </button>
   <mat-menu #jahrMenue="matMenu">
     @for (jahr of verfuegbareJahre(); track jahr) {
@@ -78,6 +78,7 @@
 
   <button
     matButton="filled"
+    class="nur-symbol"
     [disabled]="!kannSpeichern() || !store.ungespeichert() || beschaeftigt()"
     (click)="speichern()"
     matTooltip="In der Datenbank speichern (Strg+S)"
@@ -240,7 +241,7 @@
         }
       } @else {
         <mat-button-toggle-group
-          class="ansicht-umschalter"
+          class="ansicht-umschalter ansicht-wahl"
           hideSingleSelectionIndicator
           aria-label="Ansicht des Kalenders"
           [value]="ansicht()"
@@ -252,11 +253,11 @@
             matTooltip="Monatsraster mit Tagesagenda"
           >
             <mat-icon>calendar_view_month</mat-icon>
-            <span class="knopf-text">Monat</span>
+            <span>Monat</span>
           </mat-button-toggle>
           <mat-button-toggle value="liste" aria-label="Liste" matTooltip="Agendaliste nach Wochen">
             <mat-icon>view_agenda</mat-icon>
-            <span class="knopf-text">Liste</span>
+            <span>Liste</span>
           </mat-button-toggle>
           <mat-button-toggle
             value="kats"
@@ -264,7 +265,7 @@
             matTooltip="Alle KatS-Ausbildungen des Jahres"
           >
             <mat-icon>fact_check</mat-icon>
-            <span class="knopf-text">KatS</span>
+            <span>KatS</span>
           </mat-button-toggle>
           <mat-button-toggle
             value="jahr"
@@ -272,7 +273,7 @@
             matTooltip="Jahresüberblick der Diensttage"
           >
             <mat-icon>grid_view</mat-icon>
-            <span class="knopf-text">Jahr</span>
+            <span>Jahr</span>
           </mat-button-toggle>
         </mat-button-toggle-group>
 
@@ -342,50 +343,56 @@
         <span class="fueller"></span>
         @if (istTerminAnsicht()) {
           <app-filterbereich [aktiv]="anzahlFilter()">
-            <mat-chip-listbox multiple class="filter-marken" aria-label="Plan filtern">
-              <mat-chip-option
-                class="diensttags-marke"
-                [class.hat-luecken]="luecken().length > 0"
-                [selected]="nurLuecken()"
-                (selectionChange)="$event.isUserInput && nurLuecken.set($event.selected)"
-              >
-                <mat-icon matChipAvatar>{{
-                  luecken().length ? 'error_outline' : 'check_circle'
-                }}</mat-icon
-                ><span
-                  [matTooltip]="
-                    luecken().length
-                      ? 'Nur ' + diensttagLabel() + 'e ohne Ausbildung anzeigen'
-                      : 'Jeder ' + diensttagLabel() + ' des Jahres ist belegt'
-                  "
-                  >{{ belegteDiensttage() }}/{{ diensttagSlots().length }} {{ diensttagLabel() }}e
-                  belegt</span
-                ></mat-chip-option
-              >
-              @if (hiorgAbgleich().anzahlAbweichungen > 0) {
-                <mat-chip-option
-                  class="abweichungs-marke"
-                  matTooltip="Nur Wochen mit abweichender HiOrg-Bezeichnung anzeigen"
-                  [selected]="nurAbweichungen()"
-                  (selectionChange)="$event.isUserInput && nurAbweichungen.set($event.selected)"
-                >
-                  <mat-icon matChipAvatar>warning</mat-icon>
-                  {{ hiorgAbgleich().anzahlAbweichungen }}
-                  {{
-                    hiorgAbgleich().anzahlAbweichungen === 1
-                      ? 'Namensabweichung'
-                      : 'Namensabweichungen'
-                  }}
-                </mat-chip-option>
+            <div class="plan-filter">
+              @if (schmal() && ansicht() === 'liste') {
+                <app-agenda-filter [(kategorien)]="agendaKategorien" [(typ)]="agendaTyp" />
               }
-            </mat-chip-listbox>
+              <span class="gruppen-titel" aria-hidden="true">Auffälligkeiten</span>
+              <mat-chip-listbox multiple class="filter-marken" aria-label="Plan filtern">
+                <mat-chip-option
+                  class="diensttags-marke"
+                  [class.hat-luecken]="luecken().length > 0"
+                  [selected]="nurLuecken()"
+                  (selectionChange)="$event.isUserInput && nurLuecken.set($event.selected)"
+                >
+                  <mat-icon matChipAvatar>{{
+                    luecken().length ? 'error_outline' : 'check_circle'
+                  }}</mat-icon
+                  ><span
+                    [matTooltip]="
+                      luecken().length
+                        ? 'Nur ' + diensttagLabel() + 'e ohne Ausbildung anzeigen'
+                        : 'Jeder ' + diensttagLabel() + ' des Jahres ist belegt'
+                    "
+                    >{{ belegteDiensttage() }}/{{ diensttagSlots().length }} {{ diensttagLabel() }}e
+                    belegt</span
+                  ></mat-chip-option
+                >
+                @if (hiorgAbgleich().anzahlAbweichungen > 0) {
+                  <mat-chip-option
+                    class="abweichungs-marke"
+                    matTooltip="Nur Wochen mit abweichender HiOrg-Bezeichnung anzeigen"
+                    [selected]="nurAbweichungen()"
+                    (selectionChange)="$event.isUserInput && nurAbweichungen.set($event.selected)"
+                  >
+                    <mat-icon matChipAvatar>warning</mat-icon>
+                    {{ hiorgAbgleich().anzahlAbweichungen }}
+                    {{
+                      hiorgAbgleich().anzahlAbweichungen === 1
+                        ? 'Namensabweichung'
+                        : 'Namensabweichungen'
+                    }}
+                  </mat-chip-option>
+                }
+              </mat-chip-listbox>
 
-            <app-hiorg-ebenen-auswahl [(ebene)]="hiorgEbene" />
-            <app-suchfeld class="plan-suche" beschriftung="Im Plan suchen" [(wert)]="suche" />
+              <app-hiorg-ebenen-auswahl [(ebene)]="hiorgEbene" />
+              <app-suchfeld class="plan-suche" beschriftung="Im Plan suchen" [(wert)]="suche" />
+            </div>
           </app-filterbereich>
         }
         <button
-          class="neuer-termin"
+          class="neuer-termin nur-symbol"
           matButton="tonal"
           aria-label="Neuen Termin anlegen"
           (click)="neuerTermin()"

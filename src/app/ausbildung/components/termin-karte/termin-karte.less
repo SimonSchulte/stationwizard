@@ -307,8 +307,16 @@ a.hiorg-link-symbol {
   text-overflow: ellipsis;
 
   mat-icon {
+    flex: none;
     font-size: 15px;
   }
+}
+
+/* Die Auslassungspunkte brauchen ein eigenes Element: in der Flexzeile selbst wirken sie nicht. */
+.meta-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .kats {
@@ -382,6 +390,39 @@ a.hiorg-link-symbol {
 @media (max-width: 780px) {
   :host(.kompakt) .rolle-chip {
     display: none;
+  }
+
+  /*
+   * Handy: Die Kopfzeile bricht um, das Menü sitzt fest in der Ecke – sonst schöbe eine lange
+   * Kopfzeile es aus der Karte. Der HiOrg-Link steht im Menü.
+   */
+  :host(:not(.kompakt)) {
+    padding-inline-end: 40px;
+
+    .kopf {
+      flex-wrap: wrap;
+      row-gap: var(--space-xs);
+      min-height: 24px;
+    }
+
+    .menue-knopf {
+      --mat-icon-button-state-layer-size: 40px;
+
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 40px;
+      height: 40px;
+      padding: var(--space-sm);
+    }
+
+    .hiorg-link-symbol {
+      display: none;
+    }
+
+    .hinweis {
+      max-width: 100%;
+    }
   }
 }
 

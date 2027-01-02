@@ -14,6 +14,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Datumsblock } from '../../../kern/datumsblock/datumsblock';
+import { schmalerBildschirm } from '../../../kern/schmaler-bildschirm';
 import { formatiereDatum } from '../../../kern/kalender/datum';
 import {
   Abstand,
@@ -22,18 +23,17 @@ import {
   monatKurz,
   monatsTitel,
 } from '../../services/datum-anzeige';
-import { KATEGORIE_FARBEN } from '../../data/kategorien';
 import { HiorgEintrag } from '../../models/hiorg-kalender.model';
-import { KATEGORIEN, Kategorie, KatsThema, Termin } from '../../models/plan.model';
+import { Kategorie, KatsThema, Termin } from '../../models/plan.model';
 import { AgendaTag, AgendaWoche, TypFilter, baueAgenda } from '../../services/agenda';
 import { HiorgAbgleich, HiorgAbweichung } from '../../services/hiorg-abgleich';
 import { WochenZeile } from '../../services/plan-raster';
 import { PlanStore } from '../../services/plan-store';
 import { TagesInhalt } from '../../services/tages-inhalt';
 import { HiorgEintragKarte } from '../hiorg-eintrag-karte/hiorg-eintrag-karte';
+import { AgendaFilter } from '../agenda-filter/agenda-filter';
 import { AblageAufTag, AblageAufTermin } from '../monatsansicht/monatsansicht';
 import { TerminKarte } from '../termin-karte/termin-karte';
-import { MatChipsModule } from '@angular/material/chips';
 import { Leerzustand } from '../../../kern/zustand/leerzustand';
 
 interface AgendaTagAnzeige {
@@ -67,12 +67,12 @@ interface AgendaWocheAnzeige {
   selector: 'app-agendaliste',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AgendaFilter,
     Leerzustand,
     CdkDropList,
     Datumsblock,
     HiorgEintragKarte,
     MatButtonModule,
-    MatChipsModule,
     MatIconModule,
     TerminKarte,
   ],
@@ -87,6 +87,9 @@ interface AgendaWocheAnzeige {
 export class Agendaliste {
   private readonly store = inject(PlanStore);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** Am Handy stehen die Filter im Filterbereich und das Plus im Datumsblock. */
+  protected readonly schmal = schmalerBildschirm();
 
   constructor() {
     // Beim Öffnen steht die Liste auf dem heutigen Tag statt im Januar. Termine und HiOrg-Einträge
@@ -130,13 +133,6 @@ export class Agendaliste {
   /** Ideen lassen sich wie im Monatsraster auf Termine und freie Tage ziehen. */
   readonly aufTerminAbgelegt = output<AblageAufTermin>();
   readonly aufLeeremTagAbgelegt = output<AblageAufTag>();
-
-  readonly kategorieOptionen = KATEGORIEN;
-  readonly typOptionen: readonly { readonly wert: TypFilter; readonly text: string }[] = [
-    { wert: 'alle', text: 'Alle Typen' },
-    { wert: 'dienst', text: 'Dienste' },
-    { wert: 'termin', text: 'Termine' },
-  ];
 
   /** Tage, deren Sammelkarte „HiOrg · N Einträge“ gerade aufgeklappt ist. Nur Sitzung. */
   private readonly aufgeklappt = signal<ReadonlySet<string>>(new Set());
@@ -194,18 +190,6 @@ export class Agendaliste {
       neu.add(datum);
     }
     this.aufgeklappt.set(neu);
-  }
-
-  farbe(kategorie: Kategorie): string {
-    return KATEGORIE_FARBEN[kategorie];
-  }
-
-  schalteKategorie(kategorie: Kategorie): void {
-    const neu = new Set(this.kategorien());
-    if (!neu.delete(kategorie)) {
-      neu.add(kategorie);
-    }
-    this.kategorien.set(neu);
   }
 
   katsThema(termin: Termin): KatsThema | null {
