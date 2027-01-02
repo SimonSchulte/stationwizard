@@ -39,6 +39,10 @@ abgehakt wird weiter auf dem Papier. Gesucht wird in allen Personen mit Nummer, 
   aus (`angular.json`), kein Fremdabruf. Bilder verlassen das Gerät nicht und werden nicht gespeichert.
 - `nummer-abgleich.ts` sucht unter den bekannten Nummern: zeichengenau, nur verwechselbare Zeichen (0/O, 1/I …), Abweichung
   bis zwei Zeichen (Vorschlag nach zwei gleichen Lesungen) oder mehrdeutig bei fast gleichen Nummern.
+- **Ausstellungsdatum (Feld 4a):** Nach jedem Fund einer einzelnen Person vergleicht der Scanner das Datum der Karte mit dem
+  Führerscheindatum aus HiOrg (`ausstellungsdatum-lesen.ts`) und zeigt „stimmt überein“, „weicht ab“ (mit beiden Daten), „in
+  HiOrg fehlt ein gültiges Datum“ oder „nicht lesbar“. Die Nummer muss im selben Bild stehen; eine Abweichung erscheint erst
+  nach zwei gleichen Lesungen. Der Vergleich ist ein Hinweis: er sperrt nichts, wird nicht gespeichert und ändert HiOrg nicht.
 - **Ausstellende Behörde (Feld 4c):** Fehlt sie der gefundenen Person, liest der Scanner sie mit deutschen Sprachdaten
   (`behoerde-lesen.ts`) und trägt sie ins Feld ein. Gespeichert wird sie, auch eine getippte, erst mit „Übernehmen und weiter“. Voraussetzung: sicherer
   Treffer, die Nummer steht im selben Bild (sonst könnte die Karte gewechselt haben) und zwei gleiche Lesungen. Ein

@@ -4,8 +4,8 @@ import type { Worker, WorkerParams } from 'tesseract.js';
 const PFAD = '/texterkennung';
 /** Zielbreite des Ausschnitts: genug für die kleine Schrift, klein genug für mehrere Bilder je Sekunde. */
 const ZIELBREITE = 1000;
-/** Der Ausschnitt für die Behörde ist breiter und zeigt mehr Zeilen. */
-const ZIELBREITE_BEHOERDE = 1400;
+/** Der Ausschnitt für Datum und Behörde ist breiter und zeigt mehr Zeilen. */
+const ZIELBREITE_KARTE = 1400;
 
 /** Anteil des sichtbaren Kamerabilds, den der Rahmen auf der Seite umschließt. */
 export const RAHMEN = { breite: 0.86, hoehe: 0.2 };
@@ -16,7 +16,7 @@ export const RAHMEN = { breite: 0.86, hoehe: 0.2 };
  */
 export class NummerLeser {
   /** Eigene Erkennung mit deutschen Sprachdaten (Umlaute), erst bei Bedarf geladen. */
-  private behoerdeWorker: Promise<Worker> | null = null;
+  private karteWorker: Promise<Worker> | null = null;
 
   private constructor(private readonly worker: Worker) {}
 
@@ -36,17 +36,17 @@ export class NummerLeser {
   }
 
   /** Liest die Zeilen von Feld 4a bis zur Nummer mit deutscher Schreibweise. */
-  async behoerdeLesen(video: HTMLVideoElement, flaeche: HTMLCanvasElement): Promise<string> {
-    this.behoerdeWorker ??= erkennungStarten('deu', {});
-    const worker = await this.behoerdeWorker;
-    ausschnittZeichnen(video, flaeche, behoerdeAusschnitt, ZIELBREITE_BEHOERDE);
+  async karteLesen(video: HTMLVideoElement, flaeche: HTMLCanvasElement): Promise<string> {
+    this.karteWorker ??= erkennungStarten('deu', {});
+    const worker = await this.karteWorker;
+    ausschnittZeichnen(video, flaeche, karteAusschnitt, ZIELBREITE_KARTE);
     const { data } = await worker.recognize(flaeche);
     return data.text;
   }
 
   async beenden(): Promise<void> {
     await this.worker.terminate();
-    await (await this.behoerdeWorker?.catch(() => null))?.terminate();
+    await (await this.karteWorker?.catch(() => null))?.terminate();
   }
 }
 
@@ -81,10 +81,10 @@ export function rahmenAusschnitt(video: Masse, anzeige: Masse): Ausschnitt {
 }
 
 /**
- * Bereich für Feld 4c: ab der linken Kante des Rahmens (das Foto bleibt draußen) bis zum rechten
+ * Bereich für die Felder 4a und 4c: ab der linken Kante des Rahmens (das Foto bleibt draußen) bis zum rechten
  * Bildrand und vom Rahmen aus nach oben, denn 4a, 4c und 4b stehen über der Nummer.
  */
-export function behoerdeAusschnitt(video: Masse, anzeige: Masse): Ausschnitt {
+export function karteAusschnitt(video: Masse, anzeige: Masse): Ausschnitt {
   const rahmen = rahmenAusschnitt(video, anzeige);
   const sichtbareHoehe = rahmen.hoehe / RAHMEN.hoehe;
   const y = (video.hoehe - sichtbareHoehe) / 2 + sichtbareHoehe * 0.06;

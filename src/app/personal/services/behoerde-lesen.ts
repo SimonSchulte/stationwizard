@@ -6,7 +6,7 @@ import { fundkosten } from './nummer-abgleich';
  */
 const ABWEICHUNG = 0.1;
 
-const DATUM = String.raw`\d{2}\s?[.,]\s?\d{2}\s?[.,]\s?\d{2,4}`;
+export const DATUM = String.raw`\d{2}\s?[.,]\s?\d{2}\s?[.,]\s?\d{2,4}`;
 /** Feld 4c; „4e“, „4o“ und „A“ oder „1“ statt „4“ sind übliche Lesefehler. */
 const FELD_4C = /(?:^|[\s.,])[4A1]\s?[cCeoO€(]\s?[.,:;]?\s+(\p{L}.*)$/u;
 /** Zweite Zeile einer langen Behörde: sie steht hinter dem Ablaufdatum (Feld 4b). */

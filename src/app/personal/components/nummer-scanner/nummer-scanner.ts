@@ -16,9 +16,15 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { formatiereDatum, heuteIso } from '../../../kern/kalender/datum';
 import type { HiorgPerson } from '../../../kern/hiorg/hiorg-personal.service';
 import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
 import { fuehrerscheindatumAnzeige } from '../../services/fuehrerschein-anzeige';
+import {
+  ausstellungsdatumAusText,
+  datumAbgleichen,
+  type DatumAbgleich,
+} from '../../services/ausstellungsdatum-lesen';
 import { behoerdeAusText } from '../../services/behoerde-lesen';
 import { nummerAbgleichen, type AbgleichErgebnis } from '../../services/nummer-abgleich';
 import { NummerLeser, RAHMEN } from '../../services/nummer-leser';
@@ -30,8 +36,8 @@ type Fund = Exclude<AbgleichErgebnis, { art: 'keiner' }>;
 const BILDER_OHNE_KARTE = 3;
 /** Ab dann nennt die Seite mögliche Gründe, warum nichts gefunden wird. */
 const HINWEIS_NACH_MS = 10_000;
-/** So viele Bilder lang wird nach dem Fund die ausstellende Behörde gesucht. */
-const BEHOERDE_VERSUCHE = 8;
+/** So viele Bilder lang werden nach dem Fund Ausstellungsdatum und Behörde gesucht. */
+const KARTE_VERSUCHE = 8;
 
 export interface GeleseneBehoerde {
   id: string;
@@ -39,7 +45,8 @@ export interface GeleseneBehoerde {
 }
 
 /**
- * Liest die Führerscheinnummer mit der Kamera und zeigt die Person mit dieser Nummer. Fehlt ihre
+ * Liest die Führerscheinnummer mit der Kamera, zeigt die Person mit dieser Nummer und vergleicht das
+ * Ausstellungsdatum der Karte mit dem aus HiOrg. Fehlt ihre
  * ausstellende Behörde, wird auch die gelesen und gemeldet; gespeichert wird erst mit „Übernehmen“. Abgehakt wird
  * auf dem Papier, Bilder verlassen das Gerät nicht. Eine `ng-template` im Inhalt erscheint je
  * gefundener Person.
@@ -76,6 +83,9 @@ export class NummerScanner {
   readonly fund = signal<Fund | null>(null);
   readonly dauertLange = signal(false);
   readonly behoerdeStand = signal<'aus' | 'liest' | 'gelesen' | 'unlesbar'>('aus');
+  readonly datumStand = signal<'aus' | 'liest' | 'unlesbar' | DatumAbgleich>('aus');
+  /** Ausstellungsdatum auf der Karte, wie es gelesen wurde. */
+  readonly datumKarte = signal('');
   readonly gefunden = computed(() => {
     const fund = this.fund();
     if (!fund) return [];
@@ -140,6 +150,7 @@ export class NummerScanner {
     this.fund.set(null);
     this.dauertLange.set(false);
     this.behoerdeStand.set('aus');
+    this.datumStand.set('aus');
     this.gespeichert.set(false);
     this.zeitBeginn = performance.now();
     this.phase.set('sucht');
@@ -206,10 +217,7 @@ export class NummerScanner {
         ) {
           this.fund.set(ergebnis);
           this.phase.set('ergebnis');
-          // Bei einer Abweichung steht die Person noch nicht fest: dann nichts zuordnen.
-          if (ergebnis.art === 'treffer' || ergebnis.art === 'verwechselbar') {
-            void this.behoerdeSuchen(ergebnis.id);
-          }
+          if (ergebnis.art !== 'mehrdeutig') void this.karteLesen(ergebnis);
           return;
         }
         vorigerVorschlag = vorschlag;
@@ -221,34 +229,55 @@ export class NummerScanner {
   }
 
   /**
-   * Liest Feld 4c der gefundenen Karte. Jedes Bild muss auch die Nummer der Person zeigen, sonst
-   * bekäme sie die Behörde einer inzwischen gewechselten Karte.
+   * Liest Ausstellungsdatum (4a) und Behörde (4c) der gefundenen Karte. Jedes Bild muss auch die
+   * Nummer der Person zeigen, sonst gälten die Angaben einer inzwischen gewechselten Karte.
    */
-  private async behoerdeSuchen(id: string): Promise<void> {
+  private async karteLesen({ id, art }: Exclude<Fund, { art: 'mehrdeutig' }>): Promise<void> {
     const fund = this.fund();
-    const nummer = this.gefunden()[0]?.fahrerlaubnis?.fuehrerscheinnummer;
-    if (!nummer || !this.behoerdeFehlt()(id)) return;
-    this.behoerdeStand.set('liest');
-    let vorige: string | null = null;
+    const fahrerlaubnis = this.gefunden()[0]?.fahrerlaubnis;
+    const nummer = fahrerlaubnis?.fuehrerscheinnummer;
+    if (!nummer) return;
+    this.datumStand.set('liest');
+    // Bei einer Abweichung steht die Person noch nicht fest: dann keine Behörde zuordnen.
+    if (art !== 'aehnlich' && this.behoerdeFehlt()(id)) this.behoerdeStand.set('liest');
+    let vorigeBehoerde: string | null = null;
+    let vorigesDatum: string | null = null;
     try {
-      for (let versuch = 0; versuch < BEHOERDE_VERSUCHE && this.leser; versuch += 1) {
-        const text = await this.leser.behoerdeLesen(this.video().nativeElement, this.flaeche);
+      for (let versuch = 0; versuch < KARTE_VERSUCHE && this.leser; versuch += 1) {
+        const text = await this.leser.karteLesen(this.video().nativeElement, this.flaeche);
         if (this.zerstoert || this.fund() !== fund) return;
-        if (!this.behoerdeFehlt()(id)) return this.behoerdeStand.set('aus');
-        if (nummerAbgleichen(text, [{ id, nummer }]).art === 'keiner') continue;
-        const behoerde = behoerdeAusText(text, this.bekannteBehoerden());
-        // Zwei Bilder müssen dasselbe ergeben, damit kein einzelner Lesefehler vorgeschlagen wird.
-        if (behoerde && behoerde === vorige) {
-          this.behoerdeGelesen.emit({ id, behoerde });
-          this.behoerdeStand.set('gelesen');
-          return;
+        if (this.behoerdeStand() === 'liest' && !this.behoerdeFehlt()(id)) {
+          this.behoerdeStand.set('aus');
         }
-        vorige = behoerde;
+        if (nummerAbgleichen(text, [{ id, nummer }]).art !== 'keiner') {
+          // Zwei Bilder müssen dasselbe ergeben, damit kein einzelner Lesefehler als Abweichung
+          // oder Vorschlag erscheint. Ein übereinstimmendes Datum ist schon mit einem Bild sicher.
+          if (this.datumStand() === 'liest') {
+            const datum = ausstellungsdatumAusText(text, heuteIso());
+            const abgleich = datum && datumAbgleichen(datum, fahrerlaubnis.fuehrerscheindatum);
+            if (abgleich && (abgleich === 'stimmt' || datum === vorigesDatum)) {
+              this.datumKarte.set(formatiereDatum(datum));
+              this.datumStand.set(abgleich);
+            }
+            vorigesDatum = datum;
+          }
+          if (this.behoerdeStand() === 'liest') {
+            const behoerde = behoerdeAusText(text, this.bekannteBehoerden());
+            if (behoerde && behoerde === vorigeBehoerde) {
+              this.behoerdeStand.set('gelesen');
+              this.behoerdeGelesen.emit({ id, behoerde });
+            }
+            vorigeBehoerde = behoerde;
+          }
+        }
+        if (this.datumStand() !== 'liest' && this.behoerdeStand() !== 'liest') return;
       }
     } catch {
-      // Die Nummernsuche läuft weiter; die Behörde lässt sich von Hand eintragen.
+      // Die Nummernsuche läuft weiter; Datum und Behörde lassen sich von Hand prüfen und eintragen.
     }
-    if (!this.zerstoert && this.fund() === fund) this.behoerdeStand.set('unlesbar');
+    if (this.zerstoert || this.fund() !== fund) return;
+    if (this.datumStand() === 'liest') this.datumStand.set('unlesbar');
+    if (this.behoerdeStand() === 'liest') this.behoerdeStand.set('unlesbar');
   }
 
   private abbrechen(fehler: unknown): void {
