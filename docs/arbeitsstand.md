@@ -4079,3 +4079,16 @@ Behörde schon erfasst ist (`docs/konzept-fuehrerscheinkontrolle.md`, Abschnitt 
 Migration. In Chromium (1280 und 390 px) mit künstlichem Kamerabild erfundener Karten und echter Texterkennung geprüft:
 Übereinstimmung (gerade und schräg), Abweichung, fehlendes HiOrg-Datum, gleichzeitig gelesene Behörde. **Nicht geprüft:**
 echte Karten, echte Handykameras, Safari.
+
+## Führerscheine scannen und als geprüft erfassen – 2027-01-02
+
+Schnellaktion „Führerschein(e) prüfen“, automatische Erfassung beim Scannen, Spalten „Zuletzt erfasst“ und „Letzte
+Dokumentation (HiOrg-Server)“, Filter nach Prüftag, Versand der Kontrollliste (`docs/konzept-fuehrerscheinkontrolle.md`,
+Abschnitt „Erfasste Prüfungen“). **Migration `0034_fuehrerschein_pruefungen.sql` (`BENUTZER_DB`) muss vor dem Deployment
+eingespielt sein**, sonst schlagen die Führerscheinangaben fehl; sie ist noch nicht eingespielt. Den Empfänger trägt die Zugführung in
+der Systemkonfiguration ein.
+
+In Chromium (1400 und 390 px) mit erfundenen Daten, künstlichem Kamerabild und echter Texterkennung geprüft: automatische
+Erfassung, keine Erfassung bei unsicherer Nummer, Filter, Versanddialog, Einstellungen. Die Serverantworten waren dabei
+nachgestellt. **Nicht geprüft:** der echte HiOrg-Abruf der Überprüfungen (Scope und Bezeichnung unbelegt), echter
+Mailversand, echte Karten und Handykameras, Safari.

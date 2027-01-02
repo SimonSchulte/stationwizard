@@ -24,7 +24,7 @@ export const PERSONAL = {
     bereich: 'Personal',
     seite: '/personal/fuehrerscheine',
     einleitung:
-      'Die Liste bereitet die Kontrolle vor und hilft, die Karten zuzuordnen. Abgehakt und unterschrieben wird auf dem ausgedruckten Word-Dokument.',
+      'Scanne die Karten nacheinander; die App merkt sich je Person, wann zuletzt geprüft wurde. Das Word-Dokument lässt sich danach ausfüllen, unterschrieben wird weiter auf Papier.',
     abschnitte: {
       liste: {
         titel: 'Liste vorbereiten',
@@ -40,22 +40,37 @@ export const PERSONAL = {
         ],
       },
       kamera: {
-        titel: 'Karte mit der Kamera finden',
+        titel: 'Führerscheine scannen',
         bloecke: [
           {
             schritte: [
-              'Wähle **Mit Kamera suchen** und erlaube den Kamerazugriff.',
+              'Wähle **Führerscheine scannen** und erlaube den Kamerazugriff.',
               'Halte Feld 5 (Nummer) groß und scharf in den Rahmen; die Felder 4a und 4c darüber sollten mit im Bild sein.',
               'Vergleiche die angezeigte Person mit der Karte und beachte den Hinweis zur Übereinstimmung.',
               'Lass die Karte kurz liegen, bis das Ausstellungsdatum (Feld 4a) mit HiOrg verglichen ist. Weicht es ab oder ist es nicht lesbar, vergleiche es selbst und berichtige einen falschen Wert in HiOrg.',
-              'Fehlte die Behörde, prüfe den gelesenen Vorschlag und wähle **Übernehmen und weiter**. Ohne diesen Schritt wird nichts gespeichert.',
+              'Fehlte die Behörde, prüfe den gelesenen Vorschlag und wähle **Übernehmen und weiter**. Ohne diesen Schritt wird die Behörde nicht gespeichert.',
+              'Wähle **Nächste Karte**.',
             ],
           },
+          'Bei sicher erkannter Nummer wird die Prüfung ohne weiteren Tipp erfasst, auch wenn das Ausstellungsdatum nicht lesbar war. Bei unsicherer Nummer oder abweichendem Datum entscheidest du: **Als geprüft erfassen**. **Rückgängig** geht am selben Tag und stellt die vorherige Prüfung wieder her.',
           'Wird nichts gefunden, vermeide Spiegelungen und gehe näher heran. Fehlt die Nummer in HiOrg oder ist sie dort falsch, kann die Person nicht gefunden werden. Kamerabilder verlassen dein Gerät nicht.',
         ],
       },
+      pruefungen: {
+        titel: 'Geprüfte Führerscheine ansehen und senden',
+        bloecke: [
+          {
+            punkte: [
+              '**Zuletzt erfasst**: letzte Prüfung in dieser App, mit Person. Das Symbol daneben erfasst eine Prüfung ohne Kamera.',
+              '**Letzte Dokumentation (HiOrg-Server)**: letzte „Führerscheinüberprüfung“ in HiOrg. „–“ heißt, dass dort keine steht. Die App liest nur; in HiOrg trägst du die Prüfung selbst ein.',
+            ],
+          },
+          '**Erfasst** und **Nicht erfasst** filtern ab dem Tag unter **Erfasst seit**, auch für das Word-Dokument.',
+          '**Liste senden** schickt alle seit diesem Tag Geprüften mit Name, Zeitpunkt und prüfender Person an den Empfänger aus der Systemkonfiguration. Suche und Gruppen wirken sich darauf nicht aus. Führerscheinnummern stehen nicht in der E-Mail.',
+        ],
+      },
     },
-    siehe: ['dokumentvorlagen', 'hiorg/verbinden'],
+    siehe: ['dokumentvorlagen', 'systemkonfiguration', 'hiorg/verbinden'],
   },
   teilnehmendenliste: {
     titel: 'Teilnehmendenliste',

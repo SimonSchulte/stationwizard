@@ -37,7 +37,10 @@ function istEinstellungen(wert: unknown): wert is Einstellungen {
     istText(wert['vorgangEinheit']) &&
     istText(wert['vorgangEmpfaenger']) &&
     istVersandweg(wert['vorgangVersandweg']) &&
-    istText(wert['vorgangBetreff'])
+    istText(wert['vorgangBetreff']) &&
+    istText(wert['fuehrerscheinEmpfaenger']) &&
+    istVersandweg(wert['fuehrerscheinVersandweg']) &&
+    istText(wert['fuehrerscheinBetreff'])
   );
 }
 

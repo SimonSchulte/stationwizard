@@ -8,16 +8,24 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { GruppenFilter } from '../../../kern/hiorg/gruppen-filter/gruppen-filter';
 import { gruppenSammeln, passtZuGruppen } from '../../../kern/hiorg/gruppen';
-import { heuteIso } from '../../../kern/kalender/datum';
+import {
+  formatiereDatum,
+  heuteIso,
+  isoZuLokalesDatum,
+  lokalesDatumZuIso,
+} from '../../../kern/kalender/datum';
+import { provideDeutschesDatum } from '../../../kern/kalender/deutsches-datum';
 import { HiorgPersonalService, type HiorgPerson } from '../../../kern/hiorg/hiorg-personal.service';
 import { HiorgVerbinden } from '../../../kern/hiorg/hiorg-verbinden/hiorg-verbinden';
 import { dateiHerunterladen } from '../../../kern/storage/datei-storage';
@@ -36,11 +44,21 @@ import {
   type GeleseneBehoerde,
 } from '../../components/nummer-scanner/nummer-scanner';
 import { BehoerdeFeld } from '../../components/behoerde-feld/behoerde-feld';
-import { FuehrerscheinAngabenService } from '../../services/fuehrerschein-angaben.service';
+import { PruefStatus } from '../../components/pruef-status/pruef-status';
+import {
+  FuehrerscheinAngabenService,
+  pruefTag,
+  type FuehrerscheinPruefung,
+} from '../../services/fuehrerschein-angaben.service';
+import { FuehrerscheinPruefungenStore } from '../../services/fuehrerschein-pruefungen.store';
 import {
   FuehrerscheinVorlageService,
   type FuehrerscheinVorlageMetadaten,
 } from '../../services/fuehrerschein-vorlage.service';
+import { DialogDienst } from '../../../kern/dialog/dialog-dienst';
+import { Namensverzeichnis } from '../../../kern/namensverzeichnis';
+import { WorkerFehler } from '../../../kern/worker-client';
+import { MeldungsDienst } from '../../../kern/zustand/meldungs-dienst';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
 import { Ladeanzeige, Leerzustand, Meldung } from '../../../kern/zustand/zustand';
 import { Suchfeld } from '../../../kern/suchfeld/suchfeld';
@@ -57,7 +75,8 @@ import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
  * geteilten Zwischenspeichers: die Daten sollen nicht länger als nötig im
  * Speicher bleiben (siehe `AbrufPuffer`-Dokumentation zur bewussten
  * Nichtnutzung hier). Die ausstellende Behörde kennt HiOrg nicht; sie liegt je HiOrg-Id in der
- * eigenen Datenbank (`fuehrerschein-angaben.service.ts`) und wird hier erfasst.
+ * eigenen Datenbank (`fuehrerschein-angaben.service.ts`) und wird hier erfasst, ebenso die in der
+ * App erfassten Prüfungen (`fuehrerschein-pruefungen.store.ts`).
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +84,9 @@ import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
   imports: [
     BehoerdeFeld,
     NummerScanner,
+    PruefStatus,
+    MatDatepickerModule,
+    MatMenuModule,
     MatButtonToggleModule,
     Filterbereich,
     Suchfeld,
@@ -83,6 +105,7 @@ import { Filterbereich } from '../../../kern/filterbereich/filterbereich';
     MatTooltipModule,
     RouterLink,
   ],
+  providers: [provideDeutschesDatum()],
   templateUrl: './fuehrerscheinliste.html',
   styleUrl: './fuehrerscheinliste.less',
 })
@@ -91,7 +114,22 @@ export class Fuehrerscheinliste implements OnInit {
   private readonly vorlageDienst = inject(FuehrerscheinVorlageService);
   private readonly angabenDienst = inject(FuehrerscheinAngabenService);
 
-  readonly spalten = ['name', 'gruppen', 'klassen', 'beschraenkung', 'nummer', 'datum', 'behoerde'];
+  private readonly dialog = inject(DialogDienst);
+  private readonly meldungen = inject(MeldungsDienst);
+  private readonly namen = inject(Namensverzeichnis);
+  readonly pruefungen = inject(FuehrerscheinPruefungenStore);
+
+  readonly spalten = [
+    'name',
+    'erfasst',
+    'hiorgPruefung',
+    'gruppen',
+    'klassen',
+    'beschraenkung',
+    'nummer',
+    'datum',
+    'behoerde',
+  ];
   readonly verbindung = this.hiorg.verbindung;
   readonly laedt = signal(false);
   readonly fehler = signal('');
@@ -112,6 +150,23 @@ export class Fuehrerscheinliste implements OnInit {
   readonly behoerdeFehler = signal('');
   readonly behoerdeEntwurf = signal<ReadonlyMap<string, string>>(new Map());
   readonly behoerdeFilter = signal<'alle' | 'ohne'>('alle');
+  readonly pruefFilter = signal<'alle' | 'erfasst' | 'offen'>('alle');
+  /** Erster Tag für Filter und Versand. */
+  readonly seit = signal(heuteIso());
+  readonly seitDatum = computed(() => isoZuLokalesDatum(this.seit()));
+  readonly seitAnzeige = computed(() => formatiereDatum(this.seit()));
+  readonly heuteDatum = isoZuLokalesDatum(heuteIso());
+  readonly anzahlSeit = computed(
+    () => [...(this.pruefungen.erfasst()?.values() ?? [])].filter((p) => this.istSeit(p)).length,
+  );
+  readonly sendet = signal(false);
+  readonly nichtGespeichert = computed(() => {
+    const ids = this.pruefungen.nichtGespeichert();
+    return this.personen()
+      .filter((person) => ids.has(person.id))
+      .map((person) => `${person.vorname} ${person.nachname}`)
+      .join(', ');
+  });
   readonly behoerdeVorschlaege = computed(() =>
     [...new Set(this.behoerden()?.values())].sort((a, b) => a.localeCompare(b, 'de')),
   );
@@ -126,10 +181,15 @@ export class Fuehrerscheinliste implements OnInit {
     const auswahl = this.gruppenAuswahl();
     const behoerden = this.behoerden();
     const nurOhne = behoerden !== null && this.behoerdeFilter() === 'ohne';
+    const erfasst = this.pruefungen.erfasst();
+    const pruefFilter = erfasst === null ? 'alle' : this.pruefFilter();
     const personen = this.personen().filter(
       (person) =>
         passtZuGruppen(person.gruppen, auswahl) &&
-        (!nurOhne || (this.hatNummer(person) && !behoerden.has(person.id))),
+        (!nurOhne || (this.hatNummer(person) && !behoerden.has(person.id))) &&
+        (pruefFilter === 'alle' ||
+          (this.hatNummer(person) &&
+            this.istSeit(erfasst?.get(person.id)) === (pruefFilter === 'erfasst'))),
     );
     if (!suche) return personen;
     return personen.filter((person) =>
@@ -158,6 +218,47 @@ export class Fuehrerscheinliste implements OnInit {
   ngOnInit(): void {
     void this.laden();
     void this.vorlageLaden();
+    void this.namen.laden();
+  }
+
+  private istSeit(pruefung: FuehrerscheinPruefung | undefined): boolean {
+    return pruefung !== undefined && pruefTag(pruefung) >= this.seit();
+  }
+
+  seitAendern(datum: Date | null): void {
+    if (datum) this.seit.set(lokalesDatumZuIso(datum));
+  }
+
+  hiorgPruefungenLaden(): Promise<void> {
+    return this.pruefungen.hiorgLaden(this.mitNummer().map((person) => person.id));
+  }
+
+  /** Anzeige der HiOrg-Spalte; `null` heißt „von HiOrg nicht beantwortet“. */
+  hiorgPruefung(person: HiorgPerson): string | null {
+    const datum = this.pruefungen.inHiorg().get(person.id);
+    return datum === undefined ? null : datum === null ? '–' : formatiereDatum(datum);
+  }
+
+  async listeSenden(): Promise<void> {
+    if (this.sendet()) return;
+    this.sendet.set(true);
+    try {
+      const anzahl = this.anzahlSeit();
+      const bestaetigt = await this.dialog.bestaetigen(
+        `${anzahl === 1 ? '1 geprüfter Führerschein' : `${anzahl} geprüfte Führerscheine`} seit ` +
+          `${this.seitAnzeige()}, mit Name, Zeitpunkt und prüfender Person. Suche und Gruppen ` +
+          'wirken sich nicht aus. Gesendet wird an den Empfänger aus der Systemkonfiguration.',
+        'Kontrollliste senden',
+        'Jetzt senden',
+      );
+      if (!bestaetigt) return;
+      const { gesendetAn } = await this.angabenDienst.kontrolllisteSenden(this.seit());
+      this.meldungen.erfolg(`Kontrollliste an ${gesendetAn} gesendet.`);
+    } catch (fehler) {
+      this.meldungen.fehler(versandFehlertext(fehler));
+    } finally {
+      this.sendet.set(false);
+    }
   }
 
   async laden(): Promise<void> {
@@ -168,6 +269,8 @@ export class Fuehrerscheinliste implements OnInit {
       if ((await this.hiorg.verbindungLaden()) === 'verbunden') {
         const [personen] = await Promise.all([this.hiorg.personalLaden(), this.behoerdenLaden()]);
         this.personen.set(personen);
+        // Viele einzelne HiOrg-Abrufe: die Liste wartet nicht darauf.
+        void this.hiorgPruefungenLaden();
       } else {
         this.personen.set([]);
       }
@@ -185,14 +288,17 @@ export class Fuehrerscheinliste implements OnInit {
     this.behoerdenFehler.set('');
     try {
       // Ein Neuladen darf keinen gerade gespeicherten Wert mit dem älteren Stand überschreiben.
-      await Promise.all(this.behoerdeLaeuft.values());
-      this.behoerden.set(await this.angabenDienst.laden());
+      await Promise.all([...this.behoerdeLaeuft.values(), this.pruefungen.ruhe()]);
+      const { behoerden, pruefungen } = await this.angabenDienst.laden();
+      this.behoerden.set(behoerden);
+      this.pruefungen.erfasst.set(pruefungen);
     } catch (fehler) {
       this.behoerden.set(null);
+      this.pruefungen.erfasst.set(null);
       this.behoerdenFehler.set(
         fehler instanceof Error
           ? fehler.message
-          : 'Die ausstellenden Behörden konnten nicht geladen werden.',
+          : 'Die Führerscheinangaben konnten nicht geladen werden.',
       );
     }
   }
@@ -331,6 +437,23 @@ export class Fuehrerscheinliste implements OnInit {
       this.dokumentWirdErstellt.set(false);
     }
   }
+}
+
+const VERSAND_TEXTE: Readonly<Record<string, string>> = {
+  FUEHRERSCHEIN_LISTE_EMPFAENGER_FEHLT:
+    'Es ist kein Empfänger hinterlegt. Bitte unter Verwaltung › Systemkonfiguration › E-Mail eintragen.',
+  FUEHRERSCHEIN_LISTE_LEER: 'In diesem Zeitraum ist keine Prüfung erfasst.',
+  MAIL_VERSANDWEG_NICHT_EINGERICHTET:
+    'Der gewählte Versandweg ist nicht eingerichtet (Systemkonfiguration › E-Mail).',
+};
+
+function versandFehlertext(fehler: unknown): string {
+  const bekannt =
+    fehler instanceof WorkerFehler && fehler.diagnose ? VERSAND_TEXTE[fehler.diagnose] : undefined;
+  return (
+    bekannt ??
+    `Die Kontrollliste wurde nicht gesendet. ${fehler instanceof Error ? fehler.message : ''}`
+  );
 }
 
 function bereinigt(text: string): string {

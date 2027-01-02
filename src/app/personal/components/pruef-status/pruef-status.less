@@ -1,0 +1,28 @@
+:host {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+
+  // In der Tabellenzelle bleibt der Knopf neben dem Datum, sonst wird er am Zeilenende abgeschnitten.
+  &.kompakt {
+    flex-wrap: nowrap;
+  }
+}
+
+.stand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+
+  &.heute mat-icon {
+    flex: none;
+    color: var(--status-ok);
+  }
+}
+
+.von {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}

@@ -162,6 +162,9 @@ describe('FuhrparkUebersicht', () => {
       vorgangEmpfaenger: '',
       vorgangVersandweg: 'email-routing',
       vorgangBetreff: 'Schadens- und Verlustmeldung',
+      fuehrerscheinEmpfaenger: '',
+      fuehrerscheinVersandweg: 'email-routing',
+      fuehrerscheinBetreff: 'Führerscheinkontrollliste',
     });
     const mitSchwellen = liste.map((p) =>
       (p as { provide?: unknown }).provide === SystemkonfigurationStoreService

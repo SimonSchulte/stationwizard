@@ -6,12 +6,20 @@
   zurueckText="Zurück zur Personalübersicht"
 >
   @if (verbindung() === 'verbunden' && !scannerOffen()) {
-    <button matButton="outlined" (click)="laden()" [disabled]="laedt()">
-      <mat-icon>refresh</mat-icon> Aktualisieren
+    <button
+      matIconButton
+      class="nur-breit"
+      (click)="laden()"
+      [disabled]="laedt()"
+      aria-label="Aktualisieren"
+      matTooltip="Aktualisieren"
+    >
+      <mat-icon>refresh</mat-icon>
     </button>
     @if (vorlage()?.vorhanden) {
       <button
-        matButton="filled"
+        matButton="outlined"
+        class="nur-breit"
         (click)="dokumentHerunterladen()"
         [disabled]="laedt() || dokumentWirdErstellt() || dokumentZeilen().length === 0"
         matTooltip="Trägt Name, ausstellende Behörde, Führerscheindatum und -nummer der angezeigten Personen (aktuelle Filter) in die hinterlegte Word-Vorlage ein"
@@ -24,6 +32,38 @@
         Word-Dokument herunterladen
       </button>
     }
+    <button
+      matButton="outlined"
+      (click)="listeSenden()"
+      [disabled]="laedt() || sendet() || anzahlSeit() === 0"
+      [matTooltip]="'Alle seit ' + seitAnzeige() + ' geprüften Führerscheine per E-Mail senden'"
+    >
+      <mat-icon>send</mat-icon>
+      <span class="nur-breit">Liste senden ({{ anzahlSeit() }})</span>
+      <span class="nur-schmal">Senden ({{ anzahlSeit() }})</span>
+    </button>
+    <button
+      matIconButton
+      class="nur-schmal"
+      [matMenuTriggerFor]="weitere"
+      aria-label="Weitere Aktionen"
+    >
+      <mat-icon>more_vert</mat-icon>
+    </button>
+    <mat-menu #weitere="matMenu">
+      @if (vorlage()?.vorhanden) {
+        <button
+          mat-menu-item
+          (click)="dokumentHerunterladen()"
+          [disabled]="laedt() || dokumentWirdErstellt() || dokumentZeilen().length === 0"
+        >
+          <mat-icon>download</mat-icon> Word-Dokument herunterladen
+        </button>
+      }
+      <button mat-menu-item (click)="laden()" [disabled]="laedt()">
+        <mat-icon>refresh</mat-icon> Aktualisieren
+      </button>
+    </mat-menu>
   }
 </app-seitenkopf>
 
@@ -46,13 +86,37 @@
 
   @if (behoerdenFehler()) {
     <app-meldung art="fehler"
-      >Die ausstellenden Behörden fehlen in Liste und Dokument. {{ behoerdenFehler() }}
+      >Ausstellende Behörden und erfasste Prüfungen fehlen; scannen ist so lange gesperrt.
+      {{ behoerdenFehler() }}
       <button matButton meldungAktion (click)="behoerdenLaden()">Erneut versuchen</button>
     </app-meldung>
   }
 
   @if (behoerdeFehler()) {
     <app-meldung art="fehler">{{ behoerdeFehler() }}</app-meldung>
+  }
+
+  @if (pruefungen.fehler()) {
+    <app-meldung art="fehler" (geschlossen)="pruefungen.fehler.set('')">
+      @if (nichtGespeichert()) {
+        Prüfung nicht gespeichert: {{ nichtGespeichert() }}.
+      } @else {
+        Die Prüfung wurde nicht geändert.
+      }
+      {{ pruefungen.fehler() }}
+      @if (nichtGespeichert()) {
+        <button matButton meldungAktion (click)="pruefungen.erneutSpeichern()">
+          Erneut speichern
+        </button>
+      }
+    </app-meldung>
+  }
+
+  @if (pruefungen.hiorgFehler()) {
+    <app-meldung art="warnung" (geschlossen)="pruefungen.hiorgFehler.set('')"
+      >Die Dokumentation aus dem HiOrg-Server fehlt. {{ pruefungen.hiorgFehler() }}
+      <button matButton meldungAktion (click)="hiorgPruefungenLaden()">Erneut versuchen</button>
+    </app-meldung>
   }
 
   @if (dokumentFehler()) {
@@ -82,9 +146,18 @@
             [behoerdeOffen]="behoerdeOffen"
             [behoerdenSpeichern]="behoerdenSpeichern"
             (behoerdenVerworfen)="behoerdenVerwerfen($event)"
+            (sicherErkannt)="pruefungen.erfassen($event)"
             (beendet)="scannerOffen.set(false)"
           >
             <ng-template let-person>
+              <app-pruef-status
+                [pruefung]="pruefungen.erfasst()?.get(person.id) ?? null"
+                [person]="person.vorname + ' ' + person.nachname"
+                [laeuft]="pruefungen.laufend().has(person.id)"
+                [gesperrt]="pruefungen.erfasst() === null"
+                (erfassen)="pruefungen.erfassen(person.id)"
+                (zuruecknehmen)="pruefungen.zuruecknehmen(person.id)"
+              />
               <app-behoerde-feld
                 [wert]="behoerdeText(person)"
                 [person]="person.vorname + ' ' + person.nachname"
@@ -96,12 +169,12 @@
           </app-nummer-scanner>
         } @else {
           <button
-            matButton="outlined"
+            matButton="filled"
             class="kamera"
             (click)="scannerOffen.set(true)"
-            [disabled]="mitNummer().length === 0"
+            [disabled]="mitNummer().length === 0 || pruefungen.erfasst() === null"
           >
-            <mat-icon>photo_camera</mat-icon> Mit Kamera suchen
+            <mat-icon>photo_camera</mat-icon> Führerscheine scannen
           </button>
           <div class="werkzeuge">
             <app-suchfeld
@@ -112,7 +185,9 @@
             />
             <app-filterbereich
               [aktiv]="
-                (gruppenAuswahl().length > 0 ? 1 : 0) + (behoerdeFilter() === 'ohne' ? 1 : 0)
+                (gruppenAuswahl().length > 0 ? 1 : 0) +
+                (behoerdeFilter() === 'ohne' ? 1 : 0) +
+                (pruefFilter() !== 'alle' ? 1 : 0)
               "
             >
               <app-gruppen-filter [gruppen]="gruppen()" [(auswahl)]="gruppenAuswahl" />
@@ -126,6 +201,30 @@
                 <mat-button-toggle value="alle">Alle</mat-button-toggle>
                 <mat-button-toggle value="ohne">Ohne Behörde</mat-button-toggle>
               </mat-button-toggle-group>
+              <mat-button-toggle-group
+                aria-label="Nach erfasster Prüfung filtern"
+                hideSingleSelectionIndicator
+                [value]="pruefFilter()"
+                [disabled]="pruefungen.erfasst() === null"
+                (change)="pruefFilter.set($event.value)"
+              >
+                <mat-button-toggle value="alle">Alle</mat-button-toggle>
+                <mat-button-toggle value="erfasst">Erfasst</mat-button-toggle>
+                <mat-button-toggle value="offen">Nicht erfasst</mat-button-toggle>
+              </mat-button-toggle-group>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="seit">
+                <mat-label>Erfasst seit</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="seitWahl"
+                  [max]="heuteDatum"
+                  [value]="seitDatum()"
+                  (dateChange)="seitAendern($event.value)"
+                  placeholder="TT.MM.JJJJ"
+                />
+                <mat-datepicker-toggle matIconSuffix [for]="seitWahl" />
+                <mat-datepicker #seitWahl />
+              </mat-form-field>
             </app-filterbereich>
             <span class="anzahl" role="status">
               {{ gefiltert().length }} von {{ personen().length }} Personen
@@ -213,6 +312,37 @@
                         (geaendert)="behoerdeGeaendert(person, $event)"
                         (fertig)="behoerdeSpeichern(person.id)"
                       />
+                    }
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="erfasst">
+                  <th mat-header-cell *matHeaderCellDef>Zuletzt erfasst</th>
+                  <td mat-cell data-label="Zuletzt erfasst" *matCellDef="let person">
+                    @if (hatNummer(person)) {
+                      <app-pruef-status
+                        [kompakt]="true"
+                        [pruefung]="pruefungen.erfasst()?.get(person.id) ?? null"
+                        [person]="person.vorname + ' ' + person.nachname"
+                        [laeuft]="pruefungen.laufend().has(person.id)"
+                        [gesperrt]="pruefungen.erfasst() === null"
+                        (erfassen)="pruefungen.erfassen(person.id)"
+                        (zuruecknehmen)="pruefungen.zuruecknehmen(person.id)"
+                      />
+                    }
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="hiorgPruefung">
+                  <th mat-header-cell *matHeaderCellDef>Letzte Dokumentation (HiOrg-Server)</th>
+                  <td
+                    mat-cell
+                    data-label="Letzte Dokumentation (HiOrg-Server)"
+                    *matCellDef="let person"
+                  >
+                    @if (hatNummer(person)) {
+                      {{
+                        hiorgPruefung(person) ??
+                          (pruefungen.hiorgLaedt() ? 'Wird geladen …' : 'Nicht abrufbar')
+                      }}
                     }
                   </td>
                 </ng-container>

@@ -47,8 +47,9 @@ export interface GeleseneBehoerde {
 /**
  * Liest die Führerscheinnummer mit der Kamera, zeigt die Person mit dieser Nummer und vergleicht das
  * Ausstellungsdatum der Karte mit dem aus HiOrg. Fehlt ihre
- * ausstellende Behörde, wird auch die gelesen und gemeldet; gespeichert wird erst mit „Übernehmen“. Abgehakt wird
- * auf dem Papier, Bilder verlassen das Gerät nicht. Eine `ng-template` im Inhalt erscheint je
+ * ausstellende Behörde, wird auch die gelesen und gemeldet; gespeichert wird erst mit „Übernehmen“. Eine sicher
+ * erkannte Karte ohne abweichendes Datum meldet `sicherErkannt` genau einmal, damit die Seite die
+ * Prüfung erfasst. Bilder verlassen das Gerät nicht. Eine `ng-template` im Inhalt erscheint je
  * gefundener Person.
  */
 @Component({
@@ -71,6 +72,8 @@ export class NummerScanner {
     async () => true,
   );
   readonly behoerdenVerworfen = output<readonly string[]>();
+  /** HiOrg-Id einer Karte, deren Prüfung ohne Rückfrage erfasst werden darf. */
+  readonly sicherErkannt = output<string>();
   readonly beendet = output<void>();
   readonly zusatz = contentChild<TemplateRef<{ $implicit: HiorgPerson }>>(TemplateRef);
 
@@ -93,6 +96,12 @@ export class NummerScanner {
     return this.personen().filter((person) => ids.includes(person.id));
   });
 
+  /** Unsichere Nummer oder abweichendes Datum: erst die Person entscheidet. */
+  readonly nurVonHand = computed(() => {
+    const art = this.fund()?.art;
+    return art === 'aehnlich' || art === 'mehrdeutig' || this.datumStand() === 'weicht-ab';
+  });
+
   readonly offen = computed(() => this.gefunden().some(({ id }) => this.behoerdeOffen()(id)));
   readonly speichert = signal(false);
   /** Bestätigung, während schon die nächste Karte gesucht wird. */
@@ -104,6 +113,8 @@ export class NummerScanner {
   private zeitBeginn = 0;
   private vorigeIds: readonly string[] = [];
   private zerstoert = false;
+  /** Sicher erkannte, aber noch nicht gemeldete Karte; das Ausstellungsdatum steht noch aus. */
+  private zuMelden: string | null = null;
 
   constructor() {
     afterNextRender(() => void this.starten());
@@ -146,6 +157,7 @@ export class NummerScanner {
 
   /** Sucht die nächste Karte; die eben gefundene zählt erst wieder, wenn sie weg war. */
   suchen(): void {
+    this.erkanntMelden();
     this.vorigeIds = this.gefunden().map((person) => person.id);
     this.fund.set(null);
     this.dauertLange.set(false);
@@ -177,8 +189,15 @@ export class NummerScanner {
   }
 
   schliessen(): void {
+    this.erkanntMelden();
     this.verwerfen();
     this.beendet.emit();
+  }
+
+  private erkanntMelden(): void {
+    const id = this.zuMelden;
+    this.zuMelden = null;
+    if (id !== null && !this.nurVonHand()) this.sicherErkannt.emit(id);
   }
 
   private verwerfen(): void {
@@ -216,6 +235,7 @@ export class NummerScanner {
           (ergebnis.art === 'treffer' || vorschlag === vorigerVorschlag)
         ) {
           this.fund.set(ergebnis);
+          this.zuMelden = 'id' in ergebnis ? ergebnis.id : null;
           this.phase.set('ergebnis');
           if (ergebnis.art !== 'mehrdeutig') void this.karteLesen(ergebnis);
           return;
@@ -258,6 +278,7 @@ export class NummerScanner {
             if (abgleich && (abgleich === 'stimmt' || datum === vorigesDatum)) {
               this.datumKarte.set(formatiereDatum(datum));
               this.datumStand.set(abgleich);
+              this.erkanntMelden();
             }
             vorigesDatum = datum;
           }
@@ -277,6 +298,7 @@ export class NummerScanner {
     }
     if (this.zerstoert || this.fund() !== fund) return;
     if (this.datumStand() === 'liest') this.datumStand.set('unlesbar');
+    this.erkanntMelden();
     if (this.behoerdeStand() === 'liest') this.behoerdeStand.set('unlesbar');
   }
 

@@ -14,6 +14,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { BenutzerverwaltungStoreService } from '../../../benutzerverwaltung/services/benutzerverwaltung-store.service';
 import {
   Einstellungen,
+  FUEHRERSCHEIN_ROLLEN,
   MATERIAL_ROLLEN,
   VORGANG_ROLLEN,
   ORGANISATION_ROLLEN,
@@ -44,7 +45,7 @@ const HILFE_JE_REITER: readonly HilfeZiel[] = [
 /**
  * Systemkonfiguration: einziger Ort, an dem Betriebseinstellungen gesetzt
  * werden, aufgeteilt in einen Reiter je Themenbereich. Alles zum Mailversand
- * (Empfänger, Betreff, Versandweg von Kilometer-, Material- und Vorgangsmeldungen) steht im
+ * (Empfänger, Betreff, Versandweg von Kilometer-, Material- und Vorgangsmeldungen, Führerscheinkontrollliste) steht im
  * Reiter „E-Mail“. Vorschau und Versand des Kilometerstandsberichts
  * stehen unter `/fahrzeuge/kilometer` (`KilometerUebersicht`).
  */
@@ -107,6 +108,11 @@ export class Systemkonfiguration implements OnInit {
     VORGANG_ROLLEN.includes(this.benutzerStore.eigeneRolle() ?? ''),
   );
 
+  /** Reine Einblendregel wie oben; gesperrt wird serverseitig. */
+  readonly darfFuehrerscheinAendern = computed(() =>
+    FUEHRERSCHEIN_ROLLEN.includes(this.benutzerStore.eigeneRolle() ?? ''),
+  );
+
   ngOnInit(): void {
     void this.store.laden();
     void this.benutzerStore.listeLaden();
@@ -159,6 +165,17 @@ export class Systemkonfiguration implements OnInit {
 
   vorgangVersandwegAendern(wert: Versandweg): void {
     this.store.entwurfAendern({ vorgangVersandweg: wert });
+  }
+
+  fuehrerscheinAendern(
+    feld: 'fuehrerscheinEmpfaenger' | 'fuehrerscheinBetreff',
+    wert: string,
+  ): void {
+    this.store.entwurfAendern({ [feld]: wert });
+  }
+
+  fuehrerscheinVersandwegAendern(wert: Versandweg): void {
+    this.store.entwurfAendern({ fuehrerscheinVersandweg: wert });
   }
 
   materialAendern(feld: keyof Einstellungen, wert: string): void {

@@ -1,4 +1,4 @@
-# Führerscheinkontrolle: ausstellende Behörde
+# Führerscheinkontrolle
 
 Vom Betreiber freigegeben am 2026-12-31.
 
@@ -7,7 +7,8 @@ Kontrollliste (Word) hat dafür die Spalte „Ort d. Ausstellung“, die bisher 
 
 **Ziel:** Die Angabe einmal je Person erfassen und beim Erzeugen der Liste eintragen.
 
-**Nicht-Ziel:** Abhaken in der App. Kontrolle, Haken und Unterschrift bleiben auf dem Papier.
+**Nicht-Ziel:** die Unterschrift ersetzen; sie bleibt auf dem Papier. (Das ursprüngliche Nicht-Ziel „Abhaken in der App“ hat der
+Betreiber am 2027-01-02 aufgehoben, siehe „Erfasste Prüfungen“.)
 
 ## Wege
 
@@ -32,8 +33,7 @@ Verlässt eine Person HiOrg, bleibt ihre Zeile (Id und Behörde) liegen. Eine Be
 
 ## Kamera-Erkennung
 
-„Mit Kamera suchen“ auf der Führerscheinliste liest die Nummer (Feld 5) mit der Handykamera und zeigt die passende Person;
-abgehakt wird weiter auf dem Papier. Gesucht wird in allen Personen mit Nummer, unabhängig von Suche und Filter.
+„Führerscheine scannen“ auf der Führerscheinliste liest die Nummer (Feld 5) mit der Handykamera und zeigt die passende Person. Gesucht wird in allen Personen mit Nummer, unabhängig von Suche und Filter.
 
 - **Tesseract.js** 7 läuft im Browser. Programm und englische Sprachdaten liefert die App selbst unter `/texterkennung/`
   aus (`angular.json`), kein Fremdabruf. Bilder verlassen das Gerät nicht und werden nicht gespeichert.
@@ -42,9 +42,31 @@ abgehakt wird weiter auf dem Papier. Gesucht wird in allen Personen mit Nummer, 
 - **Ausstellungsdatum (Feld 4a):** Nach jedem Fund einer einzelnen Person vergleicht der Scanner das Datum der Karte mit dem
   Führerscheindatum aus HiOrg (`ausstellungsdatum-lesen.ts`) und zeigt „stimmt überein“, „weicht ab“ (mit beiden Daten), „in
   HiOrg fehlt ein gültiges Datum“ oder „nicht lesbar“. Die Nummer muss im selben Bild stehen; eine Abweichung erscheint erst
-  nach zwei gleichen Lesungen. Der Vergleich ist ein Hinweis: er sperrt nichts, wird nicht gespeichert und ändert HiOrg nicht.
+  nach zwei gleichen Lesungen. Der Vergleich ist ein Hinweis: er wird nicht gespeichert und ändert HiOrg nicht; eine
+  Abweichung verhindert nur das automatische Erfassen der Prüfung.
 - **Ausstellende Behörde (Feld 4c):** Fehlt sie der gefundenen Person, liest der Scanner sie mit deutschen Sprachdaten
   (`behoerde-lesen.ts`) und trägt sie ins Feld ein. Gespeichert wird sie, auch eine getippte, erst mit „Übernehmen und weiter“. Voraussetzung: sicherer
   Treffer, die Nummer steht im selben Bild (sonst könnte die Karte gewechselt haben) und zwei gleiche Lesungen. Ein
   erfasster oder gerade getippter Wert wird nie ersetzt. Eine zweite Zeile neben Feld 4b gehört zur Behörde.
 - Der Test mit einer eigenen Testseite war laut Betreiber erfolgreich; die Testseite ist entfernt.
+
+## Erfasste Prüfungen
+
+Vom Betreiber beauftragt am 2027-01-02: Karten nacheinander scannen, die Papierliste hinterher ausfüllen.
+
+**Wege:** (1) letzte Prüfung als Spalten an `fuehrerschein_angaben` (gewählt: ein Abruf, eine Zeile je Person); (2) eigene
+Tabelle mit vollständiger Historie (kein Auftrag dafür, mehr Personendaten); (3) Zurückschreiben nach HiOrg (die API
+bietet keinen Schreibweg).
+
+- Gespeichert werden je HiOrg-Id Zeitpunkt und prüfende Person, dazu die Prüfung davor, allein damit „Rückgängig“ sie
+  wiederherstellen kann (Migration `0034`). Weder Name noch Nummer.
+- Sichere Nummer und kein abweichendes Datum: automatisch. Unsichere Nummer oder abweichendes Datum: erst per Knopf.
+- Spalte „Zuletzt erfasst“ (App) neben „Letzte Dokumentation (HiOrg-Server)“. Letztere liest der Worker je Person einzeln,
+  30 je Anfrage wegen der Grenze von 50 Unteranfragen; die Liste wartet nicht darauf und nichts davon wird gespeichert.
+  Die Antwort enthält auch ärztliche Untersuchungen, der Worker verwirft alles außer dem einen Datum.
+- E-Mail an den festen Empfänger aus der Systemkonfiguration (änderbar nur durch die Zugführung), mit Name, Zeitpunkt und
+  prüfender Person, ohne Führerscheinnummern.
+- Erfassen und senden dürfen vorerst alle Angemeldeten.
+
+**Unbelegt:** ob der vorhandene Scope `personal:read` für die Überprüfungen reicht und ob der Eintrag in HiOrg genau
+„Führerscheinüberprüfung“ heißt (verglichen wird ohne Groß-/Kleinschreibung, Leer- und Satzzeichen).

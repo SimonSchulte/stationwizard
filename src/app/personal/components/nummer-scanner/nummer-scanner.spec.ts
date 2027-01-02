@@ -84,6 +84,48 @@ describe('NummerScanner', () => {
     await vi.waitFor(() => expect(scanner.gefunden().map((p) => p.id)).toEqual(['b']));
   });
 
+  describe('Prüfung erfassen', () => {
+    function lesen(nummer = 'B072RRE2I51') {
+      bild = `5. ${nummer}`;
+      const { scanner } = oeffnen();
+      const erkannt: string[] = [];
+      scanner.sicherErkannt.subscribe((id) => erkannt.push(id));
+      return { scanner, erkannt };
+    }
+
+    it('meldet eine sichere Karte mit passendem Datum genau einmal', async () => {
+      karte = '4a. 15.06.20 4c. Stadt Bielefeld\n5. B072RRE2I51';
+      const { scanner, erkannt } = lesen();
+      await vi.waitFor(() => expect(erkannt).toEqual(['a']));
+      scanner.suchen();
+      scanner.schliessen();
+      expect(erkannt).toEqual(['a']);
+    });
+
+    it('meldet auch, wenn das Datum nicht lesbar ist oder zügig weitergetippt wird', async () => {
+      const { scanner, erkannt } = lesen();
+      await vi.waitFor(() => expect(scanner.datumStand()).toBe('unlesbar'));
+      expect(erkannt).toEqual(['a']);
+      bild = '5. J430A12KX71';
+      scanner.suchen();
+      await vi.waitFor(() => expect(scanner.phase()).toBe('ergebnis'));
+      scanner.suchen();
+      expect(erkannt).toEqual(['a', 'b']);
+    });
+
+    it('meldet weder bei abweichendem Datum noch bei unsicherer Nummer', async () => {
+      karte = '4a. 16.07.21 4c. Stadt Bielefeld\n5. B072RRE2I51';
+      const { scanner, erkannt } = lesen();
+      await vi.waitFor(() => expect(scanner.datumStand()).toBe('weicht-ab'));
+      bild = '5. J430A12KX77';
+      scanner.suchen();
+      await vi.waitFor(() => expect(scanner.fund()?.art).toBe('aehnlich'));
+      expect(scanner.nurVonHand()).toBe(true);
+      scanner.schliessen();
+      expect(erkannt).toEqual([]);
+    });
+  });
+
   describe('ausstellende Behörde', () => {
     function lesen(fehlt = true) {
       bild = '5. B072RRE2I51';
