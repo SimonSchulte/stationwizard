@@ -4084,8 +4084,8 @@ echte Karten, echte Handykameras, Safari.
 
 Schnellaktion „Führerschein(e) prüfen“, automatische Erfassung beim Scannen, Spalten „Zuletzt erfasst“ und „Letzte
 Dokumentation (HiOrg-Server)“, Filter nach Prüftag, Versand der Kontrollliste (`docs/konzept-fuehrerscheinkontrolle.md`,
-Abschnitt „Erfasste Prüfungen“). **Migration `0034_fuehrerschein_pruefungen.sql` (`BENUTZER_DB`) muss vor dem Deployment
-eingespielt sein**, sonst schlagen die Führerscheinangaben fehl; sie ist noch nicht eingespielt. Den Empfänger trägt die Zugführung in
+Abschnitt „Erfasste Prüfungen“). Migration `0034_fuehrerschein_pruefungen.sql` (`BENUTZER_DB`)
+ist seit 2027-01-02 produktiv eingespielt. Den Empfänger trägt die Zugführung in
 der Systemkonfiguration ein.
 
 In Chromium (1400 und 390 px) mit erfundenen Daten, künstlichem Kamerabild und echter Texterkennung geprüft: automatische
