@@ -4105,3 +4105,11 @@ stimmt der Vergleich. **Nicht geprüft:** Tempo auf echten Handys, echte Karten.
 „Nächste Karte“, „Übernehmen und weiter“ und „Zurück zur Liste“ liegen bis 780 px fest am unteren Rand. In Chromium (360, 412
 und 1280 px) mit künstlichem Kamerabild geprüft. Der Betreiber hat Scan, Datumsvergleich und Erfassung mit
 echter Karte auf einem Pixel 9 (installierte App) bestätigt; die fest stehenden Knöpfe dort sind noch **nicht geprüft**.
+
+## E-Mail-Einstellungen als Karten – 2027-01-02
+
+Der Reiter „E-Mail“ der Systemkonfiguration zeigt je E-Mail-Art eine Karte wie die Dokumentvorlagen (gemeinsame Gestaltung
+`kern/eintragskarte.less`): Empfänger, Betreff und Versandweg auf einen Blick, fehlende Angaben rot, Felder erst nach
+„Bearbeiten“. Gespeichert wird weiterhin gemeinsam, die Leiste mit „Speichern“ bleibt am unteren Rand sichtbar. Behoben:
+Meldungen nicht sichtbarer Reiter („… nur lesbar“) verdeckten am Handy den Knopf „Speichern“. Worker und Datenvertrag sind
+unverändert. In Chromium (1400 und 390 px) mit nachgestellten Serverantworten geprüft; kein echter Mailversand.

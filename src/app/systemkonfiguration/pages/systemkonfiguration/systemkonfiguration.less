@@ -27,19 +27,26 @@
   margin-bottom: var(--space-md);
 }
 
-.nicht-eingerichtet {
-  color: var(--text-secondary);
-  margin-left: var(--space-xs);
-}
-
-.aktionen {
+/* Bleibt beim Scrollen sichtbar: gespeichert wird über alle Karten und Reiter hinweg. */
+.speicherleiste {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-sm);
-  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  padding-bottom: calc(var(--space-sm) + env(safe-area-inset-bottom));
+  background: var(--surface-primary);
+  border-top: 1px solid var(--border-light);
 }
 
-.gruppentitel {
-  margin: 0 0 var(--space-sm);
-  font-size: 1rem;
+.karten {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (max-width: 780px) {
+  .list-content {
+    padding: var(--space-md);
+  }
 }

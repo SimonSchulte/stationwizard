@@ -8,17 +8,13 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTabsModule } from '@angular/material/tabs';
 import { BenutzerverwaltungStoreService } from '../../../benutzerverwaltung/services/benutzerverwaltung-store.service';
 import {
   Einstellungen,
-  FUEHRERSCHEIN_ROLLEN,
-  MATERIAL_ROLLEN,
   VORGANG_ROLLEN,
   ORGANISATION_ROLLEN,
-  Versandweg,
 } from '../../models/systemkonfiguration.model';
 import { SystemkonfigurationStoreService } from '../../services/systemkonfiguration-store.service';
 import { dateiHerunterladen } from '../../../kern/storage/datei-storage';
@@ -29,9 +25,11 @@ import {
 } from '../../../vorgaenge/services/postfach-kontakte';
 import { PostfachStoreService } from '../../../vorgaenge/services/postfach-store.service';
 import { MeldungsDienst } from '../../../kern/zustand/meldungs-dienst';
-import { VersandwegAuswahl } from '../../components/versandweg-auswahl/versandweg-auswahl';
+import { KontakteKarte } from '../../components/kontakte-karte/kontakte-karte';
+import { MailKarte } from '../../components/mail-karte/mail-karte';
+import { MAIL_ARTEN, type MailArt } from '../../mail-arten';
 import { Seitenkopf } from '../../../kern/seitenkopf/seitenkopf';
-import { Ladeanzeige, Meldung } from '../../../kern/zustand/zustand';
+import { Ladeanzeige, Ladefehler, Meldung } from '../../../kern/zustand/zustand';
 import type { HilfeZiel } from '../../../kern/hilfe/hilfe-ziel';
 
 /** In der Reihenfolge der Reiter. */
@@ -45,23 +43,24 @@ const HILFE_JE_REITER: readonly HilfeZiel[] = [
 /**
  * Systemkonfiguration: einziger Ort, an dem Betriebseinstellungen gesetzt
  * werden, aufgeteilt in einen Reiter je Themenbereich. Alles zum Mailversand
- * (Empfänger, Betreff, Versandweg von Kilometer-, Material- und Vorgangsmeldungen, Führerscheinkontrollliste) steht im
- * Reiter „E-Mail“. Vorschau und Versand des Kilometerstandsberichts
+ * (Empfänger, Betreff, Versandweg) steht im Reiter „E-Mail“, eine Karte je Eintrag in
+ * `mail-arten.ts`. Vorschau und Versand des Kilometerstandsberichts
  * stehen unter `/fahrzeuge/kilometer` (`KilometerUebersicht`).
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-systemkonfiguration',
   imports: [
+    KontakteKarte,
+    MailKarte,
     Meldung,
     Ladeanzeige,
+    Ladefehler,
     Seitenkopf,
     MatButtonModule,
     MatFormFieldModule,
-    MatIconModule,
     MatInputModule,
     MatTabsModule,
-    VersandwegAuswahl,
   ],
   templateUrl: './systemkonfiguration.html',
   styleUrl: './systemkonfiguration.less',
@@ -81,6 +80,8 @@ export class Systemkonfiguration implements OnInit {
   /** Versandwege, die am Worker eingerichtet sind. */
   readonly eingerichteteWege = computed(() => this.store.verfuegbareWege().map((e) => e.weg));
 
+  readonly mailArten = MAIL_ARTEN;
+  readonly gespeicherteEinstellungen = this.store.gespeicherteEinstellungen;
   readonly entwurf = this.store.entwurf;
   readonly laedt = this.store.laedt;
   readonly ladeFehler = this.store.ladeFehler;
@@ -90,15 +91,10 @@ export class Systemkonfiguration implements OnInit {
   readonly ungespeichert = this.store.ungespeichert;
 
   /**
-   * Reine Einblendregel: gesperrt wird serverseitig. Die Rolle steht erst
+   * Reine Einblendregeln: gesperrt wird serverseitig. Die Rolle steht erst
    * fest, wenn die Benutzerliste geladen ist – vorher gilt "nicht erlaubt",
    * damit die Felder nicht kurz bedienbar wirken.
    */
-  readonly darfMaterialAendern = computed(() =>
-    MATERIAL_ROLLEN.includes(this.benutzerStore.eigeneRolle() ?? ''),
-  );
-
-  /** Reine Einblendregel wie oben; gesperrt wird serverseitig. */
   readonly darfOrganisationAendern = computed(() =>
     ORGANISATION_ROLLEN.includes(this.benutzerStore.eigeneRolle() ?? ''),
   );
@@ -108,15 +104,22 @@ export class Systemkonfiguration implements OnInit {
     VORGANG_ROLLEN.includes(this.benutzerStore.eigeneRolle() ?? ''),
   );
 
-  /** Reine Einblendregel wie oben; gesperrt wird serverseitig. */
-  readonly darfFuehrerscheinAendern = computed(() =>
-    FUEHRERSCHEIN_ROLLEN.includes(this.benutzerStore.eigeneRolle() ?? ''),
-  );
+  darfMailAendern(art: MailArt): boolean {
+    return !art.rollen || art.rollen.erlaubt.includes(this.benutzerStore.eigeneRolle() ?? '');
+  }
+
+  mailAendern(aenderung: Partial<Einstellungen>): void {
+    this.store.entwurfAendern(aenderung);
+  }
 
   ngOnInit(): void {
-    void this.store.laden();
+    this.laden();
     void this.benutzerStore.listeLaden();
     void this.postfach.adressenLaden();
+  }
+
+  laden(): void {
+    void this.store.laden();
   }
 
   /** Erst anbietbar, wenn die Adressen geladen sind. */
@@ -156,46 +159,8 @@ export class Systemkonfiguration implements OnInit {
     this.store.entwurfAendern({ [feld]: wert });
   }
 
-  vorgangAendern(
-    feld: 'vorgangEinheit' | 'vorgangEmpfaenger' | 'vorgangBetreff',
-    wert: string,
-  ): void {
+  vorgangAendern(feld: 'vorgangEinheit', wert: string): void {
     this.store.entwurfAendern({ [feld]: wert });
-  }
-
-  vorgangVersandwegAendern(wert: Versandweg): void {
-    this.store.entwurfAendern({ vorgangVersandweg: wert });
-  }
-
-  fuehrerscheinAendern(
-    feld: 'fuehrerscheinEmpfaenger' | 'fuehrerscheinBetreff',
-    wert: string,
-  ): void {
-    this.store.entwurfAendern({ [feld]: wert });
-  }
-
-  fuehrerscheinVersandwegAendern(wert: Versandweg): void {
-    this.store.entwurfAendern({ fuehrerscheinVersandweg: wert });
-  }
-
-  materialAendern(feld: keyof Einstellungen, wert: string): void {
-    this.store.entwurfAendern({ [feld]: wert });
-  }
-
-  materialVersandwegAendern(wert: Versandweg): void {
-    this.store.entwurfAendern({ materialVersandweg: wert });
-  }
-
-  empfaengerAendern(wert: string): void {
-    this.store.entwurfAendern({ kmBerichtEmpfaenger: wert });
-  }
-
-  betreffAendern(wert: string): void {
-    this.store.entwurfAendern({ kmBerichtBetreff: wert });
-  }
-
-  versandwegAendern(wert: Versandweg): void {
-    this.store.entwurfAendern({ kmBerichtVersandweg: wert });
   }
 
   ampelGelbAendern(wert: number): void {

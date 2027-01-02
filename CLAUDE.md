@@ -25,7 +25,7 @@ Prüfungen und offene Abnahmegrenzen.
   `StundenImport`, `BehoerdeFeld`, `PruefStatus`, `NummerScanner`, `ListenKopfdaten`, `TeilnehmendenAuswahl`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`),
   `kern/` (`Seitenkopf`, `Datumsblock`, `MeldungsDienst`/`Meldung`, `Leerzustand`, `Ladeanzeige`, `Suchfeld`,
   `Verbindungsstatus`, `StatusChip`, `HilfeKnopf`, `Filterbereich`, `schmalerBildschirm()`, `zurueckZiel()`, LESS-Vorlagen
-  `kopfleiste.less`, `marke.less`, `tabelle-karten.less`), `fahrzeuge/components/FahrzeugZeile`.
+  `kopfleiste.less`, `marke.less`, `tabelle-karten.less`, `eintragskarte.less`), `fahrzeuge/components/FahrzeugZeile`.
   Die Startseite liegt unter `src/app/startseite/` (nicht in `kern/`), weil sie Fachmodule zusammenführt.
   Vor einer neuen Komponente nach einer vorhandenen suchen.
 - Worker-Module nach demselben Muster: `<modul>.ts` verteilt nur die festen Pfade,
@@ -496,7 +496,9 @@ wird abgelehnt, nie gespeichert. Dort stehen **keine Zugangsdaten** – alles in
 Tabelle ist über die API lesbar. Absenderadresse (`MAIL_ABSENDER`), Anzeigename
 (`MAIL_ABSENDER_NAME`, gewöhnliche Laufzeitvariable) und API-Token (`MAIL_API_TOKEN`)
 bleiben am Worker. `GET` meldet je bekanntem Versandweg nur ein Ja/Nein zur Verfügbarkeit,
-nie eine Bindingliste. Rollenvergabe fehlt auch hier – dieselbe Übergangslösung „Rechte
+nie eine Bindingliste. Der Reiter „E-Mail“ zeigt je E-Mail-Art eine Karte (`MailKarte`) wie die
+Dokumentvorlagen; eine neue E-Mail-Art ist ein Eintrag in `mail-arten.ts`, kein eigener Formularblock.
+Rollenvergabe fehlt auch hier – dieselbe Übergangslösung „Rechte
 vorerst alle, Rollen später".
 
 Die **Vorgänge** (`src/app/vorgaenge/`, `worker/src/vorgaenge*.ts`, `postfach*.ts`, `unterschrift-pruefung.ts`,
@@ -1288,6 +1290,12 @@ Fork genügt für Pull Requests an das Original; Schreibrechte am Original sind 
 nötig. Ohne erfolgreichen Upload und bestätigte PR-Erstellung lokale Commits als lokale
 Commits bezeichnen; keine Veröffentlichung behaupten. Tests mit echten HiOrg-Daten
 und produktiven Google-Sitzungen nur als geprüft melden, wenn sie tatsächlich ausgeführt wurden.
+
+**Ablauf („PR und Abfahrt“):** Ist eine beauftragte Änderung fertig und geprüft, den Branch pushen, einen Pull Request
+gegen `main` erstellen und ihn per Squash mergen, sobald alle CI-Prüfungen des letzten Commits grün sind – ohne
+erneute Rückfrage. Bei roter CI die Ursache beheben, nie Tests abschalten oder trotzdem mergen. Der Merge nach `main`
+löst das Deployment aus: Nicht mergen, solange eine nötige Migration noch nicht eingespielt ist, ein
+Review-Einwand offen ist oder eine Entscheidung des Betreibers fehlt; dann nachfragen.
 
 Infrastrukturänderungen erst mit bestätigtem Hostnamen, DNS-/Mail-Bestand und vereinbarter
 Google-Zugriffsliste ausführen. Altrepositorys und alten Worker erst nach erfolgreicher
