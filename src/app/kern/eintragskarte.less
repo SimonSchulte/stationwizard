@@ -1,0 +1,70 @@
+/*
+ * Karte eines Verwaltungseintrags (Dokumentvorlage, E-Mail-Art): links Symbol, Titel, Beschreibung
+ * und Stand, rechts die Aktionen, am Handy untereinander. Verwendung: `.eintragskarte();` auf
+ * oberster Ebene der Komponente; die Vorlage nutzt `.karte`, `.text`, `.beschreibung`, `.stand`
+ * (mit `.fehlt`) und `.aktionen`.
+ */
+.eintragskarte() {
+  .karte {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-lg);
+    padding: var(--space-base);
+  }
+
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: 0 0 var(--space-xs);
+    font-size: 1.125rem;
+    color: var(--ci-dark-blue);
+  }
+
+  .beschreibung {
+    margin: 0 0 var(--space-sm);
+    color: var(--text-secondary);
+  }
+
+  .beschreibung a {
+    color: var(--ci-blue);
+  }
+
+  .stand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-sm);
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fehlt {
+    color: var(--ci-red-text);
+  }
+
+  .aktionen {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-xs);
+  }
+
+  @media (max-width: 780px) {
+    .karte {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-md);
+    }
+
+    .aktionen {
+      flex-flow: row wrap;
+    }
+  }
+}

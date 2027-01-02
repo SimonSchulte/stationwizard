@@ -68,7 +68,7 @@ export const VERWALTUNG = {
       email: {
         titel: 'E-Mail',
         bloecke: [
-          'Empfänger, Betreff und Versandweg je Berichtsart. Ein Versandweg mit dem Zusatz „nicht eingerichtet“ lässt sich auswählen, der Versand schlägt aber fehl, bis er auf dem Server eingerichtet ist.',
+          'Jede E-Mail-Art hat eine Karte mit Empfänger, Betreff und Versandweg; eine rote Zeile zeigt, was für den Versand noch fehlt. Mit **Bearbeiten** öffnest du die Felder, übernommen werden sie erst mit **Speichern** am unteren Rand. Ein Versandweg mit dem Zusatz „nicht eingerichtet“ lässt sich auswählen, der Versand schlägt aber fehl, bis er auf dem Server eingerichtet ist.',
           'Die Empfänger der Materialberichte sind beim Senden vorbelegt und dort änderbar. Ändern dürfen sie hier die Zugführung und die Gruppenführung Sanität. Empfänger der Schadensmeldung und der Führerscheinkontrollliste ändert nur die Zugführung; beim Einreichen einer Meldung lässt sich nur aus den hinterlegten auswählen.',
         ],
       },

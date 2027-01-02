@@ -4,6 +4,7 @@
   icon="tune"
   zurueck="/verwaltung"
   zurueckText="Zurück zur Verwaltung"
+  [ungespeichert]="ungespeichert()"
 />
 
 <div class="list-content">
@@ -12,222 +13,32 @@
   }
   @if (ladeFehler()) {
     <app-meldung art="fehler">{{ ladeFehler() }}</app-meldung>
+    @if (!entwurf()) {
+      <app-ladefehler (erneut)="laden()" />
+    }
   }
 
   <mat-tab-group [(selectedIndex)]="reiterIndex">
     <mat-tab label="E-Mail">
-      @if (entwurf(); as werte) {
-        <div class="tab-inhalt">
-          <h2 class="gruppentitel">Kilometerbericht</h2>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-            <mat-label>Empfängeradresse</mat-label>
-            <input
-              matInput
-              type="email"
-              autocomplete="off"
-              [value]="werte.kmBerichtEmpfaenger"
-              (input)="empfaengerAendern($any($event.target).value)"
-              placeholder="berichte@example.org"
-            />
-            <mat-hint>Leer lassen sperrt den Versand.</mat-hint>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-            <mat-label>Betreff</mat-label>
-            <input
-              matInput
-              [value]="werte.kmBerichtBetreff"
-              (input)="betreffAendern($any($event.target).value)"
-            />
-            <mat-hint>Das Datum des Berichts wird automatisch angehängt.</mat-hint>
-          </mat-form-field>
-
-          <app-versandweg-auswahl
-            [wert]="werte.kmBerichtVersandweg"
-            (wertChange)="versandwegAendern($event)"
-            [eingerichtet]="eingerichteteWege()"
-          />
-
-          <h2 class="gruppentitel">Materialberichte</h2>
-          <p class="beschreibung">Beim Senden vorbelegt und dort änderbar.</p>
-
-          @if (!darfMaterialAendern()) {
-            <app-meldung art="info"
-              >Materialberichte nur lesbar: dafür fehlt die Rolle „Zugführung" oder „Gruppenführung
-              Sanität".</app-meldung
-            >
+      <div class="tab-inhalt karten">
+        @if (entwurf(); as werte) {
+          @if (gespeicherteEinstellungen(); as stand) {
+            @for (art of mailArten; track art.id) {
+              <app-mail-karte
+                [art]="art"
+                [werte]="werte"
+                [gespeichert]="stand"
+                [eingerichtet]="eingerichteteWege()"
+                [aenderbar]="darfMailAendern(art)"
+                (geaendert)="mailAendern($event)"
+              />
+            }
           }
-
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-            <mat-label>Bestellschein an</mat-label>
-            <input
-              matInput
-              type="email"
-              autocomplete="off"
-              [disabled]="!darfMaterialAendern()"
-              [value]="werte.materialBestellscheinEmpfaenger"
-              (input)="
-                materialAendern('materialBestellscheinEmpfaenger', $any($event.target).value)
-              "
-              placeholder="lager@example.org"
-            />
-            <mat-hint>Leer lassen: der Empfänger muss dann beim Senden angegeben werden.</mat-hint>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-            <mat-label>Mängelanzeige Land an</mat-label>
-            <input
-              matInput
-              type="email"
-              autocomplete="off"
-              [disabled]="!darfMaterialAendern()"
-              [value]="werte.materialMaengelLandEmpfaenger"
-              (input)="materialAendern('materialMaengelLandEmpfaenger', $any($event.target).value)"
-            />
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-            <mat-label>Mängelanzeige SEG an</mat-label>
-            <input
-              matInput
-              type="email"
-              autocomplete="off"
-              [disabled]="!darfMaterialAendern()"
-              [value]="werte.materialMaengelSegEmpfaenger"
-              (input)="materialAendern('materialMaengelSegEmpfaenger', $any($event.target).value)"
-            />
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-            <mat-label>Betreff</mat-label>
-            <input
-              matInput
-              [disabled]="!darfMaterialAendern()"
-              [value]="werte.materialBetreff"
-              (input)="materialAendern('materialBetreff', $any($event.target).value)"
-            />
-            <mat-hint>Berichtsart, Behälter und Prüftag werden automatisch angehängt.</mat-hint>
-          </mat-form-field>
-
-          <app-versandweg-auswahl
-            [gesperrt]="!darfMaterialAendern()"
-            [wert]="werte.materialVersandweg"
-            (wertChange)="materialVersandwegAendern($event)"
-            [eingerichtet]="eingerichteteWege()"
-          />
-
-          <h2 class="gruppentitel">Schadens- und Verlustmeldung</h2>
-          <p class="beschreibung">Beim Einreichen lässt sich nur aus diesen Adressen auswählen.</p>
-
-          @if (!darfVorgangAendern()) {
-            <app-meldung art="info"
-              >Einstellungen der Vorgänge nur lesbar: dafür fehlt die Rolle
-              „Zugführung".</app-meldung
-            >
-          }
-
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-            <mat-label>Empfänger der Meldung</mat-label>
-            <input
-              matInput
-              autocomplete="off"
-              [disabled]="!darfVorgangAendern()"
-              [value]="werte.vorgangEmpfaenger"
-              (input)="vorgangAendern('vorgangEmpfaenger', $any($event.target).value)"
-              placeholder="fahrzeugwesen@example.org, zugfuehrung@example.org"
-            />
-            <mat-hint
-              >Bis zu fünf Adressen, durch Komma getrennt. Leer: Einreichen ist gesperrt.</mat-hint
-            >
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-            <mat-label>Betreff</mat-label>
-            <input
-              matInput
-              [disabled]="!darfVorgangAendern()"
-              [value]="werte.vorgangBetreff"
-              (input)="vorgangAendern('vorgangBetreff', $any($event.target).value)"
-            />
-            <mat-hint>Fahrzeug und Kennzeichen werden automatisch angehängt.</mat-hint>
-          </mat-form-field>
-
-          <app-versandweg-auswahl
-            [gesperrt]="!darfVorgangAendern()"
-            [wert]="werte.vorgangVersandweg"
-            (wertChange)="vorgangVersandwegAendern($event)"
-            [eingerichtet]="eingerichteteWege()"
-          />
-
-          <h2 class="gruppentitel">Führerscheinkontrollliste</h2>
-          <p class="beschreibung">
-            Die Liste der geprüften Führerscheine geht nur an diese Adresse.
-          </p>
-
-          @if (!darfFuehrerscheinAendern()) {
-            <app-meldung art="info"
-              >Führerscheinkontrollliste nur lesbar: dafür fehlt die Rolle
-              „Zugführung".</app-meldung
-            >
-          }
-
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-            <mat-label>Empfänger der Führerscheinkontrollliste</mat-label>
-            <input
-              matInput
-              type="email"
-              autocomplete="off"
-              [disabled]="!darfFuehrerscheinAendern()"
-              [value]="werte.fuehrerscheinEmpfaenger"
-              (input)="fuehrerscheinAendern('fuehrerscheinEmpfaenger', $any($event.target).value)"
-              placeholder="fuehrerscheine@example.org"
-            />
-            <mat-hint>Leer lassen sperrt den Versand.</mat-hint>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
-            <mat-label>Betreff</mat-label>
-            <input
-              matInput
-              [disabled]="!darfFuehrerscheinAendern()"
-              [value]="werte.fuehrerscheinBetreff"
-              (input)="fuehrerscheinAendern('fuehrerscheinBetreff', $any($event.target).value)"
-            />
-            <mat-hint>Der Zeitraum wird automatisch angehängt.</mat-hint>
-          </mat-form-field>
-
-          <app-versandweg-auswahl
-            [gesperrt]="!darfFuehrerscheinAendern()"
-            [wert]="werte.fuehrerscheinVersandweg"
-            (wertChange)="fuehrerscheinVersandwegAendern($event)"
-            [eingerichtet]="eingerichteteWege()"
-          />
-        </div>
-      }
-
-      <div class="tab-inhalt">
-        <h2 class="gruppentitel">Postfach-Adressen als Kontakte</h2>
-        <p class="beschreibung">
-          Alle Adressen für Angebote zum Import in Outlook oder ein anderes Adressbuch.
-        </p>
-        <div class="aktionen">
-          <button
-            matButton="outlined"
-            type="button"
-            [disabled]="!kontakteBereit()"
-            (click)="kontakteHerunterladen('csv')"
-          >
-            <mat-icon>download</mat-icon> Kontakte als CSV (Outlook)
-          </button>
-          <button
-            matButton="outlined"
-            type="button"
-            [disabled]="!kontakteBereit()"
-            (click)="kontakteHerunterladen('vcf')"
-          >
-            <mat-icon>download</mat-icon> Kontakte als vCard (.vcf)
-          </button>
-        </div>
+        }
+        <app-kontakte-karte
+          [bereit]="kontakteBereit()"
+          (heruntergeladen)="kontakteHerunterladen($event)"
+        />
       </div>
     </mat-tab>
 
@@ -272,7 +83,7 @@
         <div class="tab-inhalt">
           <p class="beschreibung">Erscheinen im Ehrungsantrag und auf den Kalenderdrucken.</p>
 
-          @if (!darfOrganisationAendern()) {
+          @if (reiterIndex() === 2 && !darfOrganisationAendern()) {
             <app-meldung art="info"
               >Organisationsstammdaten nur lesbar: dafür fehlt die Rolle „Zugführung".</app-meldung
             >
@@ -337,7 +148,7 @@
         <div class="tab-inhalt">
           <p class="beschreibung">Empfänger und Versandweg stehen im Reiter „E-Mail“.</p>
 
-          @if (!darfVorgangAendern()) {
+          @if (reiterIndex() === 3 && !darfVorgangAendern()) {
             <app-meldung art="info"
               >Einstellungen der Vorgänge nur lesbar: dafür fehlt die Rolle
               „Zugführung".</app-meldung
@@ -362,32 +173,30 @@
   </mat-tab-group>
 
   @if (entwurf()) {
-    <div class="tab-inhalt">
-      @if (speicherFehler()) {
-        <app-meldung art="fehler">{{ speicherFehler() }}</app-meldung>
-      }
-      @if (gespeichert() && !ungespeichert()) {
-        <app-meldung art="erfolg">Einstellungen gespeichert.</app-meldung>
-      }
+    @if (speicherFehler()) {
+      <app-meldung art="fehler">{{ speicherFehler() }}</app-meldung>
+    }
+    @if (gespeichert() && !ungespeichert()) {
+      <app-meldung art="erfolg">Einstellungen gespeichert.</app-meldung>
+    }
 
-      <div class="aktionen">
-        <button
-          matButton="filled"
-          type="button"
-          [disabled]="!ungespeichert() || speichert()"
-          (click)="speichern()"
-        >
-          {{ speichert() ? 'Speichern …' : 'Speichern' }}
-        </button>
-        <button
-          matButton
-          type="button"
-          [disabled]="!ungespeichert() || speichert()"
-          (click)="verwerfen()"
-        >
-          Verwerfen
-        </button>
-      </div>
+    <div class="speicherleiste aktionsleiste">
+      <button
+        matButton="filled"
+        type="button"
+        [disabled]="!ungespeichert() || speichert()"
+        (click)="speichern()"
+      >
+        {{ speichert() ? 'Speichern …' : 'Speichern' }}
+      </button>
+      <button
+        matButton
+        type="button"
+        [disabled]="!ungespeichert() || speichert()"
+        (click)="verwerfen()"
+      >
+        Verwerfen
+      </button>
     </div>
   }
 </div>

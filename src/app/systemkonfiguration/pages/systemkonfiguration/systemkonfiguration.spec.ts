@@ -68,16 +68,17 @@ describe('Systemkonfiguration', () => {
     expect(store.laden).toHaveBeenCalledOnce();
   });
 
-  it('ändert Empfänger, Betreff und Versandweg im Entwurf', () => {
+  it('übernimmt Änderungen einer E-Mail-Karte in den Entwurf', () => {
     const { seite, store } = aufbau({});
-    seite.empfaengerAendern('neu@example.test');
+    seite.mailAendern({ kmBerichtEmpfaenger: 'neu@example.test' });
     expect(store.entwurfAendern).toHaveBeenCalledWith({ kmBerichtEmpfaenger: 'neu@example.test' });
+  });
 
-    seite.betreffAendern('Neuer Betreff');
-    expect(store.entwurfAendern).toHaveBeenCalledWith({ kmBerichtBetreff: 'Neuer Betreff' });
-
-    seite.versandwegAendern('resend');
-    expect(store.entwurfAendern).toHaveBeenCalledWith({ kmBerichtVersandweg: 'resend' });
+  it('sperrt ohne bekannte Rolle nur die geschützten E-Mail-Arten', () => {
+    const { seite } = aufbau({});
+    expect(
+      seite.mailArten.filter((art) => seite.darfMailAendern(art)).map((art) => art.id),
+    ).toEqual(['kilometerbericht']);
   });
 
   it('ändert die Ampel-Schwellenwerte im Entwurf', () => {

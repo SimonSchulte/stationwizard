@@ -1,0 +1,46 @@
+@import '../../../kern/eintragskarte.less';
+
+.eintragskarte();
+
+.karte {
+  flex-wrap: wrap;
+}
+
+/* Symbol und Text bleiben auch am Handy nebeneinander, der Text bricht in sich um. */
+.stand {
+  flex-wrap: nowrap;
+  margin-bottom: var(--space-xs);
+}
+
+.stand mat-icon {
+  flex-shrink: 0;
+}
+
+.nur-lesbar {
+  color: var(--text-secondary);
+}
+
+.ungespeichert {
+  color: var(--status-warn);
+}
+
+.felder {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-md);
+  flex-basis: 100%;
+  padding-top: var(--space-base);
+  border-top: 1px solid var(--border-light);
+}
+
+@media (max-width: 780px) {
+  .karte {
+    flex-wrap: nowrap;
+  }
+
+  .felder {
+    grid-template-columns: minmax(0, 1fr);
+    flex-basis: auto;
+  }
+}
