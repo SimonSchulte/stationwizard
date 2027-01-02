@@ -4100,6 +4100,12 @@ lädt beim Kamerastart (`docs/konzept-fuehrerscheinkontrolle.md`, „Tempo“). 
 und verzögert gelieferten Sprachdaten geprüft: Wird die Karte direkt nach dem Treffer weggenommen, war das Datum vorher „nicht lesbar“, jetzt
 stimmt der Vergleich. **Nicht geprüft:** Tempo auf echten Handys, echte Karten.
 
+## Scanner-Knöpfe am Handy fest am unteren Rand – 2027-01-02
+
+„Nächste Karte“, „Übernehmen und weiter“ und „Zurück zur Liste“ liegen bis 780 px fest am unteren Rand. In Chromium (360, 412
+und 1280 px) mit künstlichem Kamerabild geprüft. Der Betreiber hat Scan, Datumsvergleich und Erfassung mit
+echter Karte auf einem Pixel 9 (installierte App) bestätigt; die fest stehenden Knöpfe dort sind noch **nicht geprüft**.
+
 ## E-Mail-Einstellungen als Karten – 2027-01-02
 
 Der Reiter „E-Mail“ der Systemkonfiguration zeigt je E-Mail-Art eine Karte wie die Dokumentvorlagen (gemeinsame Gestaltung

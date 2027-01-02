@@ -100,3 +100,36 @@ p {
 .name {
   font: var(--mat-sys-title-large);
 }
+
+// Am Handy liegen die Knöpfe fest am unteren Rand, damit niemand nach jeder Karte scrollen muss.
+@media (max-width: 780px) {
+  :host {
+    // Platz für die Leiste, auch wenn sie mit „Übernehmen und weiter“ zwei Zeilen braucht.
+    padding-bottom: calc(3 * var(--tap-ziel));
+  }
+
+  .knoepfe {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    padding: var(--space-sm) var(--space-md);
+    padding-bottom: calc(var(--space-sm) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-light);
+    background: var(--surface-primary);
+    box-shadow: var(--elevation-2);
+
+    button {
+      --mat-button-outlined-horizontal-padding: var(--space-sm);
+
+      flex: 1 1 auto;
+      min-height: var(--tap-ziel);
+
+      // Von drei Knöpfen steht die Hauptaktion allein, die beiden anderen teilen sich eine Zeile.
+      &:first-child:nth-last-child(3) {
+        flex-basis: 100%;
+      }
+    }
+  }
+}
