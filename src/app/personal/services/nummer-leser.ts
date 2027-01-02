@@ -15,31 +15,57 @@ export const RAHMEN = { breite: 0.86, hoehe: 0.2 };
  * keinen Upload und keine Ablage.
  */
 export class NummerLeser {
-  /** Eigene Erkennung mit deutschen Sprachdaten (Umlaute), erst bei Bedarf geladen. */
+  /** Eigene Erkennung mit deutschen Sprachdaten (Umlaute). */
   private karteWorker: Promise<Worker> | null = null;
+  /** Kartenausschnitt desselben Kamerabilds, aus dem zuletzt die Nummer gelesen wurde. */
+  private readonly fundbild = document.createElement('canvas');
 
   private constructor(private readonly worker: Worker) {}
 
   static async starten(): Promise<NummerLeser> {
-    return new NummerLeser(
+    const leser = new NummerLeser(
       await erkennungStarten('eng', {
         tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789. ',
       }),
     );
+    // Im Voraus laden, damit die erste Karte nicht darauf wartet; einen Fehler meldet erst das Lesen.
+    leser.karteErkennung().catch(() => undefined);
+    return leser;
   }
 
-  /** Zeichnet den aufbereiteten Ausschnitt nach `flaeche` und liest ihn. */
+  private karteErkennung(): Promise<Worker> {
+    this.karteWorker ??= erkennungStarten('deu', {}).catch((fehler: unknown) => {
+      this.karteWorker = null;
+      throw fehler;
+    });
+    return this.karteWorker;
+  }
+
+  /** Zeichnet den aufbereiteten Ausschnitt nach `flaeche` und liest ihn; die Karte bleibt als Fundbild. */
   async lesen(video: HTMLVideoElement, flaeche: HTMLCanvasElement): Promise<string> {
+    ausschnittZeichnen(video, this.fundbild, karteAusschnitt, ZIELBREITE_KARTE);
     ausschnittZeichnen(video, flaeche, rahmenAusschnitt, ZIELBREITE);
+    aufbereiten(flaeche);
     const { data } = await this.worker.recognize(flaeche);
     return data.text;
   }
 
-  /** Liest die Zeilen von Feld 4a bis zur Nummer mit deutscher Schreibweise. */
+  /**
+   * Liest die Zeilen von Feld 4a bis zur Nummer aus dem Bild, das die Nummer geliefert hat. Es ist
+   * nachweislich scharf, und die Karte muss dafür nicht mehr vor der Kamera liegen.
+   */
+  async fundbildLesen(): Promise<string> {
+    const worker = await this.karteErkennung();
+    aufbereiten(this.fundbild);
+    const { data } = await worker.recognize(this.fundbild);
+    return data.text;
+  }
+
+  /** Liest dieselben Zeilen aus einem neuen Kamerabild. */
   async karteLesen(video: HTMLVideoElement, flaeche: HTMLCanvasElement): Promise<string> {
-    this.karteWorker ??= erkennungStarten('deu', {});
-    const worker = await this.karteWorker;
+    const worker = await this.karteErkennung();
     ausschnittZeichnen(video, flaeche, karteAusschnitt, ZIELBREITE_KARTE);
+    aufbereiten(flaeche);
     const { data } = await worker.recognize(flaeche);
     return data.text;
   }
@@ -108,10 +134,19 @@ function ausschnittZeichnen(
   );
   flaeche.width = zielbreite;
   flaeche.height = Math.round((zielbreite * a.hoehe) / a.breite);
-  const stift = flaeche.getContext('2d', { willReadFrequently: true });
-  if (!stift) throw new Error('Das Kamerabild kann auf diesem Gerät nicht verarbeitet werden.');
+  const stift = zeichenflaeche(flaeche);
   stift.imageSmoothingQuality = 'high';
   stift.drawImage(video, a.x, a.y, a.breite, a.hoehe, 0, 0, flaeche.width, flaeche.height);
+}
+
+function zeichenflaeche(flaeche: HTMLCanvasElement): CanvasRenderingContext2D {
+  const stift = flaeche.getContext('2d', { willReadFrequently: true });
+  if (!stift) throw new Error('Das Kamerabild kann auf diesem Gerät nicht verarbeitet werden.');
+  return stift;
+}
+
+function aufbereiten(flaeche: HTMLCanvasElement): void {
+  const stift = zeichenflaeche(flaeche);
   const bild = stift.getImageData(0, 0, flaeche.width, flaeche.height);
   graustufenStrecken(bild.data);
   stift.putImageData(bild, 0, 0);

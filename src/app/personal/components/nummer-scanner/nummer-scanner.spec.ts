@@ -27,6 +27,8 @@ describe('NummerScanner', () => {
   let bild = '';
   /** Text des größeren Ausschnitts mit Feld 4c. */
   let karte = '';
+  /** Derselbe Ausschnitt in dem Bild, das die Nummer geliefert hat; ohne Angabe wie `karte`. */
+  let fundbild: string | null = null;
   const spurStoppen = vi.fn();
   const leserBeenden = vi.fn(async () => undefined);
   const kamera = vi.fn();
@@ -34,6 +36,7 @@ describe('NummerScanner', () => {
   beforeEach(() => {
     bild = '';
     karte = '';
+    fundbild = null;
     spurStoppen.mockClear();
     leserBeenden.mockClear();
     kamera.mockReset().mockResolvedValue({ getTracks: () => [{ stop: spurStoppen }] });
@@ -44,6 +47,7 @@ describe('NummerScanner', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     vi.spyOn(NummerLeser, 'starten').mockResolvedValue({
       lesen: () => new Promise((fertig) => setTimeout(() => fertig(bild), 1)),
+      fundbildLesen: () => new Promise((fertig) => setTimeout(() => fertig(fundbild ?? karte), 1)),
       karteLesen: () => new Promise((fertig) => setTimeout(() => fertig(karte), 1)),
       beenden: leserBeenden,
     } as unknown as NummerLeser);
@@ -111,6 +115,19 @@ describe('NummerScanner', () => {
       await vi.waitFor(() => expect(scanner.phase()).toBe('ergebnis'));
       scanner.suchen();
       expect(erkannt).toEqual(['a', 'b']);
+    });
+
+    it('liest das Datum aus dem Fundbild, auch wenn die Karte schon weg ist', async () => {
+      fundbild = '4a. 15.06.20 4c. Stadt Bielefeld\n5. B072RRE2I51';
+      const { scanner } = lesen();
+      await vi.waitFor(() => expect(scanner.datumStand()).toBe('stimmt'));
+    });
+
+    it('meldet eine Abweichung nicht allein aus dem Fundbild', async () => {
+      fundbild = '4a. 16.07.21 4c. Stadt Bielefeld\n5. B072RRE2I51';
+      const { scanner, erkannt } = lesen();
+      await vi.waitFor(() => expect(scanner.datumStand()).toBe('unlesbar'));
+      expect(erkannt).toEqual(['a']);
     });
 
     it('meldet weder bei abweichendem Datum noch bei unsicherer Nummer', async () => {
@@ -191,6 +208,7 @@ describe('NummerScanner', () => {
       let lesungen = 0;
       vi.mocked(NummerLeser.starten).mockResolvedValue({
         lesen: async () => bild,
+        fundbildLesen: async () => '',
         karteLesen: async () => {
           lesungen += 1;
           return lesungen === 1 ? karte : karte.replace('16.06', '15.06');

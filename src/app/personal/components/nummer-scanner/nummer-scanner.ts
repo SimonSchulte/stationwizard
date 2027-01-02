@@ -36,8 +36,8 @@ type Fund = Exclude<AbgleichErgebnis, { art: 'keiner' }>;
 const BILDER_OHNE_KARTE = 3;
 /** Ab dann nennt die Seite mögliche Gründe, warum nichts gefunden wird. */
 const HINWEIS_NACH_MS = 10_000;
-/** So viele Bilder lang werden nach dem Fund Ausstellungsdatum und Behörde gesucht. */
-const KARTE_VERSUCHE = 8;
+/** So viele Bilder lang (das Fundbild zuerst) werden nach dem Fund Ausstellungsdatum und Behörde gesucht. */
+const KARTE_VERSUCHE = 9;
 
 export interface GeleseneBehoerde {
   id: string;
@@ -264,7 +264,10 @@ export class NummerScanner {
     let vorigesDatum: string | null = null;
     try {
       for (let versuch = 0; versuch < KARTE_VERSUCHE && this.leser; versuch += 1) {
-        const text = await this.leser.karteLesen(this.video().nativeElement, this.flaeche);
+        const text =
+          versuch === 0
+            ? await this.leser.fundbildLesen()
+            : await this.leser.karteLesen(this.video().nativeElement, this.flaeche);
         if (this.zerstoert || this.fund() !== fund) return;
         if (this.behoerdeStand() === 'liest' && !this.behoerdeFehlt()(id)) {
           this.behoerdeStand.set('aus');

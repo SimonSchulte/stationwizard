@@ -44,6 +44,10 @@ Verlässt eine Person HiOrg, bleibt ihre Zeile (Id und Behörde) liegen. Eine Be
   HiOrg fehlt ein gültiges Datum“ oder „nicht lesbar“. Die Nummer muss im selben Bild stehen; eine Abweichung erscheint erst
   nach zwei gleichen Lesungen. Der Vergleich ist ein Hinweis: er wird nicht gespeichert und ändert HiOrg nicht; eine
   Abweichung verhindert nur das automatische Erfassen der Prüfung.
+- **Tempo:** Datum und Behörde werden zuerst aus demselben Kamerabild gelesen, das die Nummer geliefert hat, erst danach aus
+  neuen Bildern; die deutsche Texterkennung lädt schon beim Kamerastart. Bewusst nicht: in jedem Bild die ganze Karte lesen
+  (gemessen rund sechsmal so lange je Bild) und den Ausschnitt verkleinern (bei nah gehaltener Karte läge Feld 4a außerhalb).
+  Wer nicht warten will, tippt „Nächste Karte“: eine sichere Nummer wird auch ohne Datumsvergleich erfasst.
 - **Ausstellende Behörde (Feld 4c):** Fehlt sie der gefundenen Person, liest der Scanner sie mit deutschen Sprachdaten
   (`behoerde-lesen.ts`) und trägt sie ins Feld ein. Gespeichert wird sie, auch eine getippte, erst mit „Übernehmen und weiter“. Voraussetzung: sicherer
   Treffer, die Nummer steht im selben Bild (sonst könnte die Karte gewechselt haben) und zwei gleiche Lesungen. Ein

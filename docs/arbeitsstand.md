@@ -4092,3 +4092,10 @@ In Chromium (1400 und 390 px) mit erfundenen Daten, künstlichem Kamerabild und 
 Erfassung, keine Erfassung bei unsicherer Nummer, Filter, Versanddialog, Einstellungen. Die Serverantworten waren dabei
 nachgestellt. **Nicht geprüft:** der echte HiOrg-Abruf der Überprüfungen (Scope und Bezeichnung unbelegt), echter
 Mailversand, echte Karten und Handykameras, Safari.
+
+## Datumsvergleich beim Scannen beschleunigt – 2027-01-02
+
+Ausstellungsdatum und Behörde liest der Scanner zuerst aus demselben Kamerabild wie die Nummer; die deutsche Texterkennung
+lädt beim Kamerastart (`docs/konzept-fuehrerscheinkontrolle.md`, „Tempo“). In Chromium mit künstlichem Kamerabild
+und verzögert gelieferten Sprachdaten geprüft: Wird die Karte direkt nach dem Treffer weggenommen, war das Datum vorher „nicht lesbar“, jetzt
+stimmt der Vergleich. **Nicht geprüft:** Tempo auf echten Handys, echte Karten.
