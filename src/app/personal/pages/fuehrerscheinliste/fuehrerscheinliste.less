@@ -8,7 +8,8 @@
 
 .inhalt {
   width: 100%;
-  max-width: var(--content-width);
+  // Neun Spalten: breiter als üblich, damit am Desktop nichts abgeschnitten wird.
+  max-width: 1600px;
   margin: 0 auto;
   padding: var(--space-lg);
 }
@@ -51,6 +52,14 @@
   color: var(--text-secondary);
 }
 
+.seit {
+  width: 11rem;
+}
+
+.nur-schmal {
+  display: none;
+}
+
 // Breite Tabelle kontrolliert horizontal scrollen statt die Seite zu verbreitern.
 .tabellenbereich {
   max-width: 100%;
@@ -59,7 +68,7 @@
 
 .fuehrerschein-tabelle {
   width: 100%;
-  min-width: 720px;
+  min-width: 1250px;
 }
 
 .nummer-zelle {
@@ -83,12 +92,14 @@
 }
 
 @media (max-width: 780px) {
-  .inhalt {
-    padding: var(--space-md);
+  .nur-breit {
+    display: none;
   }
-}
 
-@media (max-width: 780px) {
+  .nur-schmal {
+    display: inline-flex;
+  }
+
   .inhalt {
     padding: var(--space-md);
   }

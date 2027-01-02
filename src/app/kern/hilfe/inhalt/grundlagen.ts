@@ -14,7 +14,7 @@ export const GRUNDLAGEN = {
         bloecke: [
           {
             punkte: [
-              '**Schnellaktionen** führen direkt zum Erfassen: Kilometer, Fahrzeugcheck, Schaden, Führerscheinkontrolle.',
+              '**Schnellaktionen** führen direkt zum Erfassen: Kilometer, Fahrzeugcheck, Schaden, Führerschein(e) prüfen.',
               '**Wartet auf dich** zeigt offene Aufgaben und Mails im Postfach mit ihrer Anzahl.',
               '**Nächste Dienste** kommt aus dem HiOrg-Kalender.',
               '**Bereiche** öffnet die einzelnen Module.',
@@ -65,6 +65,7 @@ export const GRUNDLAGEN = {
             punkte: [
               'Lager, Artikel und Preiskatalog: jede Änderung.',
               'Offene Ehrungen: Haken und zuständiger OV beim Klick, die Begründung beim Verlassen des Feldes.',
+              'Geprüfte Führerscheine: beim Erkennen der Karte oder beim Klick.',
               'Ausstellende Behörde auf der Führerscheinliste: beim Verlassen des Feldes.',
               'Stufenwechsel, Unterschriften und Angebote eines Vorgangs.',
             ],

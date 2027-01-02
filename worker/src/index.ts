@@ -51,12 +51,18 @@ import {
   verarbeiteTeilnehmendenlisteVorlage,
 } from './teilnehmendenliste-vorlagen';
 import { VORLAGEN_UEBERSICHT_PFAD, verarbeiteVorlagenUebersicht } from './vorlagen-uebersicht';
+import {
+  FUEHRERSCHEIN_LISTE_SENDEN_PFAD,
+  verarbeiteFuehrerscheinListeSenden,
+} from './fuehrerschein-liste-versand';
 import { verarbeiteHiorgApi } from './hiorg-api';
+import { verarbeiteHiorgUeberpruefungen } from './hiorg-ueberpruefungen';
 import {
   HIORG_ANTRAGSDATEN_MUSTER,
   HIORG_CODE_PFAD,
   HIORG_PERSONAL_PFAD,
   HIORG_RUECKRUF_PFAD,
+  HIORG_UEBERPRUEFUNGEN_PFAD,
   HIORG_VERBINDEN_PFAD,
   HIORG_VERBINDUNG_PFAD,
   type HiorgApiKonfiguration,
@@ -268,6 +274,10 @@ export default {
       return verarbeiteHiorgApi(anfrage, umgebung, benutzer);
     }
 
+    if (url.pathname === HIORG_UEBERPRUEFUNGEN_PFAD) {
+      return verarbeiteHiorgUeberpruefungen(anfrage, umgebung, benutzer);
+    }
+
     if (url.pathname.startsWith('/api/hiorg/')) {
       return verarbeiteHiorgKalender(anfrage, umgebung);
     }
@@ -284,6 +294,10 @@ export default {
       url.pathname.startsWith(`${FUEHRERSCHEIN_ANGABEN_PFAD}/`)
     ) {
       return verarbeiteFuehrerscheinAngaben(anfrage, umgebung, benutzer);
+    }
+
+    if (url.pathname === FUEHRERSCHEIN_LISTE_SENDEN_PFAD) {
+      return verarbeiteFuehrerscheinListeSenden(anfrage, umgebung, benutzer);
     }
 
     if (

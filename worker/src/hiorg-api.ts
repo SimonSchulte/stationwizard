@@ -10,6 +10,7 @@ import {
   type HiorgApiKonfiguration,
   leseZugang,
   NICHT_VERBUNDEN,
+  type TokenDaten,
   transportFehler,
   VERBINDUNG_ABGELAUFEN,
   type Zugang,
@@ -131,16 +132,11 @@ export async function verarbeiteHiorgApi(
 
   return fehlerAntwort('API_NICHT_GEFUNDEN', 'API-Endpunkt nicht gefunden.', 404);
 }
-/**
- * Ruft das Personal mit dem gespeicherten Token ab und gibt nur zurück, was `auswahl` aus der
- * Rohantwort heraussucht. `undefined` heißt: unerwartete Form, die ganze Antwort wird verworfen;
- * `null` heißt: die gesuchte Person ist nicht dabei.
- */
-async function personalAbrufen(
+/** Entschlüsseltes, bei Bedarf bereits erneuertes Token der Person oder die fertige Fehlerantwort. */
+export async function gueltigesToken(
   zugang: Zugang,
   email: string,
-  auswahl: (inhalt: unknown) => HiorgPersonAusgabe[] | HiorgAntragsdaten | null | undefined,
-): Promise<Response> {
+): Promise<{ token: TokenDaten; gespeichert: string; erneuert: boolean } | Response> {
   let gespeichert: string | null;
   try {
     gespeichert = await verbindungLesen(zugang.db, email);
@@ -153,20 +149,43 @@ async function personalAbrufen(
     );
   }
   if (gespeichert === null) return NICHT_VERBUNDEN();
-  let token = await entschluesseln(gespeichert, zugang.clientSecret, email);
+  const token = await entschluesseln(gespeichert, zugang.clientSecret, email);
   if (!token) {
     // Etwa nach einem neuen Client-Secret: der alte Stand ist nicht mehr lesbar.
     await verbindungLoeschenStill(zugang.db, email);
     return VERBINDUNG_ABGELAUFEN();
   }
-
-  let erneuert = false;
   if (token.ablaufMs !== null && Date.now() >= token.ablaufMs - ABLAUF_PUFFER_MS) {
     const neu = await erneuern(zugang, email, gespeichert, token);
-    if (neu instanceof Response) return neu;
-    token = neu;
-    erneuert = true;
+    return neu instanceof Response ? neu : { token: neu, gespeichert, erneuert: true };
   }
+  return { token, gespeichert, erneuert: false };
+}
+
+async function personalAbrufen(
+  zugang: Zugang,
+  email: string,
+  auswahl: (inhalt: unknown) => HiorgPersonAusgabe[] | HiorgAntragsdaten | null | undefined,
+): Promise<Response> {
+  const ergebnis = await personalLesen(zugang, email, auswahl);
+  if (ergebnis instanceof Response) return ergebnis;
+  return jsonAntwort(Array.isArray(ergebnis) ? { personen: ergebnis } : ergebnis);
+}
+
+/**
+ * Ruft das Personal mit dem gespeicherten Token ab und gibt nur zurück, was `auswahl` aus der
+ * Rohantwort heraussucht. `undefined` heißt: unerwartete Form, die ganze Antwort wird verworfen;
+ * `null` heißt: die gesuchte Person ist nicht dabei.
+ */
+export async function personalLesen<T extends object>(
+  zugang: Zugang,
+  email: string,
+  auswahl: (inhalt: unknown) => T | null | undefined,
+): Promise<T | Response> {
+  const stand = await gueltigesToken(zugang, email);
+  if (stand instanceof Response) return stand;
+  const { gespeichert, erneuert } = stand;
+  let { token } = stand;
 
   let abruf = await personalAnfordern(token.zugang);
   if (abruf.art === 'nicht-autorisiert' && !erneuert && token.erneuerung) {
@@ -194,7 +213,7 @@ async function personalAbrufen(
       ) {
         return transportFehler('ungueltig');
       }
-      return jsonAntwort(Array.isArray(ergebnis) ? { personen: ergebnis } : ergebnis);
+      return ergebnis;
     }
     case 'nicht-autorisiert':
       await verbindungLoeschenStill(zugang.db, email);

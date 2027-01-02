@@ -31,6 +31,9 @@ function einstellungen(ueberschreibung: Partial<Einstellungen> = {}): Einstellun
     vorgangEmpfaenger: '',
     vorgangVersandweg: 'email-routing',
     vorgangBetreff: 'Schadens- und Verlustmeldung',
+    fuehrerscheinEmpfaenger: '',
+    fuehrerscheinVersandweg: 'email-routing',
+    fuehrerscheinBetreff: 'Führerscheinkontrollliste',
     ...ueberschreibung,
   };
 }

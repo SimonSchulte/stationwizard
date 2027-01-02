@@ -22,7 +22,7 @@ Prüfungen und offene Abnahmegrenzen.
   (fachübergreifend), reine Berechnungen eine Funktion mit eigenem Test. Beispiele:
   `einsatz/components/` (`PositionZeile`, `StaerkeBlock`, `QualifikationsChips`,
   `AnforderungsAuswahl`, `PostenSchiene`, `Helferpool`, `BesetzungsBand`, `KuerzelAvatar`), `personal/components/` (`AuszeichnungsGruppe`, `StundenZelle`,
-  `StundenImport`, `BehoerdeFeld`, `NummerScanner`, `ListenKopfdaten`, `TeilnehmendenAuswahl`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`),
+  `StundenImport`, `BehoerdeFeld`, `PruefStatus`, `NummerScanner`, `ListenKopfdaten`, `TeilnehmendenAuswahl`), `ausbildung/components/` (`MonatsNavigation`, `HiorgEbenenAuswahl`),
   `kern/` (`Seitenkopf`, `Datumsblock`, `MeldungsDienst`/`Meldung`, `Leerzustand`, `Ladeanzeige`, `Suchfeld`,
   `Verbindungsstatus`, `StatusChip`, `HilfeKnopf`, `Filterbereich`, `schmalerBildschirm()`, `zurueckZiel()`, LESS-Vorlagen
   `kopfleiste.less`, `marke.less`, `tabelle-karten.less`), `fahrzeuge/components/FahrzeugZeile`.
@@ -123,7 +123,7 @@ Prüfungen und offene Abnahmegrenzen.
   `--ci-red` (Kontrast). Jede Ziehgeste braucht einen Weg per Tipp und Tastatur.
 - **Navigation**: Der Name eines Bereichs mit `link` öffnet dessen Seite, erst der Pfeil daneben klappt auf.
   Seiten mit mehreren Einstiegen nehmen als Zurück-Ziel `zurueckZiel()`.
-- **Startseite**: Schnellaktionen (Kilometer, Fahrzeugcheck, Schaden, Führerscheinkontrolle), Offenes, nächste HiOrg-Einträge, Bereiche. Die ersten
+- **Startseite**: Schnellaktionen (Kilometer, Fahrzeugcheck, Schaden, Führerschein(e) prüfen), Offenes, nächste HiOrg-Einträge, Bereiche. Die ersten
   Aktionen führen über `/fahrzeuge/liste?zweck=kilometer|schaden` mit einem Tipp zum Fahrzeug.
 - Ausbildungs-`mobilAnsicht` und die untere Navigation bei kleinen Displays erhalten.
   Das Raster der Monatsansicht (gebaut aus `baueWochenraster()`, eine Zeile je Kalenderwoche
@@ -296,11 +296,14 @@ Prüfungen und offene Abnahmegrenzen.
 | `/api/hiorg/verbindung/code`                        | POST                | HiOrg-Server-API: kopierte Access-Callback-Adresse einlösen (manueller Rückruf)                        |
 | `/api/hiorg/personal`                               | GET                 | HiOrg-Server-API: aktives Personal, feste kleine Feldauswahl                                           |
 | `/api/hiorg/personal/<Id>/antragsdaten`             | GET                 | Nur Anrede, Straße, PLZ, Ort, Geburtsdatum genau einer Person; nur für den Ehrungsantrag               |
+| `/api/hiorg/fuehrerscheinueberpruefungen`           | POST                | Datum der letzten „Führerscheinüberprüfung“ für höchstens 30 HiOrg-Ids; nur lesend                     |
 | `/hiorg/verbinden`, `/hiorg/rueckruf`               | GET                 | OAuth-Seitenaufrufe (hinter Access); Token bleiben im Worker                                           |
 | `/api/personal/fuehrerschein-vorlage`               | GET / PUT           | Word-Vorlage der Führerscheinliste: Metadaten bzw. Ersetzen; Update nur mit `If-Match`                 |
 | `/api/personal/fuehrerschein-vorlage/datei`         | GET                 | Rohinhalt der Vorlage; der Worker liest ihn nie, er verwahrt sie nur                                   |
-| `/api/personal/fuehrerschein-angaben`               | GET                 | Ausstellende Behörde je HiOrg-Id, alle in einem Aufruf                                                 |
+| `/api/personal/fuehrerschein-angaben`               | GET                 | Behörde und letzte Prüfung je HiOrg-Id, in einem Aufruf                                                |
 | `/api/personal/fuehrerschein-angaben/<HiOrg-Id>`    | PUT                 | Setzt oder löscht (`null`) die ausstellende Behörde; ohne Version                                      |
+| `/api/personal/fuehrerschein-angaben/<Id>/pruefung` | PUT / DELETE        | Prüfung erfassen (Zeit und Person setzt der Worker) bzw. eine von heute zurücknehmen; ohne Körper      |
+| `/api/personal/fuehrerschein-kontrollliste/senden`  | POST                | Sendet die seit `seit` Geprüften an die gespeicherte Adresse; kein Empfängerfeld                       |
 | `/api/personal/ehrungen`                            | GET                 | Ehrungen aller Personen mit Version je Person                                                          |
 | `/api/personal/ehrungen/<UUID>`                     | PUT / DELETE        | Erhaltene Auszeichnungen, Eintrittsdatum, Verdienste; Update nur mit `If-Match`                        |
 | `/api/personal/ehrungen/import`                     | POST                | Sammelimport für Stunden bzw. Eintrittsdaten; Ergebnis je Eintrag                                      |
@@ -904,7 +907,8 @@ Grund, hier nicht zu prüfen, aber ehrlich zu benennen. Die **Organisationsstamm
 (`organisationLandesverband`, `organisationRegionalverband`, Reiter „Organisationsstammdaten“)
 sind die zweite geschützte Gruppe mit `ORGANISATION_ROLLEN = ['zugfuehrung']`; Migration
 `0019_ehrungsantrag.sql` legt den Startbestand „Nordrhein-Westfalen“/„Ostwestfalen“ an. Sie
-stehen im Ehrungsantrag (siehe unten).
+stehen im Ehrungsantrag (siehe unten). Ebenfalls nur die Zugführung ändert `fuehrerscheinEmpfaenger`, `fuehrerscheinVersandweg` und
+`fuehrerscheinBetreff` (`FUEHRERSCHEIN_ROLLEN`).
 
 Der Mailversand (`worker/src/mail-versand.ts`) ist ein Vertrag mit zwei Adaptern:
 `email-routing` über das `send_email`-Binding (in `wrangler.toml` bewusst auskommentiert,
@@ -1084,13 +1088,21 @@ für alle anderen gäbe es nichts einzutragen.
 
 Die **ausstellende Behörde** liefert HiOrg nicht. Sie liegt je HiOrg-Id in `fuehrerschein_angaben` (`BENUTZER_DB`,
 Migration `0032`, `worker/src/fuehrerschein-angaben.ts`, Konzept `docs/konzept-fuehrerscheinkontrolle.md`) – ohne Name,
-Nummer oder Datum des Führerscheins und ohne Version (idempotenter Einzelwert). Weitere Zusatzangaben werden eine eigene
-Spalte, keine frei benannten Felder; das Löschen mit `null` entfernt derzeit die ganze Zeile. Erfasst wird sie auf der
+Nummer oder Ausstellungsdatum des Führerscheins und ohne Version (idempotenter Einzelwert). Weitere Zusatzangaben werden eine eigene
+Spalte, keine frei benannten Felder; das Löschen mit `null` entfernt die Zeile nur, wenn auch keine Prüfung erfasst ist. Erfasst wird sie auf der
 Führerscheinliste (`BehoerdeFeld`, Speichern beim Verlassen des Feldes) nur bei Personen mit Führerscheinnummer. Die
 Ortsspalte der Vorlage ist kein Formularfeld, deshalb ergänzt `zellenTextErgaenzen()` dort einen Textlauf; ohne Angabe
-bleibt sie frei. Das Abhaken der Kontrolle bleibt auf dem Papier.
+bleibt sie frei.
 
-„Mit Kamera suchen“ (`NummerScanner`) liest die Nummer mit `tesseract.js` im Browser und zeigt die passende Person. Danach vergleicht er das
+**Erfasste Prüfungen** (Konzept ebd., Abschnitt „Erfasste Prüfungen“, Migration `0034`): Beim Scannen erfasst die Seite je HiOrg-Id Zeitpunkt
+und Person der letzten Prüfung (`FuehrerscheinPruefungenStore`); beides setzt der Worker, am selben Berliner Tag zählt die erste. Automatisch nur
+bei sicherer Nummer ohne abweichendes Ausstellungsdatum (`NummerScanner.sicherErkannt`), sonst per Knopf. Die Prüfung davor bleibt allein für „Rückgängig“
+(nur am selben Tag) erhalten, eine Historie gibt es nicht. Die Spalte „Letzte Dokumentation (HiOrg-Server)“ liest `hiorg-ueberpruefungen.ts` blockweise
+(30 Ids, Blöcke nacheinander); die HiOrg-Antwort enthält auch ärztliche Untersuchungen, deshalb verlässt nur das eine Datum den Worker. Scope und
+Bezeichnung sind nicht gegen die echte API belegt; ein 401/403 trennt die Verbindung dort bewusst nicht. Die Kontrollliste per E-Mail
+(`fuehrerschein-liste-versand.ts`) enthält nie Führerscheinnummern, ihr Empfänger steht nur in der Systemkonfiguration. Die Unterschrift bleibt auf dem Papier.
+
+„Führerscheine scannen“ (`NummerScanner`) liest die Nummer mit `tesseract.js` im Browser und zeigt die passende Person. Danach vergleicht er das
 Ausstellungsdatum (Feld 4a) mit HiOrg (`ausstellungsdatum-lesen.ts`; nur Anzeige, nichts wird gespeichert; eine Abweichung erst nach zwei gleichen Lesungen). Fehlt die ausstellende
 Behörde, liest er auch Feld 4c und schlägt sie vor, gespeichert wird erst mit „Übernehmen und weiter“ (nur bei sicherem Nummerntreffer im selben Bild, zwei gleiche Lesungen, nie über einen erfassten Wert). Programm
 und Sprachdaten liefert die App selbst unter `/texterkennung/` aus (`angular.json`), nie ein Fremdserver; Bilder verlassen das

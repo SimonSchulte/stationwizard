@@ -67,6 +67,10 @@ export interface Einstellungen {
   vorgangEmpfaenger: string;
   vorgangVersandweg: Versandweg;
   vorgangBetreff: string;
+  /** Empfänger der Führerscheinkontrollliste; leer heißt nicht festgelegt, der Versand ist gesperrt. */
+  fuehrerscheinEmpfaenger: string;
+  fuehrerscheinVersandweg: Versandweg;
+  fuehrerscheinBetreff: string;
 }
 
 /**
@@ -80,6 +84,9 @@ export const ORGANISATION_ROLLEN: readonly string[] = ['zugfuehrung'];
 
 /** Hauptrollen, die die Einstellungen der Vorgänge ändern dürfen; Einblendregel wie oben. */
 export const VORGANG_ROLLEN: readonly string[] = ['zugfuehrung'];
+
+/** Hauptrollen, die den Versand der Führerscheinkontrollliste ändern dürfen; Einblendregel wie oben. */
+export const FUEHRERSCHEIN_ROLLEN: readonly string[] = ['zugfuehrung'];
 
 /** Ob ein Versandweg am Worker tatsächlich eingerichtet ist. */
 export interface VersandwegStatus {

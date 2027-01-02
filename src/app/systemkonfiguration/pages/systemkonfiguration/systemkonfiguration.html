@@ -158,6 +158,50 @@
             (wertChange)="vorgangVersandwegAendern($event)"
             [eingerichtet]="eingerichteteWege()"
           />
+
+          <h2 class="gruppentitel">Führerscheinkontrollliste</h2>
+          <p class="beschreibung">
+            Die Liste der geprüften Führerscheine geht nur an diese Adresse.
+          </p>
+
+          @if (!darfFuehrerscheinAendern()) {
+            <app-meldung art="info"
+              >Führerscheinkontrollliste nur lesbar: dafür fehlt die Rolle
+              „Zugführung".</app-meldung
+            >
+          }
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>Empfänger der Führerscheinkontrollliste</mat-label>
+            <input
+              matInput
+              type="email"
+              autocomplete="off"
+              [disabled]="!darfFuehrerscheinAendern()"
+              [value]="werte.fuehrerscheinEmpfaenger"
+              (input)="fuehrerscheinAendern('fuehrerscheinEmpfaenger', $any($event.target).value)"
+              placeholder="fuehrerscheine@example.org"
+            />
+            <mat-hint>Leer lassen sperrt den Versand.</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="feld">
+            <mat-label>Betreff</mat-label>
+            <input
+              matInput
+              [disabled]="!darfFuehrerscheinAendern()"
+              [value]="werte.fuehrerscheinBetreff"
+              (input)="fuehrerscheinAendern('fuehrerscheinBetreff', $any($event.target).value)"
+            />
+            <mat-hint>Der Zeitraum wird automatisch angehängt.</mat-hint>
+          </mat-form-field>
+
+          <app-versandweg-auswahl
+            [gesperrt]="!darfFuehrerscheinAendern()"
+            [wert]="werte.fuehrerscheinVersandweg"
+            (wertChange)="fuehrerscheinVersandwegAendern($event)"
+            [eingerichtet]="eingerichteteWege()"
+          />
         </div>
       }
 

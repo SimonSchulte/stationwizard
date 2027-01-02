@@ -82,6 +82,11 @@
               </span>
             }
           }
+          @if (nurVonHand()) {
+            <span class="hinweis"
+              >Wird nicht automatisch erfasst. Bitte vergleichen und dann selbst erfassen.</span
+            >
+          }
           @if (zusatz(); as vorlage) {
             <ng-container
               [ngTemplateOutlet]="vorlage"

@@ -42,10 +42,10 @@ const SCHNELLAKTIONEN: readonly Kachel[] = [
     text: 'Fahrzeug wählen, Meldung ausfüllen',
   },
   {
-    titel: 'Führerscheine kontrollieren',
+    titel: 'Führerschein(e) prüfen',
     icon: 'drive_eta',
     ziel: '/personal/fuehrerscheine',
-    text: 'Liste erzeugen, Karte per Kamera finden',
+    text: 'Karten scannen, Liste senden',
   },
 ];
 

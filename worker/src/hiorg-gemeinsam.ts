@@ -31,16 +31,26 @@ export const HIORG_PERSONAL_PFAD = '/api/hiorg/personal';
 export const HIORG_ANTRAGSDATEN_MUSTER =
   /^\/api\/hiorg\/personal\/([A-Za-z0-9_-]{1,128})\/antragsdaten$/;
 
+/** Datum der letzten Führerscheinüberprüfung je Person (`hiorg-ueberpruefungen.ts`). */
+export const HIORG_UEBERPRUEFUNGEN_PFAD = '/api/hiorg/fuehrerscheinueberpruefungen';
+/** Dieselbe Form, die `filterePersonal()` für HiOrg-Ids verlangt. */
+export const HIORG_ID_MUSTER = /^[A-Za-z0-9_-]{1,128}$/;
+
 /** Feste Ziele aus der offiziellen OpenAPI-Beschreibung; nie aus Konfiguration abgeleitet. */
 export const HIORG_AUTORISIERUNG_URL = 'https://api.hiorg-server.de/oauth/v1/authorize';
 export const HIORG_TOKEN_URL = 'https://api.hiorg-server.de/oauth/v1/token';
 /** Nur aktive Konten; `filter[status]` ist ein dokumentierter Parameter von `GET /personal`. */
 export const HIORG_PERSONAL_URL =
   'https://api.hiorg-server.de/core/v1/personal?filter%5Bstatus%5D=aktiv';
+/** Dahinter steht `/<Id>/ueberpruefungen`; laut offizieller Beschreibung nur je Person abrufbar. */
+export const HIORG_PERSONEN_BASIS = 'https://api.hiorg-server.de/core/v1/personal';
 /** Genau die für den Client freigegebenen Scopes. */
 export const HIORG_SCOPE = 'openid personal:read';
 
 export const HIORG_ZEITLIMIT_MS = 15_000;
+/** Kürzer als beim Personal: eine Anfrage ruft mehrere Personen nacheinander ab. */
+export const HIORG_UEBERPRUEFUNG_ZEITLIMIT_MS = 4_000;
+export const MAX_HIORG_UEBERPRUEFUNGEN_ANTWORT_BYTES = 256 * 1024;
 export const MAX_HIORG_TOKEN_ANTWORT_BYTES = 64 * 1024;
 export const MAX_HIORG_PERSONAL_ANTWORT_BYTES = 8 * 1024 * 1024;
 

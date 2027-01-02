@@ -23,6 +23,9 @@ const ANTWORT = {
     vorgangEmpfaenger: '',
     vorgangVersandweg: 'email-routing',
     vorgangBetreff: 'Schadens- und Verlustmeldung',
+    fuehrerscheinEmpfaenger: '',
+    fuehrerscheinVersandweg: 'email-routing',
+    fuehrerscheinBetreff: 'Führerscheinkontrollliste',
   },
   versandwege: [
     { weg: 'email-routing', verfuegbar: true },

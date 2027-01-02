@@ -146,6 +146,20 @@ export function istHiorgPerson(wert: unknown): wert is HiorgPerson {
   );
 }
 
+/** Obergrenze des Workers (`MAX_PERSONEN_JE_ABRUF` in `worker/src/hiorg-ueberpruefungen.ts`). */
+const UEBERPRUEFUNGEN_JE_ABRUF = 30;
+
+function istUeberpruefung(
+  wert: unknown,
+): wert is { hiorgId: string; letztePruefung: string | null } {
+  return (
+    istObjekt(wert) &&
+    istText(wert['hiorgId']) &&
+    (wert['letztePruefung'] === null ||
+      (istText(wert['letztePruefung']) && /^\d{4}-\d{2}-\d{2}$/.test(wert['letztePruefung'])))
+  );
+}
+
 @Injectable({ providedIn: 'root' })
 export class HiorgPersonalService {
   private readonly worker = inject(WorkerClient);
@@ -213,6 +227,28 @@ export class HiorgPersonalService {
       throw new WorkerFehler('Der Server hat keine gültigen Antragsdaten geliefert.', 502);
     }
     return antwort;
+  }
+
+  /**
+   * In HiOrg dokumentierte letzte Führerscheinüberprüfung je Person, blockweise: HiOrg gibt sie nur
+   * einzeln je Person heraus. Die Blöcke laufen nacheinander, damit nicht mehrere Anfragen
+   * gleichzeitig dasselbe Token erneuern. Wen HiOrg nicht beantwortet, der fehlt im Block.
+   */
+  async *fuehrerscheinpruefungenLaden(
+    ids: readonly string[],
+  ): AsyncGenerator<ReadonlyMap<string, string | null>> {
+    for (let start = 0; start < ids.length; start += UEBERPRUEFUNGEN_JE_ABRUF) {
+      const antwort = await this.worker.json<unknown>('/api/hiorg/fuehrerscheinueberpruefungen', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: ids.slice(start, start + UEBERPRUEFUNGEN_JE_ABRUF) }),
+      });
+      const liste = istObjekt(antwort) ? antwort['ueberpruefungen'] : undefined;
+      if (!Array.isArray(liste) || !liste.every(istUeberpruefung)) {
+        throw new WorkerFehler('Der Server hat keine gültigen Überprüfungen geliefert.', 502);
+      }
+      yield new Map(liste.map((eintrag) => [eintrag.hiorgId, eintrag.letztePruefung]));
+    }
   }
 
   /** Manueller Rückruf: die aus dem Anmelde-Tab kopierte Adresse an den Worker geben. */

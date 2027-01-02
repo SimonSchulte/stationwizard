@@ -59,6 +59,10 @@ export interface Einstellungen {
   vorgangEmpfaenger: string;
   vorgangVersandweg: Versandweg;
   vorgangBetreff: string;
+  /** Empfänger der Führerscheinkontrollliste; leer heißt „noch nicht festgelegt“. */
+  fuehrerscheinEmpfaenger: string;
+  fuehrerscheinVersandweg: Versandweg;
+  fuehrerscheinBetreff: string;
 }
 
 /**
@@ -74,6 +78,9 @@ const ORGANISATION_ROLLEN: readonly string[] = ['zugfuehrung'];
 
 /** Die Meldung an die empfangende Stelle zu verschicken und ihre Vorbelegung zu bestimmen, ist Führungssache. */
 const VORGANG_ROLLEN: readonly string[] = ['zugfuehrung'];
+
+/** Die Kontrollliste nennt Personen; wohin sie geht, entscheidet die Zugführung. */
+const FUEHRERSCHEIN_ROLLEN: readonly string[] = ['zugfuehrung'];
 
 const EINHEIT_GRENZE = 40;
 const EMPFAENGER_MAX = 5;
@@ -280,6 +287,24 @@ const EINSTELLUNGEN: { [S in keyof Einstellungen]: Beschreibung<S> } = {
     standard: 'Schadens- und Verlustmeldung',
     pruefe: pruefeBetreff,
     erfordertRolle: VORGANG_ROLLEN,
+  },
+  fuehrerscheinEmpfaenger: {
+    schluessel: 'fuehrerschein_empfaenger',
+    standard: '',
+    pruefe: pruefeEmpfaenger,
+    erfordertRolle: FUEHRERSCHEIN_ROLLEN,
+  },
+  fuehrerscheinVersandweg: {
+    schluessel: 'fuehrerschein_versandweg',
+    standard: 'email-routing',
+    pruefe: (wert) => (istVersandweg(wert) ? wert : null),
+    erfordertRolle: FUEHRERSCHEIN_ROLLEN,
+  },
+  fuehrerscheinBetreff: {
+    schluessel: 'fuehrerschein_betreff',
+    standard: 'Führerscheinkontrollliste',
+    pruefe: pruefeBetreff,
+    erfordertRolle: FUEHRERSCHEIN_ROLLEN,
   },
 };
 

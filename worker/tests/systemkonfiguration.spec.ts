@@ -40,6 +40,9 @@ const VORGANG_STANDARD = {
   vorgangEmpfaenger: '',
   vorgangVersandweg: 'email-routing',
   vorgangBetreff: 'Schadens- und Verlustmeldung',
+  fuehrerscheinEmpfaenger: '',
+  fuehrerscheinVersandweg: 'email-routing',
+  fuehrerscheinBetreff: 'Führerscheinkontrollliste',
 };
 
 const VOLLSTAENDIG = {

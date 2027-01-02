@@ -1,6 +1,9 @@
 import { istUmleitung, redigiere, ursachenText } from './diagnose';
 import {
   HIORG_PERSONAL_URL,
+  HIORG_PERSONEN_BASIS,
+  HIORG_UEBERPRUEFUNG_ZEITLIMIT_MS,
+  MAX_HIORG_UEBERPRUEFUNGEN_ANTWORT_BYTES,
   HIORG_TOKEN_URL,
   HIORG_ZEITLIMIT_MS,
   istSauber,
@@ -165,7 +168,7 @@ function leseTokenAntwort(inhalt: unknown): TokenDaten | undefined {
   };
 }
 
-type PersonalAbruf =
+export type HiorgAbruf =
   | { art: 'erfolg'; inhalt: unknown }
   | {
       art:
@@ -180,13 +183,35 @@ type PersonalAbruf =
         | 'ungueltig';
     };
 
-export async function personalAnfordern(zugangstoken: string): Promise<PersonalAbruf> {
+export function personalAnfordern(zugangstoken: string): Promise<HiorgAbruf> {
+  return lesend(HIORG_PERSONAL_URL, zugangstoken, MAX_HIORG_PERSONAL_ANTWORT_BYTES);
+}
+
+/** Alle regelmäßigen Überprüfungen einer Person; die Id ist bereits auf `HIORG_ID_MUSTER` geprüft. */
+export function ueberpruefungenAnfordern(
+  zugangstoken: string,
+  personId: string,
+): Promise<HiorgAbruf> {
+  return lesend(
+    `${HIORG_PERSONEN_BASIS}/${personId}/ueberpruefungen`,
+    zugangstoken,
+    MAX_HIORG_UEBERPRUEFUNGEN_ANTWORT_BYTES,
+    HIORG_UEBERPRUEFUNG_ZEITLIMIT_MS,
+  );
+}
+
+async function lesend(
+  adresse: string,
+  zugangstoken: string,
+  hoechstgroesse: number,
+  zeitlimitMs = HIORG_ZEITLIMIT_MS,
+): Promise<HiorgAbruf> {
   const abbruch = new AbortController();
-  const zeitlimit = setTimeout(() => abbruch.abort(), HIORG_ZEITLIMIT_MS);
+  const zeitlimit = setTimeout(() => abbruch.abort(), zeitlimitMs);
   try {
     let antwort: Response;
     try {
-      antwort = await fetch(HIORG_PERSONAL_URL, {
+      antwort = await fetch(adresse, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${zugangstoken}`,
@@ -212,11 +237,7 @@ export async function personalAnfordern(zugangstoken: string): Promise<PersonalA
       if (antwort.status === 423) return { art: 'gesperrt' };
       return { art: 'abgelehnt' };
     }
-    const gelesen = await leseJsonBegrenzt(
-      antwort,
-      MAX_HIORG_PERSONAL_ANTWORT_BYTES,
-      abbruch.signal,
-    );
+    const gelesen = await leseJsonBegrenzt(antwort, hoechstgroesse, abbruch.signal);
     if (abbruch.signal.aborted) return { art: 'zeitlimit' };
     if (!gelesen.erfolg) return { art: gelesen.ursache === 'zu-gross' ? 'zu-gross' : 'ungueltig' };
     return { art: 'erfolg', inhalt: gelesen.inhalt };

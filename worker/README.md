@@ -306,6 +306,18 @@ ausstellende Behörde, die HiOrg nicht liefert. `GET /api/personal/fuehrerschein
 `FUEHRERSCHEIN_ANGABEN_KONFIGURATION_FEHLT` (503), `…_PFAD_UNGUELTIG` (404), `…_UNGUELTIG` und `…_DATEI_UNLESBAR` (400),
 `…_DATEI_ZU_GROSS` (413), `…_INHALTSTYP_UNGUELTIG` (415), `…_DB_FEHLER` (502, auch bei fehlender Migration).
 
+Migration `0034_fuehrerschein_pruefungen.sql` ergänzt die letzte in der App erfasste Prüfung (Zeitpunkt, Person) und die
+davor. `PUT …/<HiOrg-Id>/pruefung` (ohne Körper) erfasst mit Serverzeit und geprüfter Anmeldung, am selben Berliner Tag
+zählt die erste; `DELETE` nimmt nur eine Prüfung von heute zurück, sonst 409 `FUEHRERSCHEIN_PRUEFUNG_NICHT_VON_HEUTE`.
+
+`fuehrerschein-liste-versand.ts`: `POST /api/personal/fuehrerschein-kontrollliste/senden` mit `{ "seit": "JJJJ-MM-TT" }` sendet
+die Geprüften an `fuehrerscheinEmpfaenger` der Systemkonfiguration. Namen kommen aus der HiOrg-Verbindung der sendenden
+Person. Codes: `FUEHRERSCHEIN_LISTE_EMPFAENGER_FEHLT` und `…_LEER` (409), `…_UNGUELTIG` (400), `…_FEHLER` (502), dazu die `MAIL_…`-Codes.
+
+`hiorg-ueberpruefungen.ts`: `POST /api/hiorg/fuehrerscheinueberpruefungen` mit `{ "ids": [höchstens 30] }` liest je Person
+`/core/v1/personal/<Id>/ueberpruefungen` und gibt nur das Datum der letzten „Führerscheinüberprüfung“ weiter. Den nötigen
+Scope nennt die HiOrg-Dokumentation nicht; 401/403 wird `HIORG_UEBERPRUEFUNGEN_NICHT_ERLAUBT` (403) und trennt die Verbindung nicht.
+
 ### Angebotswesen (D1)
 
 `ANGEBOTSWESEN_DB` bindet eine eigene D1-Datenbank `stationwizard-angebotswesen` (getrennt

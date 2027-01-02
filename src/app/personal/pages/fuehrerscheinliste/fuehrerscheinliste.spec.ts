@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { zipLesen, zipSchreiben } from '../../../kern/dateien/zip';
 import { WorkerClient } from '../../../kern/worker-client';
@@ -51,7 +52,7 @@ async function vorlageDatei(): Promise<ArrayBuffer> {
 function aufbauen(antworten: Record<string, unknown>, anfragen?: WorkerClient['anfragen']) {
   const json = vi.fn(async (pfad: string, _optionen?: RequestInit) => antworten[pfad]);
   TestBed.configureTestingModule({
-    providers: [{ provide: WorkerClient, useValue: { json, anfragen } }],
+    providers: [provideRouter([]), { provide: WorkerClient, useValue: { json, anfragen } }],
   });
   const seite = TestBed.runInInjectionContext(() => new Fuehrerscheinliste());
   return { seite, json };
@@ -238,13 +239,23 @@ describe('Fuehrerscheinliste', () => {
       },
     });
 
-    function mitAngaben(angaben: unknown) {
+    function mitAngaben(angaben: { angaben: object[] } | { unerwartet: true }) {
       return aufbauen({
         '/api/hiorg/verbindung': { eingerichtet: true, verbunden: true, modus: 'manuell' },
         '/api/hiorg/personal': {
           personen: [person('a', 'N1'), person('b', 'N2'), person('c', null)],
         },
-        [PFAD]: angaben,
+        [PFAD]:
+          'angaben' in angaben
+            ? {
+                angaben: angaben.angaben.map((a) => ({
+                  ausstellungsbehoerde: null,
+                  geprueftAm: null,
+                  geprueftVon: null,
+                  ...a,
+                })),
+              }
+            : angaben,
       });
     }
 
@@ -333,6 +344,78 @@ describe('Fuehrerscheinliste', () => {
       expect(seite.fehler()).toBe('');
       expect(seite.behoerdenFehler()).not.toBe('');
       expect(seite.behoerden()).toBeNull();
+    });
+
+    it('filtert nach erfasster Prüfung ab dem gewählten Tag', async () => {
+      const { seite } = mitAngaben({
+        angaben: [
+          { hiorgId: 'a', geprueftAm: '2026-12-30T10:00:00.000Z', geprueftVon: 'x@example.test' },
+        ],
+      });
+      await seite.laden();
+      seite.pruefFilter.set('erfasst');
+      expect(seite.gefiltert()).toEqual([]);
+      seite.seitAendern(new Date(2026, 11, 30));
+      expect(seite.gefiltert().map((p) => p.id)).toEqual(['a']);
+      expect(seite.anzahlSeit()).toBe(1);
+      seite.pruefFilter.set('offen');
+      // „c“ hat keine Nummer und wird deshalb nicht geprüft.
+      expect(seite.gefiltert().map((p) => p.id)).toEqual(['b']);
+    });
+
+    it('erfasst eine Prüfung und nennt Personen, bei denen das nicht gelang', async () => {
+      const { seite, json } = mitAngaben({ angaben: [] });
+      await seite.laden();
+      const jetzt = new Date().toISOString();
+      json.mockRejectedValueOnce(new Error('Nicht erreichbar.'));
+      await seite.pruefungen.erfassen('a');
+      expect(seite.nichtGespeichert()).toBe('a Muster');
+
+      json.mockResolvedValue({ hiorgId: 'a', geprueftAm: jetzt, geprueftVon: 'x@example.test' });
+      await seite.pruefungen.erneutSpeichern();
+      expect(seite.nichtGespeichert()).toBe('');
+      expect(seite.pruefungen.erfasst()?.get('a')?.am).toBe(jetzt);
+
+      json.mockClear();
+      await seite.pruefungen.erfassen('a');
+      expect(json).not.toHaveBeenCalled();
+    });
+
+    it('zeigt das HiOrg-Datum, „–“ ohne Eintrag und nichts Erfundenes bei fehlender Antwort', async () => {
+      const { seite, json } = mitAngaben({ angaben: [] });
+      await seite.laden();
+      json.mockResolvedValue({
+        ueberpruefungen: [{ hiorgId: 'a', letztePruefung: '2026-07-10' }],
+      });
+      await seite.hiorgPruefungenLaden();
+      const [a, b] = seite.personen();
+      expect(seite.hiorgPruefung(a!)).toBe('10.07.2026');
+      expect(seite.hiorgPruefung(b!)).toBeNull();
+      expect(json).toHaveBeenLastCalledWith(
+        '/api/hiorg/fuehrerscheinueberpruefungen',
+        expect.objectContaining({ body: JSON.stringify({ ids: ['a', 'b'] }) }),
+      );
+    });
+
+    it('zeigt beide Prüfspalten nebeneinander', async () => {
+      const { json } = mitAngaben({
+        angaben: [
+          { hiorgId: 'a', geprueftAm: '2026-12-30T10:00:00.000Z', geprueftVon: 'x@example.test' },
+        ],
+      });
+      const antworten = json.getMockImplementation()!;
+      json.mockImplementation(async (pfad) =>
+        pfad === '/api/hiorg/fuehrerscheinueberpruefungen'
+          ? { ueberpruefungen: [{ hiorgId: 'a', letztePruefung: '2026-07-10' }] }
+          : antworten(pfad),
+      );
+      const ansicht = TestBed.createComponent(Fuehrerscheinliste);
+      await vi.waitFor(async () => {
+        await ansicht.whenStable();
+        const zeile = (ansicht.nativeElement as HTMLElement).querySelector('tbody tr');
+        expect(zeile?.textContent).toContain('30.12.2026');
+        expect(zeile?.textContent).toContain('10.07.2026');
+      });
     });
   });
 });

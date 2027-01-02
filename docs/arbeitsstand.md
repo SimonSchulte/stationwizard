@@ -4079,3 +4079,23 @@ Behörde schon erfasst ist (`docs/konzept-fuehrerscheinkontrolle.md`, Abschnitt 
 Migration. In Chromium (1280 und 390 px) mit künstlichem Kamerabild erfundener Karten und echter Texterkennung geprüft:
 Übereinstimmung (gerade und schräg), Abweichung, fehlendes HiOrg-Datum, gleichzeitig gelesene Behörde. **Nicht geprüft:**
 echte Karten, echte Handykameras, Safari.
+
+## Führerscheine scannen und als geprüft erfassen – 2027-01-02
+
+Schnellaktion „Führerschein(e) prüfen“, automatische Erfassung beim Scannen, Spalten „Zuletzt erfasst“ und „Letzte
+Dokumentation (HiOrg-Server)“, Filter nach Prüftag, Versand der Kontrollliste (`docs/konzept-fuehrerscheinkontrolle.md`,
+Abschnitt „Erfasste Prüfungen“). Migration `0034_fuehrerschein_pruefungen.sql` (`BENUTZER_DB`)
+ist seit 2027-01-02 produktiv eingespielt. Den Empfänger trägt die Zugführung in
+der Systemkonfiguration ein.
+
+In Chromium (1400 und 390 px) mit erfundenen Daten, künstlichem Kamerabild und echter Texterkennung geprüft: automatische
+Erfassung, keine Erfassung bei unsicherer Nummer, Filter, Versanddialog, Einstellungen. Die Serverantworten waren dabei
+nachgestellt. **Nicht geprüft:** der echte HiOrg-Abruf der Überprüfungen (Scope und Bezeichnung unbelegt), echter
+Mailversand, echte Karten und Handykameras, Safari.
+
+## Datumsvergleich beim Scannen beschleunigt – 2027-01-02
+
+Ausstellungsdatum und Behörde liest der Scanner zuerst aus demselben Kamerabild wie die Nummer; die deutsche Texterkennung
+lädt beim Kamerastart (`docs/konzept-fuehrerscheinkontrolle.md`, „Tempo“). In Chromium mit künstlichem Kamerabild
+und verzögert gelieferten Sprachdaten geprüft: Wird die Karte direkt nach dem Treffer weggenommen, war das Datum vorher „nicht lesbar“, jetzt
+stimmt der Vergleich. **Nicht geprüft:** Tempo auf echten Handys, echte Karten.
