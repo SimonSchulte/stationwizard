@@ -1,143 +1,166 @@
-<p class="beschreibung">
-  Der Bericht listet Fahrzeuge mit letztem Stand, Ablesedatum, Jahresbilanz und Ampel. Er wird
-  ausschließlich hier von Hand ausgelöst; einen Zeitplan gibt es noch nicht. Gesendet wird an die
-  <strong>gespeicherte</strong> Adresse aus Systemkonfiguration → E-Mail, immer über den gesamten
-  Fuhrpark – unabhängig von der Anzeigefilterung unten.
-</p>
-
-@if (berichtLaedt()) {
-  <app-ladeanzeige text="Bericht wird berechnet …" />
-}
-@if (berichtFehler()) {
-  <app-meldung art="fehler">{{ berichtFehler() }}</app-meldung>
-}
-
-@if (bericht(); as daten) {
-  <mat-checkbox
-    class="filter-checkbox"
-    [checked]="alleFahrzeugeAnzeigen()"
-    (change)="alleFahrzeugeAnzeigen.set($event.checked)"
+<app-seitenkopf
+  hilfe="kilometeruebersicht"
+  titel="Kilometerübersicht"
+  icon="speed"
+  zurueck="/fahrzeuge"
+  zurueckText="Zurück zu den Fahrzeugen"
+>
+  <button
+    matIconButton
+    type="button"
+    aria-label="Bericht aktualisieren"
+    matTooltip="Bericht aktualisieren"
+    [disabled]="berichtLaedt()"
+    (click)="vorschauLaden()"
   >
-    Alle Fahrzeuge anzeigen (auch ohne vorgeschriebene Laufleistung)
-  </mat-checkbox>
-
-  <p class="kennzahlen">
-    Stichtag {{ datum(daten.stichtag) }} · Bezugsjahr {{ daten.jahr }} ·
-    {{ angezeigteZeilen().length }} Fahrzeuge · {{ angezeigteOhneAblesung() }} ohne Ablesung ·
-    {{ angezeigteUnterSoll() }} unter Jahressoll
-  </p>
-
-  @if (angezeigteZeilen().length === 0) {
-    <app-leerzustand
-      kompakt
-      [titel]="
-        alleFahrzeugeAnzeigen()
-          ? 'Es sind keine Fahrzeuge erfasst.'
-          : 'Keine Fahrzeuge mit vorgeschriebener Laufleistung.'
-      "
-    />
-  } @else {
-    <div class="tabelle-rahmen">
-      <table class="bericht-tabelle">
-        <thead>
-          <tr>
-            <th scope="col"></th>
-            <th scope="col">Fahrzeug</th>
-            <th scope="col" class="rechts">Letzter Stand</th>
-            <th scope="col">Abgelesen</th>
-            <th scope="col">Jahresbilanz</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (eintrag of angezeigteZeilen(); track eintrag.zeile.id) {
-            <tr>
-              <td>
-                @if (eintrag.ampel; as farbe) {
-                  <span
-                    class="ampel-punkt"
-                    [class]="'ampel-' + farbe"
-                    [attr.aria-label]="'Ampel ' + farbe"
-                    role="img"
-                  ></span>
-                }
-              </td>
-              <td>
-                <strong>{{ eintrag.zeile.bezeichnung }}</strong>
-                @if (eintrag.zeile.funkrufname || eintrag.zeile.kennzeichen) {
-                  <span class="kennung">{{ kennung(eintrag.zeile) }}</span>
-                }
-              </td>
-              <td class="rechts">
-                @if (eintrag.zeile.letzterStand === null) {
-                  <span class="fehlt">keine Ablesung</span>
-                } @else {
-                  {{ zahl(eintrag.zeile.letzterStand) }} km
-                }
-              </td>
-              <td>
-                @if (eintrag.zeile.abgelesenAm) {
-                  {{ datum(eintrag.zeile.abgelesenAm) }}
-                  <span class="kennung">{{ abstand(eintrag.zeile.tageSeitAblesung) }}</span>
-                } @else {
-                  –
-                }
-              </td>
-              <td>
-                @if (eintrag.zeile.sollKm === 0) {
-                  <span class="kennung">keine Vorgabe</span>
-                } @else if (eintrag.zeile.istKm === null) {
-                  <span class="fehlt">nicht berechenbar</span>
-                } @else {
-                  {{ zahl(eintrag.zeile.istKm) }} von {{ zahl(eintrag.zeile.sollKm) }} km
-                  @if (eintrag.zeile.restKm && eintrag.zeile.restKm > 0) {
-                    <span class="fehlt">{{ zahl(eintrag.zeile.restKm) }} km offen</span>
-                  }
-                  @if (eintrag.zeile.unvollstaendig) {
-                    <span class="kennung">Startstand unvollständig</span>
-                  }
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
-}
-
-@if (!empfaengerGesetzt()) {
-  <app-meldung art="warnung"
-    >Es ist keine Empfängeradresse gespeichert. Unter Systemkonfiguration → E-Mail
-    einrichten.</app-meldung
-  >
-} @else if (!gewaehlterWegVerfuegbar()) {
-  <app-meldung art="warnung"
-    >Der gespeicherte Versandweg ist am Worker nicht eingerichtet.</app-meldung
-  >
-}
-
-@if (sendeFehler()) {
-  <app-meldung art="fehler">{{ sendeFehler() }}</app-meldung>
-}
-@if (quittung(); as bestaetigung) {
-  <app-meldung art="erfolg"
-    >Gesendet an {{ bestaetigung.gesendetAn }} ({{
-      bestaetigung.anzahlFahrzeuge
-    }}
-    Fahrzeuge).</app-meldung
-  >
-}
-
-<div class="aktionen">
+    <mat-icon>refresh</mat-icon>
+  </button>
   <button
     matButton="filled"
     type="button"
-    [disabled]="!versandMoeglich() || sendet() || berichtLaedt()"
+    aria-label="Bericht senden"
+    [disabled]="!versandMoeglich() || !bericht() || sendet() || berichtLaedt()"
     (click)="senden()"
   >
-    {{ sendet() ? 'Wird gesendet …' : 'Bericht jetzt senden' }}
+    <mat-icon>send</mat-icon>
+    @if (sendet()) {
+      Wird gesendet …
+    } @else {
+      <span class="nur-breit">Bericht senden</span><span class="nur-schmal">Senden</span>
+    }
   </button>
-  <button matButton type="button" [disabled]="berichtLaedt()" (click)="vorschauLaden()">
-    Vorschau aktualisieren
-  </button>
+</app-seitenkopf>
+
+<div class="inhalt">
+  <p class="beschreibung">Gesendet wird immer der gesamte Fuhrpark, unabhängig vom Filter.</p>
+
+  @if (berichtLaedt()) {
+    <app-ladeanzeige text="Bericht wird berechnet …" />
+  }
+  @if (berichtFehler()) {
+    <app-meldung art="fehler">{{ berichtFehler() }}</app-meldung>
+    @if (!bericht()) {
+      <app-ladefehler (erneut)="vorschauLaden()" />
+    }
+  }
+
+  @if (bericht(); as daten) {
+    <mat-checkbox
+      class="filter-checkbox"
+      [checked]="alleFahrzeugeAnzeigen()"
+      (change)="alleFahrzeugeAnzeigen.set($event.checked)"
+    >
+      Alle Fahrzeuge anzeigen (auch ohne vorgeschriebene Laufleistung)
+    </mat-checkbox>
+
+    <p class="kennzahlen">
+      Stichtag {{ datum(daten.stichtag) }} · Bezugsjahr {{ daten.jahr }} ·
+      {{ angezeigteZeilen().length }} Fahrzeuge · {{ angezeigteOhneAblesung() }} ohne Ablesung ·
+      {{ angezeigteUnterSoll() }} unter Jahressoll
+    </p>
+
+    @if (angezeigteZeilen().length === 0) {
+      <app-leerzustand
+        kompakt
+        [titel]="
+          alleFahrzeugeAnzeigen()
+            ? 'Es sind keine Fahrzeuge erfasst.'
+            : 'Keine Fahrzeuge mit vorgeschriebener Laufleistung.'
+        "
+      />
+    } @else {
+      <div class="tabelle-rahmen">
+        <table role="table" class="bericht-tabelle">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">
+                <span class="cdk-visually-hidden">Ampel</span>
+              </th>
+              <th scope="col" role="columnheader">Fahrzeug</th>
+              <th scope="col" role="columnheader" class="rechts">Letzter Stand</th>
+              <th scope="col" role="columnheader">Abgelesen</th>
+              <th scope="col" role="columnheader">Jahresbilanz</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            @for (eintrag of angezeigteZeilen(); track eintrag.zeile.id) {
+              <tr role="row">
+                <td role="cell">
+                  @if (eintrag.ampel; as farbe) {
+                    <span
+                      class="ampel-punkt"
+                      [class]="'ampel-' + farbe"
+                      [attr.aria-label]="ampelText(farbe)"
+                      role="img"
+                    ></span>
+                  }
+                </td>
+                <td role="cell">
+                  <strong>{{ eintrag.zeile.bezeichnung }}</strong>
+                  @if (eintrag.zeile.funkrufname || eintrag.zeile.kennzeichen) {
+                    <span class="kennung">{{ kennung(eintrag.zeile) }}</span>
+                  }
+                </td>
+                <td role="cell" data-label="Letzter Stand" class="rechts">
+                  @if (eintrag.zeile.letzterStand === null) {
+                    <span class="fehlt">keine Ablesung</span>
+                  } @else {
+                    {{ zahl(eintrag.zeile.letzterStand) }} km
+                  }
+                </td>
+                <td role="cell" data-label="Abgelesen">
+                  @if (eintrag.zeile.abgelesenAm) {
+                    {{ datum(eintrag.zeile.abgelesenAm) }}
+                    <span class="kennung">{{ abstand(eintrag.zeile.tageSeitAblesung) }}</span>
+                  } @else {
+                    –
+                  }
+                </td>
+                <td role="cell" data-label="Jahresbilanz">
+                  @if (eintrag.zeile.sollKm === 0) {
+                    <span class="kennung">keine Vorgabe</span>
+                  } @else if (eintrag.zeile.istKm === null) {
+                    <span class="fehlt">nicht berechenbar</span>
+                  } @else {
+                    {{ zahl(eintrag.zeile.istKm) }} von {{ zahl(eintrag.zeile.sollKm) }} km
+                    @if (eintrag.zeile.restKm && eintrag.zeile.restKm > 0) {
+                      <span class="fehlt">{{ zahl(eintrag.zeile.restKm) }} km offen</span>
+                    }
+                    @if (eintrag.zeile.unvollstaendig) {
+                      <span class="kennung">Startstand unvollständig</span>
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  @if (konfigurationFehler()) {
+    <app-meldung art="fehler">{{ konfigurationFehler() }}</app-meldung>
+  } @else if (konfigurationGeladen() && !empfaengerGesetzt()) {
+    <app-meldung art="warnung"
+      >Es ist keine Empfängeradresse gespeichert. Unter Systemkonfiguration → E-Mail
+      einrichten.</app-meldung
+    >
+  } @else if (konfigurationGeladen() && !gewaehlterWegVerfuegbar()) {
+    <app-meldung art="warnung"
+      >Der gespeicherte Versandweg ist am Worker nicht eingerichtet.</app-meldung
+    >
+  }
+
+  @if (sendeFehler()) {
+    <app-meldung art="fehler">{{ sendeFehler() }}</app-meldung>
+  }
+  @if (quittung(); as bestaetigung) {
+    <app-meldung art="erfolg"
+      >Gesendet an {{ bestaetigung.gesendetAn }} ({{
+        bestaetigung.anzahlFahrzeuge
+      }}
+      Fahrzeuge).</app-meldung
+    >
+  }
 </div>

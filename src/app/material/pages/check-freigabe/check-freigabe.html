@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="freigabe-checks"
   titel="Fahrzeugchecks freigeben"
   icon="fact_check"
   zurueck="/aufgaben"
@@ -7,9 +8,7 @@
 
 <div class="listen-inhalt">
   <p class="beschreibung">
-    Per QR-Code gemeldete Prüfungen. Sie zählen erst nach der Freigabe: bis dahin ändern sie nichts
-    am gespeicherten Stand. Als erfassende Person wird bei der Freigabe die freigebende geprüfte
-    Identität eingetragen, der selbst angegebene Name bleibt daneben erhalten.
+    Der angegebene Name ist ungeprüft. Erst die Freigabe macht die Prüfung zum gültigen Check.
   </p>
 
   @if (laedt()) {

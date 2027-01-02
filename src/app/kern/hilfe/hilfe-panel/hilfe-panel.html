@@ -1,0 +1,20 @@
+<div class="kopf">
+  @if (kannZurueck()) {
+    <button matIconButton matTooltip="Zurück" aria-label="Zurück" (click)="zurueck()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+  }
+  <span class="titel">Hilfe</span>
+  <a matButton [href]="'#/hilfe/' + ziel()" target="_blank" rel="noopener">
+    Gesamte Anleitung
+    <mat-icon iconPositionEnd>open_in_new</mat-icon>
+  </a>
+  <button matIconButton mat-dialog-close matTooltip="Schließen" aria-label="Hilfe schließen">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+<div class="inhalt">
+  @if (stelle(); as s) {
+    <app-hilfe-kapitel [eintrag]="s" (verweisGewaehlt)="oeffnen($event)" />
+  }
+</div>

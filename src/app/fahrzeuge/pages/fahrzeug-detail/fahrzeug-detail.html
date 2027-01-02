@@ -1,4 +1,5 @@
 <app-seitenkopf
+  [hilfe]="hilfeZiel()"
   [titel]="store.entwurf()?.bezeichnung || 'Neues Fahrzeug'"
   [zurueck]="zurueck"
   zurueckText="Zurück zu den Fahrzeugen"
@@ -507,8 +508,8 @@
                   </figure>
                 </div>
                 <p class="qr-hinweis">
-                  Der Code ohne Anmeldung ist ein Zugangsmerkmal: Wer ihn hat, kann für dieses
-                  Fahrzeug melden. Beim Erneuern werden alle gedruckten Aufkleber ungültig.
+                  Wer den Code ohne Anmeldung hat, kann melden. Erneuern macht alle gedruckten
+                  Aufkleber ungültig.
                 </p>
               }
             </div>

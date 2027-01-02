@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="offene-ehrungen"
   titel="Offene Ehrungen"
   icon="pending_actions"
   zurueck="/personal/ehrungen"
@@ -185,11 +186,6 @@
     @if (zeilen().length === 0) {
       <app-leerzustand kompakt titel="Keine Einträge in dieser Ansicht." />
     }
-    <p class="legende">
-      Die Liste zeigt je Person und Gruppe die nächste vergebbare Stufe aus dem gespeicherten Stand
-      des Ehrungsmanagers. Sobald die Auszeichnung dort als erhalten erfasst ist, verschwindet sie
-      hier. „Antrag“ füllt das im Verwaltungsbereich hinterlegte Antragsformular und zählt den
-      Vorgang danach als beantragt; die Begründung wird beim Verlassen des Feldes gespeichert.
-    </p>
+    <p class="legende">Grundlage ist der gespeicherte Stand des Ehrungsmanagers.</p>
   }
 </div>

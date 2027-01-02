@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="postfach"
   titel="Postfach"
   icon="mail"
   zurueck="/aufgaben"
@@ -14,10 +15,7 @@
         Adresse kopieren
       </button>
       <span class="klein">
-        Jedes Fahrzeug hat zwei eigene Adressen, aus Kennzeichen und Funkrufname (siehe Reiter
-        „Vorgänge“ der Fahrzeugakte; als Kontakte in der Systemkonfiguration). Mails ohne bekannte
-        Adresse landen hier und sind nur für die Zugführung sichtbar. Offene Mails werden nach
-        {{ store.aufbewahrungTage() }} Tagen gelöscht.
+        Offene Mails werden nach {{ store.aufbewahrungTage() }} Tagen gelöscht.
       </span>
     </section>
   }
@@ -130,10 +128,7 @@
                   Verwerfen
                 </button>
               </div>
-              <p class="klein">
-                Nach der Übernahme wird die Mail gelöscht. Betreff, Absender und der Anfang des
-                Textes bleiben als Notiz am Angebot.
-              </p>
+              <p class="klein">Die Mail wird danach gelöscht.</p>
             </section>
           }
         </div>

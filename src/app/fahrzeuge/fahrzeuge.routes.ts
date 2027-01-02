@@ -22,6 +22,13 @@ export const fahrzeugeRoutes: Routes = [
       import('./pages/fahrzeug-liste/fahrzeug-liste').then((modul) => modul.FahrzeugListe),
   },
   {
+    path: 'kilometer',
+    loadComponent: () =>
+      import('./pages/kilometer-uebersicht/kilometer-uebersicht').then(
+        (modul) => modul.KilometerUebersicht,
+      ),
+  },
+  {
     path: 'neu',
     canDeactivate: [fahrzeugVerlassen],
     loadComponent: () =>

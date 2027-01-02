@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="preiskatalog"
   titel="Preiskatalog"
   zurueck="/angebotswesen"
   zurueckText="Zurück zum Angebotswesen"
@@ -9,11 +10,7 @@
 </app-seitenkopf>
 
 <div class="preiskatalog-content">
-  <p class="beschreibung">
-    Preise für Einsatzkräfte (je Stunde) und Fahrzeuge (Pauschale je Schicht/Tag). Änderungen hier
-    speichern sofort; eine bereits kalkulierte Position in einem Angebot übernimmt eine spätere
-    Änderung nicht automatisch.
-  </p>
+  <p class="beschreibung">Änderungen speichern sofort und wirken nicht auf bestehende Angebote.</p>
 
   @if (store.listeLaedt()) {
     <app-ladeanzeige text="Preiskatalog wird geladen …" />

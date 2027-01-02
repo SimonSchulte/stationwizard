@@ -1,3 +1,4 @@
+import { HILFE_ROUTE } from './hilfe/hilfe.routes';
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
@@ -58,5 +59,6 @@ export const routes: Routes = [
     loadChildren: () => import('./verwaltung/verwaltung.routes').then((m) => m.verwaltungRouten),
     title: 'Verwaltung · HiorgWache',
   },
+  HILFE_ROUTE,
   { path: '**', redirectTo: '' },
 ];

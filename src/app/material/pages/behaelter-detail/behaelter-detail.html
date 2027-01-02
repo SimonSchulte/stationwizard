@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="material/behaelter"
   [titel]="istNeu() ? 'Neuer Behälter' : entwurf()?.bezeichnung || 'Behälter'"
   icon="inventory_2"
   zurueck="/material"
@@ -79,10 +80,7 @@
         ></textarea>
       </mat-form-field>
 
-      <p class="hinweis">
-        Ein Wechsel der Prüfvorlage wirkt nur auf künftige Checks. Bereits durchgeführte Checks
-        behalten ihre eigene Momentaufnahme der Liste.
-      </p>
+      <p class="hinweis">Ein Wechsel der Prüfvorlage wirkt nur auf künftige Checks.</p>
     </section>
 
     @if (!istNeu()) {
@@ -100,9 +98,7 @@
       <section class="qr" aria-labelledby="qr-titel">
         <h2 id="qr-titel">QR-Code für die Prüfung ohne Anmeldung</h2>
         <p class="hinweis">
-          Wer diesen Code scannt, kann ohne Anmeldung eine Prüfung melden. Die Meldung wird erst
-          durch eine Freigabe zu einem gültigen Check. Der Aufkleber ist deshalb ein Geheimnis – wer
-          ihn hat, darf melden.
+          Wer den Code hat, kann eine Prüfung melden. Sie zählt erst nach der Freigabe.
         </p>
 
         @if (qrFehler()) {
@@ -129,10 +125,7 @@
 
       <section class="gefahrenzone" aria-labelledby="loeschen-titel">
         <h2 id="loeschen-titel">Behälter entfernen</h2>
-        <p class="hinweis">
-          Möglich, solange für diesen Behälter noch kein Check erfasst wurde – ein durchgeführter
-          Check ist ein Nachweis und darf nicht mit dem Behälter verschwinden.
-        </p>
+        <p class="hinweis">Nur möglich, solange kein Check erfasst ist.</p>
         <button matButton="outlined" (click)="loeschen()">
           <mat-icon>delete</mat-icon> Behälter löschen
         </button>

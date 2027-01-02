@@ -78,6 +78,8 @@ import {
   Meldung,
   MeldungsDienst,
 } from '../../../kern/zustand/zustand';
+import { HilfeKnopf } from '../../../kern/hilfe/hilfe-knopf/hilfe-knopf';
+import { HilfeDienst } from '../../../kern/hilfe/hilfe-dienst';
 
 /**
  * Wo das Menü aufgeht: am Zeiger, bei Bedienung über die Tastatur (ohne Koordinaten) unter dem
@@ -95,6 +97,7 @@ function menuePunkt(ereignis: MouseEvent): { x: number; y: number } {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-planning-editor',
   imports: [
+    HilfeKnopf,
     Ladeanzeige,
     Ladefehler,
     Leerzustand,
@@ -124,6 +127,7 @@ function menuePunkt(ereignis: MouseEvent): { x: number; y: number } {
   styleUrl: './planning-editor.less',
 })
 export class PlanningEditor implements OnDestroy {
+  protected readonly hilfe = inject(HilfeDienst);
   private readonly store = inject(PlanungStoreService);
   private readonly router = inject(Router);
   private readonly saveLoad = inject(SaveLoadService);

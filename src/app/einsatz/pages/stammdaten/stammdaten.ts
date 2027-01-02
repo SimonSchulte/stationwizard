@@ -19,6 +19,14 @@ import { KisteListe } from '../../components/kiste-liste/kiste-liste';
 import { Artikel, Kiste, Lager, Platz } from '../../models/stammdaten.model';
 import { KistenDruckDienst } from '../../services/kisten-druck';
 import { StammdatenStoreService } from '../../services/stammdaten-store.service';
+import type { HilfeZiel } from '../../../kern/hilfe/hilfe-ziel';
+
+/** In der Reihenfolge der Reiter. */
+const HILFE_JE_REITER: readonly HilfeZiel[] = [
+  'lager-artikel',
+  'lager-artikel/artikel',
+  'lager-artikel/kisten',
+];
 
 /**
  * Stammdaten der Einsatzplanung (`/verwaltung/einsatz-stammdaten`): Reiter „Lager“ (Reihenfolge =
@@ -45,6 +53,12 @@ import { StammdatenStoreService } from '../../services/stammdaten-store.service'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Stammdaten implements OnInit {
+  protected readonly reiterIndex = signal(0);
+  /** Die Hilfe öffnet beim Abschnitt des sichtbaren Reiters. */
+  protected readonly hilfeZiel = computed(
+    () => HILFE_JE_REITER[this.reiterIndex()] ?? HILFE_JE_REITER[0],
+  );
+
   protected readonly store = inject(StammdatenStoreService);
   private readonly dialog = inject(DialogDienst);
   private readonly druck = inject(KistenDruckDienst);

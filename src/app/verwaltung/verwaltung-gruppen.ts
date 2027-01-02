@@ -24,32 +24,28 @@ export const VERWALTUNG_GRUPPEN: readonly VerwaltungGruppe[] = [
     id: 'zugang',
     titel: 'Zugang und System',
     icon: 'tune',
-    beschreibung:
-      'Wer welche Rolle hat, wie der Betrieb eingestellt ist und welche Formulare gefüllt werden.',
+    beschreibung: 'Rollen, Betriebseinstellungen und Formulare.',
     eintraege: [
       {
         titel: 'Benutzerverwaltung',
         icon: 'manage_accounts',
         ziel: '/verwaltung/benutzer',
         aktion: 'Benutzerverwaltung öffnen',
-        beschreibung:
-          'Wer sich bereits angemeldet hat einsehen und eine Rolle zuweisen. Wer sich anmelden darf, entscheidet weiterhin die Zugriffsliste in Cloudflare Access.',
+        beschreibung: 'Rollen vergeben.',
       },
       {
         titel: 'Systemkonfiguration',
         icon: 'settings',
         ziel: '/verwaltung/systemkonfiguration',
         aktion: 'Systemkonfiguration öffnen',
-        beschreibung:
-          'Betriebseinstellungen wie den Mailversand-Weg des Kilometerstandsberichts setzen. Zugangsdaten bleiben davon unberührt; sie stehen ausschließlich am Worker. Vorschau und Versand selbst stehen im Fahrzeugmodul unter „Kilometerübersicht“.',
+        beschreibung: 'Mailempfänger, Kilometer-Ampel, Organisationsdaten und Vorgänge.',
       },
       {
         titel: 'Dokumentvorlagen',
         icon: 'description',
         ziel: '/verwaltung/dokumentvorlagen',
         aktion: 'Dokumentvorlagen öffnen',
-        beschreibung:
-          'Die Word- und PDF-Formulare hinterlegen oder ersetzen, die beim Erstellen gefüllt werden: Führerscheinliste, Teilnehmendenliste, Alarmierungsnachweis, Ehrungsantrag und Schadensmeldung.',
+        beschreibung: 'Word- und PDF-Formulare hinterlegen, die die App ausfüllt.',
       },
     ],
   },
@@ -64,24 +60,21 @@ export const VERWALTUNG_GRUPPEN: readonly VerwaltungGruppe[] = [
         icon: 'library_books',
         ziel: '/verwaltung/einsatz-vorlagen',
         aktion: 'Vorlagen öffnen',
-        beschreibung:
-          'PEP- und Aufbau-Vorlagen der Einsatzplanung verwalten: PEP-Vorlagen aus einer Einsatzplandatei anlegen, Aufbau-Vorlagen im Aufbau-Editor bearbeiten, ansehen, umbenennen und löschen.',
+        beschreibung: 'PEP- und Aufbau-Vorlagen anlegen und pflegen.',
       },
       {
         titel: 'Lager und Artikel',
         icon: 'warehouse',
         ziel: '/verwaltung/einsatz-stammdaten',
         aktion: 'Stammdaten öffnen',
-        beschreibung:
-          'Lager mit Reihenfolge (Laufweg) und den Artikelkatalog mit Heimatlager pflegen. Grundlage für Kisten, Wagen und die Zettel der Einsatzplanung.',
+        beschreibung: 'Lager, Artikelkatalog und Kisten für den Aufbau.',
       },
       {
         titel: 'Packliste importieren',
         icon: 'upload_file',
         ziel: '/verwaltung/packliste-import',
         aktion: 'Excel-Datei übernehmen',
-        beschreibung:
-          'Eine Excel-Packliste einmalig als Aufbau-Vorlage übernehmen: Fahrzeuge, Wagen, Kisten und Artikel mit Lager und Platz.',
+        beschreibung: 'Aus einer Excel-Packliste eine Aufbau-Vorlage machen.',
       },
     ],
   },
@@ -96,16 +89,14 @@ export const VERWALTUNG_GRUPPEN: readonly VerwaltungGruppe[] = [
         icon: 'upload_file',
         ziel: '/verwaltung/fahrzeuge-import',
         aktion: 'Import öffnen',
-        beschreibung:
-          'Fahrzeugstammdaten aus einer CSV-Datei anlegen, mit Vorschau und Bericht. Jedes Kennzeichen wird nur einmalig übernommen.',
+        beschreibung: 'Viele Fahrzeuge aus einer CSV-Datei anlegen.',
       },
       {
         titel: 'Prüfvorlagen',
         icon: 'checklist',
         ziel: '/verwaltung/pruefvorlagen',
         aktion: 'Prüfvorlagen öffnen',
-        beschreibung:
-          'Die Soll-Listen der Materialverwaltung pflegen: Fächer, Artikel, Sollmengen und Herkunft. Ein bereits durchgeführter Fahrzeugcheck bleibt unverändert, weil er seine eigene Momentaufnahme der Liste trägt.',
+        beschreibung: 'Soll-Listen für den Fahrzeugcheck.',
       },
     ],
   },
@@ -120,8 +111,7 @@ export const VERWALTUNG_GRUPPEN: readonly VerwaltungGruppe[] = [
         icon: 'event_note',
         ziel: '/verwaltung/kalender-migration',
         aktion: 'Übernahme öffnen',
-        beschreibung:
-          'Die bisherige Excel-Arbeitsmappe der Ausbildungsplanung einmalig in die Kalender-Datenbank übernehmen. Nur möglich, solange die Datenbank leer ist.',
+        beschreibung: 'Einmalige Übernahme in den leeren Kalender.',
       },
     ],
   },

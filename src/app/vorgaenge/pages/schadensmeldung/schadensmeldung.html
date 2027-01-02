@@ -1,4 +1,5 @@
 <app-seitenkopf
+  hilfe="schadensmeldung"
   titel="Schadens- und Verlustmeldung"
   icon="description"
   [zurueck]="'/vorgaenge/' + id()"
@@ -205,8 +206,7 @@
         <section class="karte">
           <h2 class="titel">Unterschriften</h2>
           <p class="beschreibung">
-            Die Reihenfolge ist egal. Gedruckt und gesendet werden kann nach den zwei
-            Pflichtunterschriften. Wer nicht selbst unterschreibt, bekommt eine Aufgabe.
+            Drucken und Senden geht nach den zwei Pflichtunterschriften.
             @if (store.ungespeichert()) {
               Zuerst die Angaben speichern.
             }

@@ -1,11 +1,6 @@
-<app-seitenkopf titel="Verwaltung" icon="admin_panel_settings" />
+<app-seitenkopf hilfe="verwaltung" titel="Verwaltung" icon="admin_panel_settings" />
 
 <app-einstiegsseite>
-  <p beschreibung>
-    Aufgaben, die Stammdaten ganzer Bereiche betreffen, nach Themen gruppiert. Der Bereich kennt
-    noch kein durchgesetztes Rollenmodell: die meisten Aufgaben sieht und benutzt jede angemeldete
-    Person. Einzelne Funktionen sind zusätzlich nach der zugeordneten Rolle ein- oder ausgeblendet.
-  </p>
   @for (gruppe of gruppen; track gruppe.id) {
     <section class="gruppe" [attr.aria-labelledby]="'gruppe-' + gruppe.id">
       <header class="gruppenkopf">
@@ -35,7 +30,7 @@
         <mat-icon aria-hidden="true">qr_code_2</mat-icon>
         <div>
           <h2 id="gruppe-qr">QR-Übersichtsbögen</h2>
-          <p>Druckbögen mit den Erfassungscodes aller Fahrzeuge, für Zug- und Gruppenführung.</p>
+          <p>Kilometer-Codes aller Fahrzeuge auf einem Bogen.</p>
         </div>
       </header>
       <app-einstiegsraster>
@@ -47,9 +42,7 @@
           [laedt]="qrUebersichtLaedt()"
           (aktiviert)="qrUebersichtErstellen('oeffentlich')"
         >
-          Ein PDF mit dem öffentlichen Melde-QR-Code jedes Fahrzeugs zum Aushängen. Damit kann jede
-          Helferin und jeder Helfer den Kilometerstand melden; die Meldung wird von der Zug- oder
-          Gruppenführung freigegeben. Die Codes sind Zugangsmerkmale.
+          Zum Aushängen. Meldungen zählen erst nach der Freigabe.
           @if (qrUebersichtFehler()) {
             <span einstiegsFehler class="fehler">{{ qrUebersichtFehler() }}</span>
           }
@@ -62,8 +55,7 @@
           [laedt]="qrUebersichtLaedt()"
           (aktiviert)="qrUebersichtErstellen('intern')"
         >
-          Derselbe Bogen mit den internen Erfassungscodes. Eine darüber eingetragene Ablesung gilt
-          sofort und braucht keine Freigabe, setzt aber eine Anmeldung voraus.
+          Ablesungen gelten sofort, ohne Freigabe.
         </app-einstiegskarte>
       </app-einstiegsraster>
     </section>

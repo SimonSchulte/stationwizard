@@ -1,5 +1,5 @@
 @if (!eingebettet()) {
-  <app-seitenkopf [titel]="titel()" icon="local_shipping">
+  <app-seitenkopf [hilfe]="hilfeZiel()" [titel]="titel()" icon="local_shipping">
     @if (zweckGewaehlt() === 'akte') {
       <button matButton="filled" (click)="neuesFahrzeug()">
         <mat-icon>add</mat-icon>

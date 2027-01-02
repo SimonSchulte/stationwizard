@@ -65,12 +65,14 @@ function aufbau(optionen: {
   ];
   const konfiguration = {
     laden: vi.fn(),
+    ladeFehler: signal(''),
     istVerfuegbar: (weg: string) =>
       versandwege.some((eintrag) => eintrag.weg === weg && eintrag.verfuegbar),
     gespeicherteEinstellungen: gespeichert,
   };
   const berichtStore = {
     berichtLaden: vi.fn(),
+    versandErgebnisVerwerfen: vi.fn(),
     senden: vi.fn().mockResolvedValue(true),
     bericht: signal<KmBericht | null>(null),
     laedt: signal(false),
@@ -98,6 +100,13 @@ describe('KilometerUebersicht', () => {
     seite.ngOnInit();
     expect(konfiguration.laden).toHaveBeenCalledOnce();
     expect(berichtStore.berichtLaden).toHaveBeenCalledOnce();
+  });
+
+  it('warnt nicht vor fehlender Adresse, solange die Einstellungen noch laden', () => {
+    const { seite, konfiguration } = aufbau({});
+    konfiguration.gespeicherteEinstellungen.set(null);
+    expect(seite.konfigurationGeladen()).toBe(false);
+    expect(seite.versandMoeglich()).toBe(false);
   });
 
   it('sendet erst nach Bestätigung des Dialogs', async () => {

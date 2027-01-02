@@ -167,6 +167,9 @@ export class FahrzeugDetail {
     return liste.find((reiter) => reiter === this.reiterParameter()) ?? liste[0];
   });
 
+  /** Die Hilfe öffnet beim Abschnitt des sichtbaren Reiters. */
+  readonly hilfeZiel = computed(() => `fahrzeugakte/${this.aktuellerReiter()}` as const);
+
   readonly reiterIndex = computed(() => this.reiterListe().indexOf(this.aktuellerReiter()));
 
   /** Die Angaben, die die Reiter „Formulare“ und „Vorgänge“ brauchen. */

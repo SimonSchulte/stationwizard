@@ -206,6 +206,7 @@
       </button>
       <span class="spacer"></span>
       @if (!schmal()) {
+        <app-hilfe-knopf [ziel]="istVorlage ? 'pep/vorlage' : 'pep'" />
         <button
           matIconButton
           (click)="importTemplate()"
@@ -266,6 +267,10 @@
               <mat-icon>file_upload</mat-icon>
               <span>Vorlage importieren</span>
             </button>
+            <button mat-menu-item (click)="hilfe.oeffnen(istVorlage ? 'pep/vorlage' : 'pep')">
+              <mat-icon>help_outline</mat-icon>
+              <span>Hilfe zu dieser Seite</span>
+            </button>
           }
           @if (!istVorlage) {
             <button mat-menu-item (click)="alsVorlageSpeichern()">
@@ -322,10 +327,7 @@
     </div>
 
     @if (istVorlage) {
-      <p class="vorlagen-hinweis" role="note">
-        Vorlage: Posten und Positionen ohne Einsatzkräfte. Helferpool und Einsatzleitung gibt es
-        erst in der PEP eines Einsatzes.
-      </p>
+      <p class="vorlagen-hinweis" role="note">Vorlage: Posten und Positionen ohne Einsatzkräfte.</p>
     }
 
     @if (!istVorlage) {
